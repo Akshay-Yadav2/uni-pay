@@ -15,7 +15,7 @@ NYU Pay integrates two complementary third-party external services involving com
    1.1 **Workflow:** Intercepts high-value PayDrop transfers (exceeding $100 credits) or out-of-geofence device sessions. Rails dispatches a background job via Sidekiq to trigger Twilio's REST API, issuing a dynamic 6-digit verification code. The user must verify the SMS payload before the database transaction lock is released.
 
 2. **SendGrid Transactional Email & Document API:**
-   2.1 **Workflow:** Generates dynamic HTML/PDF payment receipts and marketplace fulfillment vouchers. Handles asynchronous webhook callbacks (Event Webhooks) from SendGrid to record message delivery statuses in the Rails background activity log.
+   2.1 **Workflow:** Generates dynamic HTML/PDF payment receipts and marketplace fulfillment vouchers. Handles asynchronous webhook callbacks (Event Webhooks) from SendGrid to record message delivery statuses in the background activity log of Rails.
 
 2.4 Persistent Data Storage & Migrations
 
