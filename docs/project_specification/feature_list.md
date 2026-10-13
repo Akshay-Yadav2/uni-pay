@@ -1,6 +1,6 @@
 # 4.0 Comprehensive Feature List
 
-The following table details the primary functional capabilities of the NYU Pay platform:
+Following table details the primary functional capabilities of the NYU Pay platform:
 
 | Feature Name | Target User Role | Description | Tier Availability |
 |---|---|---|---|
