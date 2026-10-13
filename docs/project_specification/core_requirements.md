@@ -32,6 +32,9 @@ NYU Pay integrates two complementary third-party external services involving com
   3.2 **SQL Injection & XSS Mitigation:** Handled natively by ActiveRecord parameterized queries and Rails HTML escaping.
   3.3 **Rate Limiting:** Enforced at the middleware level via `rack-attack` to prevent brute-force login and API flooding.
 
+## 2.6 Documented RESTful API
+
+
 
 ## 2.7 Subscription Tiers & Feature Toggling
 
@@ -50,4 +53,4 @@ NYU Pay integrates two complementary third-party external services involving com
 - **Daily limit:** the policy sums the user's transactions for the current day from the ledger and compares the total to the tier's limit.
 - **Over the limit:** the API returns 403 Forbidden with an error message saying the daily limit has been reached
 - **VIP-only features:** the same policy denies PayDrop and non-Tandon vendor purchases for Free users, with a 403 Forbidden error message saying to upgrade to VIP for these features
-- **Upgrading:** the student clicks upgrade to VIP and the app flips the tier to vip without a real payment (mock payment)
+- **Upgrading:** the student clicks upgrade to VIP and the app flips the tier to vip without a real payment (credits from the wallet is deducted). If the balance is too low, the upgrade fails with a 422 error and the tier stays free
