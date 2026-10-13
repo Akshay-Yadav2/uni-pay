@@ -62,3 +62,22 @@ NYU Pay integrates two complementary third-party external services involving com
 - **Over the limit:** the API returns 403 Forbidden with an error message saying the daily limit has been reached
 - **VIP-only features:** the same policy denies PayDrop and non-Tandon vendor purchases for Free users, with a 403 Forbidden error message saying to upgrade to VIP for these features
 - **Upgrading:** the student clicks upgrade to VIP and the app flips the tier to vip without a real payment (credits from the wallet is deducted). If the balance is too low, the upgrade fails with a 422 error and the tier stays free
+
+## 2.8 Usage Tracking or Auditing
+
+- **Mechanism:** audited gem writes each audit entry to an append-only `audit_logs` table. Entries are never edited or deleted.
+
+- **Tracked events:**
+
+  | Event type          |             Examples                 |
+  |---------------------|--------------------------------------|
+  | Authentication      | Logins, failed logins                |
+  | Tier changes        | Free to VIP upgrades                 |
+  | Transactions        | Every send, plus admin reversals     |
+  | External API usage  | Twilio SMS and SendGrid emails sent  |
+
+- **Log entry fields:** `user_id`, `event`, `record_type`, `record_id`, `changes`, `source_ip` and `timestamp`.
+
+- **Access:** only users with the Admin role can read the audit logs. Students and merchants see only their own transaction history through the regular API.
+
+ 
