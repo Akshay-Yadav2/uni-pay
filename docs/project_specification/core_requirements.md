@@ -34,6 +34,14 @@ NYU Pay integrates two complementary third-party external services involving com
 
 ## 2.6 Documented RESTful API
 
+- **Architecture:** the Rails backend exposes a JSON REST API under `/api/v1`. The web interface and mobile apps both use it.
+
+- **Routes:**
+  - Send credits: POST /api/v1/transactions. Returns 201 on success. Returns 401 if not logged in, 403 if over the limit or not allowed, 404 if the recipient is missing, and 422 if the balance is too low.
+  - View history: GET /api/v1/transactions. Returns 200 on success and 401 if not logged in.
+  - Upgrade to VIP: PATCH /api/v1/users/:id. Returns 200 on success. Returns 401 if not logged in, 403 if changing another user's tier, 404 if the user is missing, and 422 if the balance is too low.
+
+- **Documentation:** rswag builds the docs from our request tests. They are served as a Swagger page at `/api-docs`. Because the docs come from the tests, and they stay accurate when the API changes. 
 
 
 ## 2.7 Subscription Tiers & Feature Toggling
