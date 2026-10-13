@@ -1,3 +1,12 @@
+## 2.1 Language / Framework
+
+- **Backend Core:** Built on Ruby on Rails 7.1+ configured in hybrid API/Web mode. Rails manages business logic, double-entry ledger transactions, database migrations, authentication, and WebSocket signaling.
+
+- **Web Frontend Interface:** Embedded HTML/ERB administrative portal enhanced with Hotwire (Turbo & Stimulus) for seamless, single-page-like server-rendered updates.
+
+- **Mobile & External API Client Integration:** Mobile clients (React Native / Flutter) and third-party campus tools interact strictly via versioned JSON REST API endpoints (`/api/v1/`). All state mutations require valid JWT bearer tokens issued by the Rails authentication service.
+  
+
 2.3 Non-Trivial External API Integration
 
 NYU Pay integrates two complementary third-party external services involving complex two-way data processing:
