@@ -43,3 +43,11 @@ NYU Pay integrates two complementary third-party external services involving com
 | PayDrop (proximity pay)  | Not available                                 | Available within a 15 m range, with priority matchmaking                |
 | Vendor Access            | Tandon vendors only                           | Vendors across all NYU schools                                          |
 | Marketplace Items        | Standard swag and event passes                | Standard items plus exclusive items (limited edition merch, gift cards) |
+
+**Enforcement:**
+- **Storage:** each user's tier is a `tier` column on the `users` table (free or vip)
+- **Checking:** a Pundit policy checks the user's tier before a transfer or marketplace purchase goes through
+- **Daily limit:** the policy sums the user's transactions for the current day from the ledger and compares the total to the tier's limit.
+- **Over the limit:** the API returns 403 Forbidden with an error message saying the daily limit has been reached
+- **VIP-only features:** the same policy denies PayDrop and non-Tandon vendor purchases for Free users, with a 403 Forbidden error message saying to upgrade to VIP for these features
+- **Upgrading:** the student clicks upgrade to VIP and the app flips the tier to vip without a real payment (mock payment)
