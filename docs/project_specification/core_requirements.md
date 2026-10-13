@@ -31,3 +31,15 @@ NYU Pay integrates two complementary third-party external services involving com
   3.1 **CORS Handling:** Enforced via `rack-cors` to whitelist explicitly trusted university domain origins.
   3.2 **SQL Injection & XSS Mitigation:** Handled natively by ActiveRecord parameterized queries and Rails HTML escaping.
   3.3 **Rate Limiting:** Enforced at the middleware level via `rack-attack` to prevent brute-force login and API flooding.
+
+
+## 2.7 Subscription Tiers & Feature Toggling
+
+| Feature Dimension        | Standard Student (Free Tier)                  | NYU Violet VIP (Pro Tier)                                               |
+|--------------------------|-----------------------------------------------|-------------------------------------------------------------------------|
+| Daily Transfer Limit     | $50.00 credits/day total                      | $500.00 credits/day total (regular sends and PayDrop combined)          |
+| Transfer Service Fee     | 2.0% platform fee                             | 0% (Platform fee is waived)                                             |
+| Peer to Peer Transfers   | Send credits to other users                   | Send credits to other users                                             |
+| PayDrop (proximity pay)  | Not available                                 | Available within a 15 m range, with priority matchmaking                |
+| Vendor Access            | Tandon vendors only                           | Vendors across all NYU schools                                          |
+| Marketplace Items        | Standard swag and event passes                | Standard items plus exclusive items (limited edition merch, gift cards) |
