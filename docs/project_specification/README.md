@@ -1,5 +1,7 @@
 # Project Specification: NYU Pay
 
+This directory contains the full project specification for NYU Pay. Each major section is maintained as a separate Markdown file, linked below.
+
 ## Table of Contents
 
 - [1.0 Project Overview](project_overview.md)
