@@ -38,6 +38,6 @@ Acceptance criteria:
 - Rounding rules for fees on amounts that are not multiples of 50.
 
 ## MVC outline
-- **Models:** a Transaction with a sender, a recipient, an amount, a fee and a timestamp. The User model carries a balance and a tier (free or vip). The day's total is calculated from today's transactions.
-- **Views:** a page where the student searches for a recipient, a form to enter the amount, and a confirmation or warning message after sending, such as "Sent 50 credits to Abhigam".
-- **Controllers:** a TransactionsController with new (show the form) and create (check the limit and balance, move the credits, record the transaction), plus a user search action. The same create logic backs POST /api/v1/transactions.
+- **Models:** a Transfer with a sender and a recipient (both Users), an amount, a fee, a channel ("standard" here, "paydrop" for PayDrop), a status and a timestamp. A User has a name, an NYU email, a role and a tier (free or vip), and has one Wallet that holds the balance. The day's total is the sum of the sender's completed Transfers since midnight campus time.
+- **Views:** a `transfers/new` page with a "Search NYU Pay users" field, a recipient results list, an "Amount" field and a "Send credits" button. After sending, a flash message confirms the send ("Sent 50 credits to Abhigam") or shows the daily-limit warning ("Daily transfer limit of 50 credits reached").
+- **Controllers:** a TransfersController with new (show the form), create (check the daily limit and balance, move the credits between Wallets, record the Transfer) and a search action for recipients. The same create logic backs POST /api/v1/transactions from the REST API spec.
