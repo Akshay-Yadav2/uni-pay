@@ -58,3 +58,44 @@ today based on their subscription tier (Free: 50 credits/day, Pro: 500 credits/d
    limit minus credits already sent today (e.g. "30 credits left to send today").
 4. When the student has already sent their full daily limit, the page shows
    "You have reached today's transfer limit." instead of a remaining amount. *(edge case)*
+
+## MVC Components
+
+### Models
+
+- **Wallet** (new): `user_id:integer` (unique, one wallet per user),
+  `balance:integer` (whole credits, default 0, never negative).
+  - `belongs_to :user`
+  - `formatted_balance` returns e.g. "1,250 credits".
+  - `daily_transfer_limit` returns 50 for Free and 500 for Pro users.
+  - `remaining_daily_allowance` returns the daily limit minus credits sent today
+    (never below 0).
+- **User** (from the sign-up/login feature): needs `has_one :wallet` and a
+  `tier` attribute (`"free"` or `"pro"`).
+- **LedgerEntry** (shared with the transaction features): `wallet_id`,
+  `amount:integer` (positive = credit, negative = debit), `description:string`,
+  `entry_type:string` (`event_credit`, `transfer_out`, `transfer_in`, `redemption`).
+  The wallet balance should always equal the sum of its ledger entries.
+
+### Views
+
+- `wallets/show.html.erb`: the "My Wallet" page with:
+  - a balance card (formatted balance, or the zero-balance message),
+  - a tier and daily allowance card,
+  - a "Recent transactions" table (last 10 entries) with a "View full history" link.
+
+### Controllers
+
+- **WalletsController** with a `show` action, routed as a singular resource
+  (`resource :wallet, only: [:show]` → `GET /wallet`).
+  - A `before_action` redirects visitors who are not signed in to the sign-in page
+    with the flash "Please sign in to view your wallet."
+  - Loads `current_user.wallet`, creating an empty wallet (balance 0) the first time
+    a student visits.
+
+## Out of Scope
+
+- Sending or receiving credits (covered by the PayDrop and send-credits features).
+- The full, paginated transaction history page (owned by the transaction history feature);
+  this feature only links to it.
+- Real-time balance updates over WebSockets.
