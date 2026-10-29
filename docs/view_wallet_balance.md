@@ -1,101 +1,95 @@
 # Feature: View Wallet Balance
 
-**Owner:** Hena Patel (hp2991)
-**Feature file:** [`features/view_wallet_balance.feature`](../features/view_wallet_balance.feature)
+Owner: Hena Patel (hp2991)
+Feature file: [features/view_wallet_balance.feature](../features/view_wallet_balance.feature)
 
 ## Overview
 
-Every NYU Pay student has a credit wallet. Credits are earned by attending campus
-events and spent in the marketplace or sent to other students through PayDrop.
-The wallet page is the student's home base: it shows how many credits they have,
-how their balance changed recently, and how much more they are allowed to send
-today based on their subscription tier (Free: 50 credits/day, Pro: 500 credits/day).
+Each student in NYU Pay has a wallet that holds their credits. Students get credits
+by going to campus events, and they can spend them in the marketplace or send them
+to friends with PayDrop. The wallet page shows the current balance, the latest
+transactions, and how many credits the student can still send today. The daily
+limit depends on the tier: Free users can send 50 credits a day and Pro users 500.
 
-## User Stories and Acceptance Criteria
+## User Stories
 
-### User Story 1: See my current balance
+### Story 1 - Current balance
 
-> As a **student**, I want to **see my current credit balance on my wallet page**
-> so that I can **know how many credits I have available to spend or send**.
+As a student, I want to see my credit balance on my wallet page so that I can
+know how many credits I have to spend or send.
 
-**Acceptance criteria**
+Acceptance criteria:
+1. When a signed in student goes to `/wallet` they see a page titled "My Wallet".
+2. The balance is shown in credits with commas, so 1250 shows as "1,250 credits".
+3. (Edge) If the balance is 0, the page shows "0 credits" and the message
+   "You have no credits yet. Attend a campus event to earn some!"
+4. (Sad) If someone isn't signed in, they get sent to the sign in page with the
+   message "Please sign in to view your wallet."
+5. A student can only see their own wallet. The URL doesn't have a wallet id, so
+   there's no way to change it and look at someone else's.
 
-1. A signed-in student who visits `/wallet` sees a page titled "My Wallet".
-2. The balance is shown as a whole number of credits with thousands separators
-   (e.g. a balance of 1250 is displayed as "1,250 credits").
-3. A student with a balance of 0 sees "0 credits" and the message
-   "You have no credits yet. Attend a campus event to earn some!" *(edge case)*
-4. A visitor who is not signed in is redirected to the sign-in page and sees
-   "Please sign in to view your wallet." *(sad path)*
-5. A student only ever sees their own wallet; there is no wallet id in the URL
-   that could be changed to view someone else's balance.
+### Story 2 - Recent transactions
 
-### User Story 2: Review recent activity
+As a student, I want to see my recent transactions on the wallet page so that I can
+understand why my balance changed.
 
-> As a **student**, I want to **see my most recent transactions on my wallet page**
-> so that I can **understand how my balance changed**.
+Acceptance criteria:
+1. The page lists the 10 latest transactions, newest at the top.
+2. Each one shows the date, a description (like "Event: HackNYU check-in") and the
+   amount with a sign, e.g. "+50" when credits come in and "-20" when they go out.
+3. (Edge) If there are no transactions yet, it says "No transactions yet."
+4. (Edge) If there are more than 10, only 10 show up and there is a
+   "View full history" link to the transaction history page.
 
-**Acceptance criteria**
+### Story 3 - Daily transfer allowance
 
-1. The wallet page lists up to the 10 most recent transactions, newest first.
-2. Each row shows the date, a short description (e.g. "Event: HackNYU check-in")
-   and a signed amount ("+50" for credits earned, "-20" for credits spent or sent).
-3. A student with no transactions sees "No transactions yet." *(edge case)*
-4. When a student has more than 10 transactions, only 10 are listed and a
-   "View full history" link is shown that leads to the transaction history page.
+As a Free or Pro student, I want to see my tier and how much I can still send today
+so that my PayDrop transfers don't get rejected.
 
-### User Story 3: Know my daily transfer allowance
-
-> As a **Free or Pro tier student**, I want to **see my tier and how many credits I can
-> still send today** so that I can **avoid having a PayDrop transfer rejected**.
-
-**Acceptance criteria**
-
-1. The wallet page shows the student's tier ("Free" or "Pro").
-2. The page shows the daily transfer limit for that tier
-   ("Daily transfer limit: 50 credits" for Free, "500 credits" for Pro).
-3. The page shows the remaining allowance for today, calculated as the daily
-   limit minus credits already sent today (e.g. "30 credits left to send today").
-4. When the student has already sent their full daily limit, the page shows
-   "You have reached today's transfer limit." instead of a remaining amount. *(edge case)*
+Acceptance criteria:
+1. The page shows the tier, either "Free" or "Pro".
+2. It shows the daily limit for that tier: "Daily transfer limit: 50 credits" for
+   Free and 500 credits for Pro.
+3. It shows how much is left today, which is the limit minus what was already sent
+   today (e.g. "30 credits left to send today").
+4. (Edge) If the student already sent their whole limit today, it shows
+   "You have reached today's transfer limit." instead of the remaining amount.
 
 ## MVC Components
 
 ### Models
 
-- **Wallet** (new): `user_id:integer` (unique, one wallet per user),
-  `balance:integer` (whole credits, default 0, never negative).
+- **Wallet** (new) - `user_id:integer` (unique, each user has one wallet) and
+  `balance:integer` (credits, defaults to 0, can't go negative).
   - `belongs_to :user`
-  - `formatted_balance` returns e.g. "1,250 credits".
-  - `daily_transfer_limit` returns 50 for Free and 500 for Pro users.
-  - `remaining_daily_allowance` returns the daily limit minus credits sent today
-    (never below 0).
-- **User** (from the sign-up/login feature): needs `has_one :wallet` and a
-  `tier` attribute (`"free"` or `"pro"`).
-- **LedgerEntry** (shared with the transaction features): `wallet_id`,
-  `amount:integer` (positive = credit, negative = debit), `description:string`,
-  `entry_type:string` (`event_credit`, `transfer_out`, `transfer_in`, `redemption`).
-  The wallet balance should always equal the sum of its ledger entries.
+  - `formatted_balance` - gives back something like "1,250 credits"
+  - `daily_transfer_limit` - 50 for Free, 500 for Pro
+  - `remaining_daily_allowance` - limit minus what was sent today (not below 0)
+- **User** (comes from the sign up / login feature) - needs `has_one :wallet` and a
+  `tier` field ("free" or "pro").
+- **LedgerEntry** (shared with the transaction features) - `wallet_id`,
+  `amount:integer` (positive is money in, negative is money out), `description:string`
+  and `entry_type:string` (event_credit, transfer_out, transfer_in, redemption).
+  The balance should always match the total of the ledger entries.
 
 ### Views
 
-- `wallets/show.html.erb`: the "My Wallet" page with:
-  - a balance card (formatted balance, or the zero-balance message),
-  - a tier and daily allowance card,
-  - a "Recent transactions" table (last 10 entries) with a "View full history" link.
+- `wallets/show.html.erb` - the My Wallet page. It has a balance box (or the empty
+  wallet message), a box with the tier and daily allowance, and a table of the last
+  10 transactions with a "View full history" link.
 
 ### Controllers
 
-- **WalletsController** with a `show` action, routed as a singular resource
-  (`resource :wallet, only: [:show]` → `GET /wallet`).
-  - A `before_action` redirects visitors who are not signed in to the sign-in page
-    with the flash "Please sign in to view your wallet."
-  - Loads `current_user.wallet`, creating an empty wallet (balance 0) the first time
-    a student visits.
+- **WalletsController** with just a `show` action. It's a singular resource
+  (`resource :wallet, only: [:show]`), so the URL is `GET /wallet`.
+  - A `before_action` sends users who aren't logged in to the sign in page with
+    "Please sign in to view your wallet."
+  - It loads `current_user.wallet`, and makes an empty wallet the first time a
+    student opens the page.
 
 ## Out of Scope
 
-- Sending or receiving credits (covered by the PayDrop and send-credits features).
-- The full, paginated transaction history page (owned by the transaction history feature);
-  this feature only links to it.
-- Real-time balance updates over WebSockets.
+- Actually sending or receiving credits (that's the PayDrop / send credits features).
+- The full transaction history page with paging. That belongs to the transaction
+  history feature; this page only links to it.
+- Live balance updates with WebSockets.
