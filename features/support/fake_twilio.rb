@@ -32,7 +32,8 @@ end
 
 Before do
   FakeTwilio.reset!
-  # Point the service object at the fake. Twilio::VerificationSender is still
-  # being built out, so this stub is what the scenarios run against for now.
-  stub_const('Twilio::VerificationSender::CLIENT', FakeTwilio) if respond_to?(:stub_const)
 end
+
+# Wiring FakeTwilio into Twilio::VerificationSender::CLIENT is part of the TDD
+# work. Until then the sender has no client, so the scenarios stay red here
+# rather than at a hook.
