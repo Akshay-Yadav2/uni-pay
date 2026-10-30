@@ -1,0 +1,13 @@
+<h1>NYU Credits receipt</h1>
+
+<p>Hi <%= @user.name %>,</p>
+
+<p>
+  Your <%= @transaction.kind %> of <strong><%= @transaction.amount %> credits</strong>
+  at <strong><%= @transaction.counterparty_name %></strong> was completed on
+  <%= @transaction.created_at.in_time_zone(@transaction.tenant.time_zone).strftime('%B %-d, %Y at %-l:%M %p %Z') %>.
+</p>
+
+<p>Reference: <%= @transaction.reference %></p>
+
+<%# TODO: running balance line and the tenant's logo/footer partial %>
