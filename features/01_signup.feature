@@ -45,3 +45,9 @@ Feature: Sign up with NYU email
     And I submit the signup form
     Then I should see an invalid NYU email error
     And no account should be created
+
+  Scenario: Student tries to register without a password
+    When I enter "student@nyu.edu" in the email field
+    And I enter "" in the password field
+    And I submit the signup form
+    Then I should see a password required error
