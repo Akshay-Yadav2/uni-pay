@@ -24,10 +24,10 @@ Feature: View wallet balance
     And the wallet should show "-20"
 
   # Happy path
-  Scenario: Pro student sees their tier and daily transfer limit
-    Given I am signed in as a "pro" tier student with 900 credits
+  Scenario: VIP student sees their tier and daily transfer limit
+    Given I am signed in as a "vip" tier student with 900 credits
     When I visit my wallet page
-    Then the wallet should show "Pro"
+    Then the wallet should show "VIP"
     And the wallet should show "Daily transfer limit: 500 credits"
 
   # Sad path

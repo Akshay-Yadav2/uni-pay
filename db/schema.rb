@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_03_033029) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_29_150000) do
   create_table "courses", force: :cascade do |t|
     t.string "title"
     t.string "code"
@@ -39,6 +39,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_03_033029) do
     t.index ["email"], name: "index_instructors_on_email", unique: true
   end
 
+  create_table "ledger_entries", force: :cascade do |t|
+    t.integer "wallet_id", null: false
+    t.integer "amount", null: false
+    t.string "description", null: false
+    t.string "entry_type", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["wallet_id", "created_at"], name: "index_ledger_entries_on_wallet_id_and_created_at"
+    t.index ["wallet_id"], name: "index_ledger_entries_on_wallet_id"
+  end
+
   create_table "students", force: :cascade do |t|
     t.string "name"
     t.string "email"
@@ -48,6 +59,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_03_033029) do
     t.datetime "updated_at", null: false
   end
 
+  create_table "wallets", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.integer "balance", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_wallets_on_user_id", unique: true
+  end
+
   add_foreign_key "enrollments", "courses"
   add_foreign_key "enrollments", "students"
+  add_foreign_key "ledger_entries", "wallets"
 end
