@@ -44,7 +44,7 @@ When('I try to access the create marketplace item form') do
 end
 
 Then('I should be denied access to the form') do
-  pending('Assert the application's existing authorization response')
+  pending("Assert the application's existing authorization response")
 end
 
 Then('no marketplace item should be created') do
