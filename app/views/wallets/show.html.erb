@@ -12,7 +12,7 @@
 
 <section id="allowance">
   <h2>Tier</h2>
-  <p class="tier"><%= current_user.tier.to_s.capitalize %></p>
+  <p class="tier"><%= current_user.tier.to_s == "vip" ? "VIP" : current_user.tier.to_s.capitalize %></p>
   <p>Daily transfer limit: <%= @wallet.daily_transfer_limit %> credits</p>
   <p><%= @wallet.remaining_daily_allowance %> credits left to send today</p>
 </section>

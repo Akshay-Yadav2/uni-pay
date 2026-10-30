@@ -9,7 +9,7 @@ Each student in NYU Pay has a wallet that holds their credits. Students get cred
 by going to campus events, and they can spend them in the marketplace or send them
 to friends with PayDrop. The wallet page shows the current balance, the latest
 transactions, and how many credits the student can still send today. The daily
-limit depends on the tier: Free users can send 50 credits a day and Pro users 500.
+limit depends on the tier: Free users can send 50 credits a day and VIP users 500.
 
 ## User Stories
 
@@ -43,13 +43,13 @@ Acceptance criteria:
 
 ### Story 3 - Daily transfer allowance
 
-As a Free or Pro student, I want to see my tier and how much I can still send today
+As a Free or VIP student, I want to see my tier and how much I can still send today
 so that my PayDrop transfers don't get rejected.
 
 Acceptance criteria:
-1. The page shows the tier, either "Free" or "Pro".
+1. The page shows the tier, either "Free" or "VIP".
 2. It shows the daily limit for that tier: "Daily transfer limit: 50 credits" for
-   Free and 500 credits for Pro.
+   Free and 500 credits for VIP.
 3. It shows how much is left today, which is the limit minus what was already sent
    today (e.g. "30 credits left to send today").
 4. (Edge) If the student already sent their whole limit today, it shows
@@ -63,10 +63,10 @@ Acceptance criteria:
   `balance:integer` (credits, defaults to 0, can't go negative).
   - `belongs_to :user`
   - `formatted_balance` - gives back something like "1,250 credits"
-  - `daily_transfer_limit` - 50 for Free, 500 for Pro
+  - `daily_transfer_limit` - 50 for Free, 500 for VIP
   - `remaining_daily_allowance` - limit minus what was sent today (not below 0)
 - **User** (comes from the sign up / login feature) - needs `has_one :wallet` and a
-  `tier` field ("free" or "pro").
+  `tier` field ("free" or "vip").
 - **LedgerEntry** (shared with the transaction features) - `wallet_id`,
   `amount:integer` (positive is money in, negative is money out), `description:string`
   and `entry_type:string` (event_credit, transfer_out, transfer_in, redemption).

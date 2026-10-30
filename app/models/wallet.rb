@@ -1,5 +1,5 @@
 class Wallet < ApplicationRecord
-  DAILY_TRANSFER_LIMITS = { "free" => 50, "pro" => 500 }.freeze
+  DAILY_TRANSFER_LIMITS = { "free" => 50, "vip" => 500 }.freeze
 
   belongs_to :user
   has_many :ledger_entries, dependent: :destroy
