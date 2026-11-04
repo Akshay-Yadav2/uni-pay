@@ -6,8 +6,8 @@ class Receipt < ApplicationRecord
   validates :recipient_email, presence: true
   validates :status, inclusion: { in: %w[pending sent failed] }
 
-  scope :sent, -> { where(status: 'sent') }
-  scope :failed, -> { where(status: 'failed') }
+  scope :sent, -> { where(status: "sent") }
+  scope :failed, -> { where(status: "failed") }
 
   def self.resends_today_for(transaction)
     where(transaction: transaction)
@@ -16,10 +16,10 @@ class Receipt < ApplicationRecord
   end
 
   def mark_sent!(provider_message_id)
-    update!(status: 'sent', provider_message_id: provider_message_id, sent_at: Time.current)
+    update!(status: "sent", provider_message_id: provider_message_id, sent_at: Time.current)
   end
 
   def mark_failed!(error)
-    update!(status: 'failed', error_message: error.message)
+    update!(status: "failed", error_message: error.message)
   end
 end

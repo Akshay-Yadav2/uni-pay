@@ -19,8 +19,8 @@ module Webhooks
     def signature_valid?
       Sendgrid::SignatureVerifier.new(
         payload: request.raw_post,
-        signature: request.headers['X-Twilio-Email-Event-Webhook-Signature'],
-        timestamp: request.headers['X-Twilio-Email-Event-Webhook-Timestamp']
+        signature: request.headers["X-Twilio-Email-Event-Webhook-Signature"],
+        timestamp: request.headers["X-Twilio-Email-Event-Webhook-Timestamp"]
       ).valid?
     end
   end

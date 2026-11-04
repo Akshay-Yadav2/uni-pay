@@ -9,7 +9,7 @@ class ReceiptsController < ApplicationController
     transaction = current_user.transactions.find(params[:transaction_id])
 
     if Receipt.resends_today_for(transaction) >= Receipt::MAX_RESENDS_PER_DAY
-      redirect_to receipts_path, alert: 'You have re-sent this receipt too many times today.'
+      redirect_to receipts_path, alert: "You have re-sent this receipt too many times today."
       return
     end
 
