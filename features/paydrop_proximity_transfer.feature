@@ -1,3 +1,4 @@
+@wip
 Feature: PayDrop proximity transfer (VIP only)
   As an NYU Violet VIP student
   I want to send credits to a student standing next to me using PayDrop

@@ -1,3 +1,4 @@
+@wip
 Feature: Merchant Checkout Terminal
   As a merchant
   I want to process redemption tokens

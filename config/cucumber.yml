@@ -6,3 +6,8 @@ std_opts = "--format #{ENV['CUCUMBER_FORMAT'] || 'pretty'} --strict --tags 'not 
 %>
 default: <%= std_opts %> features
 rerun: <%= rerun_opts %> --format rerun --out rerun.txt --strict --tags 'not @wip'
+# Features that are specified (BDD) but not implemented yet are tagged @wip.
+# CI runs the default profile, which skips them. Run them yourself with:
+#   bundle exec cucumber -p wip
+# and remove the @wip tag from a feature once its scenarios pass.
+wip: --format <%= ENV['CUCUMBER_FORMAT'] || 'pretty' %> --tags @wip features

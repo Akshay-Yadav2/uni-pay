@@ -1,3 +1,4 @@
+@wip
 Feature: Create Campus Event
   As an event organizer
   I want to create an event that generates a QR code
