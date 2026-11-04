@@ -52,6 +52,9 @@ group :development, :test do
 
   # Omakase Ruby styling [https://github.com/rails/rubocop-rails-omakase/]
   gem "rubocop-rails-omakase", require: false
+
+  # Unit and request specs for TDD [https://github.com/rspec/rspec-rails]
+  gem "rspec-rails", "~> 8.0"
 end
 
 group :development do
