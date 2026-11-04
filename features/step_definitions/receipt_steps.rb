@@ -53,7 +53,7 @@ end
 Given('I have a completed redemption of {int} credits at {string} whose receipt failed') do |amount, merchant|
   step "I have a completed redemption of #{amount} credits at \"#{merchant}\""
   Receipt.create!(
-    transaction: @transaction,
+    payment_transaction: @transaction,
     recipient_email: @user.email,
     status: 'failed',
     error_message: 'HTTP 502 from SendGrid'
@@ -78,7 +78,7 @@ end
 
 Given('I have already re-sent that receipt {int} times today') do |count|
   Receipt.create!(
-    transaction: @transaction,
+    payment_transaction: @transaction,
     recipient_email: @user.email,
     status: 'sent',
     resend_count: count,

@@ -9,6 +9,6 @@ class CreateLedgerEntries < ActiveRecord::Migration[8.1]
       t.timestamps
     end
 
-    add_index :ledger_entries, [:wallet_id, :created_at]
+    add_index :ledger_entries, [ :wallet_id, :created_at ]
   end
 end

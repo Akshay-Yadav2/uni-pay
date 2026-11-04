@@ -26,7 +26,7 @@ end
 
 Then("the audit log should show {string} changing tier from {string} to {string}") do |email, from, to|
   audit = Audited::Audit.where(auditable: nyu_pay_user(email)).order(:created_at).last
-  expect(audit.audited_changes["tier"]).to eq([from, to])
+  expect(audit.audited_changes["tier"]).to eq([ from, to ])
 end
 
 Then("I should not see a(n) {string} button") do |label|

@@ -22,7 +22,7 @@ Given('a sent receipt with the SendGrid message id {string} for that student') d
     status: 'completed'
   )
   Receipt.create!(
-    transaction: transaction,
+    payment_transaction: transaction,
     recipient_email: @user.email,
     status: 'sent',
     provider_message_id: message_id,
@@ -35,16 +35,16 @@ Given('the address {string} is already suppressed') do |address|
 end
 
 When('SendGrid posts a signed {string} event for {string}') do |event_type, message_id|
-  post_sendgrid_events([sendgrid_event(message_id, event_type)])
+  post_sendgrid_events([ sendgrid_event(message_id, event_type) ])
 end
 
 When('SendGrid posts a signed {string} event for {string} with reason {string}') do |event_type, message_id, reason|
-  post_sendgrid_events([sendgrid_event(message_id, event_type, reason: reason)])
+  post_sendgrid_events([ sendgrid_event(message_id, event_type, reason: reason) ])
 end
 
 When('SendGrid posts a signed {string} event for {string} timestamped {int} minutes ago') do |event_type, message_id, minutes|
   post_sendgrid_events(
-    [sendgrid_event(message_id, event_type)],
+    [ sendgrid_event(message_id, event_type) ],
     timestamp: minutes.minutes.ago
   )
 end
@@ -57,16 +57,16 @@ When('SendGrid posts a signed batch with a {string} event for {string} and a {st
 end
 
 When('an unsigned {string} event is posted for {string}') do |event_type, message_id|
-  post_sendgrid_events([sendgrid_event(message_id, event_type)], signed: false)
+  post_sendgrid_events([ sendgrid_event(message_id, event_type) ], signed: false)
 end
 
 When('a {string} event for {string} is posted with the signature {string}') do |event_type, message_id, signature|
-  post_sendgrid_events([sendgrid_event(message_id, event_type)], signature: signature)
+  post_sendgrid_events([ sendgrid_event(message_id, event_type) ], signature: signature)
 end
 
 When('a receipt email is delivered for that student') do
   transaction = Transaction.create!(user: @user, kind: 'redemption', amount: 25, status: 'completed')
-  receipt = Receipt.create!(transaction: transaction, recipient_email: @user.email)
+  receipt = Receipt.create!(payment_transaction: transaction, recipient_email: @user.email)
   DeliverReceiptJob.perform_now(receipt.id)
 end
 

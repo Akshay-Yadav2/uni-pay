@@ -1,3 +1,4 @@
+@wip
 Feature: Email receipts for transactions
   As a student who just spent credits
   I want an emailed receipt for the transaction

@@ -5,7 +5,7 @@ class DeliverReceiptJob < ApplicationJob
 
   def perform(receipt_id)
     receipt = Receipt.find(receipt_id)
-    return if receipt.status == 'sent'
+    return if receipt.status == "sent"
 
     Sendgrid::ReceiptDelivery.new(receipt).call
   end

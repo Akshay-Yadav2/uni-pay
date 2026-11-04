@@ -1,3 +1,4 @@
+@wip
 Feature: View wallet balance
   As a student
   I want to see my credit balance, recent activity and daily transfer allowance

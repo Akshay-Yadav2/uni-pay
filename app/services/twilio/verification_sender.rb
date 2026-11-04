@@ -32,7 +32,7 @@ module Twilio
     private
 
     def generate_code
-      format('%06d', SecureRandom.random_number(1_000_000))
+      format("%06d", SecureRandom.random_number(1_000_000))
     end
   end
 end

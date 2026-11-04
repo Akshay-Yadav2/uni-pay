@@ -17,15 +17,15 @@ module Sendgrid
     private
 
     def ingest(payload)
-      message_id = payload['sg_message_id']
+      message_id = payload["sg_message_id"]
       receipt = Receipt.find_by(provider_message_id: message_id)
 
       event = DeliveryEvent.create!(
         receipt: receipt,
         provider_message_id: message_id,
-        event_type: payload['event'],
-        reason: payload['reason'],
-        occurred_at: Time.at(payload['timestamp'].to_i),
+        event_type: payload["event"],
+        reason: payload["reason"],
+        occurred_at: Time.at(payload["timestamp"].to_i),
         payload: payload
       )
 

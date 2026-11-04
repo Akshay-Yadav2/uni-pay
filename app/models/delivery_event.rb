@@ -1,12 +1,12 @@
 class DeliveryEvent < ApplicationRecord
   # SendGrid event name -> the delivery_status we store on the receipt.
   STATUS_FOR_EVENT = {
-    'delivered' => 'delivered',
-    'bounce' => 'bounced',
-    'blocked' => 'bounced',
-    'dropped' => 'dropped',
-    'deferred' => 'deferred',
-    'spamreport' => 'spam'
+    "delivered" => "delivered",
+    "bounce" => "bounced",
+    "blocked" => "bounced",
+    "dropped" => "dropped",
+    "deferred" => "deferred",
+    "spamreport" => "spam"
   }.freeze
 
   HARD_BOUNCE_EVENTS = %w[bounce blocked].freeze

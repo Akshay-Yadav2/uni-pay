@@ -24,7 +24,7 @@ class Wallet < ApplicationRecord
   end
 
   def remaining_daily_allowance
-    [daily_transfer_limit - sent_today, 0].max
+    [ daily_transfer_limit - sent_today, 0 ].max
   end
 
   def daily_limit_reached?

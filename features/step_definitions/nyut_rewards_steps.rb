@@ -41,7 +41,7 @@ end
 Given("a student has already received a reward for an assignment") do
   @student = {
     nyut_balance: 10,
-    claimed_rewards: ["assignment-001"]
+    claimed_rewards: [ "assignment-001" ]
   }
 
   @reward = {

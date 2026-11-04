@@ -1,7 +1,7 @@
 class ReceiptMailer < ApplicationMailer
   def transaction_receipt(receipt)
     @receipt = receipt
-    @transaction = receipt.transaction
+    @transaction = receipt.payment_transaction
     @user = @transaction.user
 
     mail(
