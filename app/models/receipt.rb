@@ -1,7 +1,8 @@
 class Receipt < ApplicationRecord
   MAX_RESENDS_PER_DAY = 5
 
-  belongs_to :transaction
+  # "transaction" is already an ActiveRecord method, so the association needs another name.
+  belongs_to :payment_transaction, class_name: "Transaction", foreign_key: :transaction_id
 
   validates :recipient_email, presence: true
   validates :status, inclusion: { in: %w[pending sent failed] }
@@ -10,7 +11,7 @@ class Receipt < ApplicationRecord
   scope :failed, -> { where(status: "failed") }
 
   def self.resends_today_for(transaction)
-    where(transaction: transaction)
+    where(payment_transaction: transaction)
       .where(created_at: Time.zone.now.all_day)
       .sum(:resend_count)
   end

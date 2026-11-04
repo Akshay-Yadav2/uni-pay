@@ -14,7 +14,7 @@ class ReceiptsController < ApplicationController
     end
 
     receipt = Receipt.create!(
-      transaction: transaction,
+      payment_transaction: transaction,
       recipient_email: current_user.email,
       resend_count: 1
     )

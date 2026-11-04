@@ -22,7 +22,7 @@ Given('a sent receipt with the SendGrid message id {string} for that student') d
     status: 'completed'
   )
   Receipt.create!(
-    transaction: transaction,
+    payment_transaction: transaction,
     recipient_email: @user.email,
     status: 'sent',
     provider_message_id: message_id,
@@ -66,7 +66,7 @@ end
 
 When('a receipt email is delivered for that student') do
   transaction = Transaction.create!(user: @user, kind: 'redemption', amount: 25, status: 'completed')
-  receipt = Receipt.create!(transaction: transaction, recipient_email: @user.email)
+  receipt = Receipt.create!(payment_transaction: transaction, recipient_email: @user.email)
   DeliverReceiptJob.perform_now(receipt.id)
 end
 
