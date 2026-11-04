@@ -1,21 +1,10 @@
 # Generic Capybara steps shared by the feature files.
+#
+# "I press", "I follow", "I should see" and "I should not see" live in
+# nyu_pay_shared_steps.rb. Defining them here as well made Cucumber raise
+# "Ambiguous match" for every scenario that used them, so only the steps
+# that are not defined anywhere else stay in this file.
 
 When("I fill in {string} with {string}") do |field, value|
   fill_in field, with: value
-end
-
-When("I press {string}") do |button|
-  click_button button
-end
-
-When("I follow {string}") do |link|
-  click_link link
-end
-
-Then("I should see {string}") do |text|
-  expect(page).to have_content(text)
-end
-
-Then("I should not see {string}") do |text|
-  expect(page).to have_no_content(text)
 end
