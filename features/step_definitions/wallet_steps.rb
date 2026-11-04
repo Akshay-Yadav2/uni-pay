@@ -56,6 +56,6 @@ Then("the first recent transaction should be {string}") do |description|
   pending # Write code here that turns the phrase above into concrete actions
 end
 
-Then("I should see a {string} link") do |link_text|
+Then("I should see a(n) {string} link") do |link_text|
   pending # Write code here that turns the phrase above into concrete actions
 end
