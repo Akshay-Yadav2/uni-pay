@@ -44,6 +44,10 @@
   <% end %>
 </section>
 
+<% if @email_suppressed %>
+  <p class="alert">Please update your email address — receipts to <%= current_user.email %> are bouncing.</p>
+<% end %>
+
 <section>
   <h2>Spend your credits</h2>
   <ul>

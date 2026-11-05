@@ -17,6 +17,11 @@ module Sendgrid
     end
 
     def call
+      if SuppressedEmail.suppressed?(@receipt.recipient_email)
+        @receipt.mark_failed!(StandardError.new("address suppressed after an earlier bounce"))
+        return @receipt
+      end
+
       mail = ReceiptMailer.transaction_receipt(@receipt)
 
       response = self.class.client.send_mail(
