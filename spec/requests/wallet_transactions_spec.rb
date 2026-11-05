@@ -46,7 +46,7 @@ RSpec.describe "Wallet recent transactions", type: :request do
 
     get wallet_path
 
-    expect(response.body).to include("You have reached today&#39;s transfer limit.")
+    expect(response.body).to include("You have reached today's transfer limit.")
     expect(response.body).not_to include("credits left to send today")
   end
 end
