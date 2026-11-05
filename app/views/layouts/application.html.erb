@@ -23,6 +23,13 @@
   </head>
 
   <body>
+    <nav>
+      <%= link_to "NYU Pay", root_path %>
+      <% if current_user&.admin? %>
+        <%= link_to "Audit Log", admin_audit_logs_path %>
+      <% end %>
+    </nav>
+
     <% if notice %><p class="notice"><%= notice %></p><% end %>
     <% if alert %><p class="alert"><%= alert %></p><% end %>
     <%= yield %>

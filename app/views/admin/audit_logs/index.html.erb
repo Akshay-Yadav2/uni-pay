@@ -1,0 +1,65 @@
+<% content_for :title, "Audit log" %>
+
+<h1>Audit log</h1>
+
+<%= form_with url: admin_audit_logs_path, method: :get do |form| %>
+  <div>
+    <%= form.label :event, "Event type" %>
+    <%= form.select :event, @events, { include_blank: "All events", selected: @filter.event } %>
+  </div>
+
+  <div>
+    <%= form.label :email, "User email" %>
+    <%= form.text_field :email, value: @filter.email %>
+  </div>
+
+  <div>
+    <%= form.label :from, "From" %>
+    <%= form.date_field :from, value: @filter.from %>
+
+    <%= form.label :to, "To" %>
+    <%= form.date_field :to, value: @filter.to %>
+  </div>
+
+  <%= form.submit "Filter", name: nil %>
+<% end %>
+
+<% if @filter.errors.any? %>
+  <p class="alert"><%= @filter.errors.full_messages.to_sentence %></p>
+<% elsif @entries.empty? %>
+  <p>No audit log entries match these filters</p>
+<% else %>
+  <table id="audit-log-table">
+    <thead>
+      <tr>
+        <th>Time</th>
+        <th>Event</th>
+        <th>User</th>
+        <th>Record</th>
+        <th>Source IP</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @entries.each do |entry| %>
+        <tr class="audit-entry">
+          <td><%= entry.created_at.strftime("%Y-%m-%d %H:%M") %></td>
+          <td><%= entry.event %></td>
+          <td><%= entry.user&.email %></td>
+          <td><%= [ entry.record_type, entry.record_id ].compact.join(" #") %></td>
+          <td><%= entry.ip_address %></td>
+          <td><%= link_to "View", admin_audit_log_path(entry) %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>
+
+<p>
+  <% if @page > 1 %>
+    <%= link_to "Previous", admin_audit_logs_path(request.query_parameters.merge(page: @page - 1)) %>
+  <% end %>
+  <% if @next_page %>
+    <%= link_to "Next", admin_audit_logs_path(request.query_parameters.merge(page: @page + 1)) %>
+  <% end %>
+</p>

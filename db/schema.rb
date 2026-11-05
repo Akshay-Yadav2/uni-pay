@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_05_140100) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_06_110000) do
   create_table "audit_logs", force: :cascade do |t|
     t.integer "user_id"
     t.string "event", null: false
@@ -18,7 +18,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_05_140100) do
     t.json "audited_changes", default: {}, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "record_type"
+    t.integer "record_id"
+    t.index ["created_at"], name: "index_audit_logs_on_created_at"
     t.index ["event"], name: "index_audit_logs_on_event"
+    t.index ["record_type", "record_id"], name: "index_audit_logs_on_record_type_and_record_id"
     t.index ["user_id"], name: "index_audit_logs_on_user_id"
   end
 

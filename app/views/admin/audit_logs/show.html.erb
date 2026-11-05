@@ -1,0 +1,33 @@
+<% content_for :title, "Audit entry" %>
+
+<h1><%= @entry.event %></h1>
+
+<p>User: <%= @entry.user&.email || "system" %></p>
+<p>Record: <%= [ @entry.record_type, @entry.record_id ].compact.join(" #").presence || "none" %></p>
+<p>Source IP: <%= @entry.ip_address %></p>
+<p>Time: <%= @entry.created_at.strftime("%Y-%m-%d %H:%M") %></p>
+
+<% if @entry.audited_changes.present? %>
+  <table id="audit-changes">
+    <thead>
+      <tr>
+        <th>Attribute</th>
+        <th>From</th>
+        <th>To</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @entry.audited_changes.each do |attribute, (from, to)| %>
+        <tr>
+          <td><%= attribute %></td>
+          <td><%= from %></td>
+          <td><%= to %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% else %>
+  <p>No attribute changes were recorded for this entry.</p>
+<% end %>
+
+<p><%= link_to "Back to audit log", admin_audit_logs_path %></p>
