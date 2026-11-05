@@ -13,6 +13,16 @@ class Transaction < ApplicationRecord
   validates :amount, numericality: { only_integer: true, greater_than: 0 }
   validates :reference, presence: true, uniqueness: true
 
+  # The receipt template asks the transaction who the credits went to and which
+  # tenant's clock to render the timestamp in.
+  def counterparty_name
+    merchant.name
+  end
+
+  def tenant
+    user.tenant
+  end
+
   def completed?
     status == "completed"
   end

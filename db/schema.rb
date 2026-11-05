@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_05_130200) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_05_130300) do
   create_table "courses", force: :cascade do |t|
     t.string "title"
     t.string "code"
@@ -125,6 +125,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_05_130200) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "sms_verification_threshold"
+    t.string "time_zone", default: "UTC", null: false
     t.index ["name"], name: "index_tenants_on_name", unique: true
   end
 
