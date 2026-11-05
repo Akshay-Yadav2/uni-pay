@@ -91,4 +91,22 @@ RSpec.describe Wallet, type: :model do
       expect(wallet.reload.balance).to eq(1250)
     end
   end
+
+  describe ".for_tenant" do
+    it "only returns wallets of users in that tenant" do
+      tandon = Tenant.create!(name: "NYU Tandon")
+      stern = Tenant.create!(name: "NYU Stern")
+      ana = User.create!(email: "ana@nyu.edu", password: "password123", tenant: tandon)
+      ben = User.create!(email: "ben@nyu.edu", password: "password123", tenant: stern)
+      ana_wallet = Wallet.create!(user: ana, balance: 120)
+      Wallet.create!(user: ben, balance: 75)
+
+      expect(Wallet.for_tenant(tandon)).to contain_exactly(ana_wallet)
+    end
+
+    it "returns nothing when there is no tenant" do
+      Wallet.create!(user: user, balance: 10)
+      expect(Wallet.for_tenant(nil)).to be_empty
+    end
+  end
 end

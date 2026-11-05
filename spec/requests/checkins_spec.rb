@@ -61,4 +61,28 @@ RSpec.describe "Event check-ins", type: :request do
       expect(response.body).to include("Check-in for HackNYU is closed.")
     end
   end
+
+  describe "events from another tenant" do
+    let(:tandon) { Tenant.create!(name: "NYU Tandon") }
+    let(:tandon_event) do
+      Event.create!(title: "Robotics Night", credit_amount: 30, checkin_closes_at: 1.hour.from_now, tenant: tandon)
+    end
+
+    before do
+      student.update!(tenant: Tenant.create!(name: "NYU Stern"))
+      sign_in
+    end
+
+    it "explains that the event is for another campus and hides the claim button" do
+      get checkin_path(tandon_event.checkin_token)
+      expect(response.body).to include("This event is only open to NYU Tandon students.")
+      expect(response.body).not_to include("Claim credits")
+    end
+
+    it "does not pay out when the claim is posted anyway" do
+      expect { post checkin_path(tandon_event.checkin_token) }.not_to change { wallet.reload.balance }
+      follow_redirect!
+      expect(response.body).to include("This event is only open to NYU Tandon students.")
+    end
+  end
 end

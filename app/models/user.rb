@@ -6,11 +6,20 @@ class User < ApplicationRecord
 
   normalizes :email, with: ->(email) { email.strip.downcase }
 
+  belongs_to :tenant, optional: true
   has_one :wallet, dependent: :destroy
 
   validates :email, presence: true, uniqueness: { case_sensitive: false }
   validates :tier, inclusion: { in: TIERS }
   validates :role, inclusion: { in: ROLES }
+
+  def admin?
+    role == "admin"
+  end
+
+  def display_name
+    name.presence || email
+  end
 
   def vip?
     tier == "vip"

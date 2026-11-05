@@ -5,6 +5,8 @@ class Wallet < ApplicationRecord
   belongs_to :user
   has_many :ledger_entries, dependent: :destroy
 
+  scope :for_tenant, ->(tenant) { tenant ? joins(:user).where(users: { tenant_id: tenant.id }) : none }
+
   validates :user_id, uniqueness: true
   validates :balance, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
 

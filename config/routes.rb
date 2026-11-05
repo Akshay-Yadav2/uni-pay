@@ -18,6 +18,11 @@ Rails.application.routes.draw do
   get "checkin/:token", to: "checkins#show", as: :checkin
   post "checkin/:token", to: "checkins#create"
 
+  # Campus admin pages, always scoped to the admin's tenant
+  namespace :admin do
+    resources :wallets, only: [ :index, :show ]
+  end
+
   # Student wallet (singular resource: /wallet)
   resource :wallet, only: [ :show ]
 

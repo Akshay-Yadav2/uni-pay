@@ -64,6 +64,13 @@ RSpec.describe User, type: :model do
     end
   end
 
+  describe "#display_name" do
+    it "uses the name and falls back to the email" do
+      expect(build_user.display_name).to eq("Hena")
+      expect(build_user(name: "").display_name).to eq("hena@nyu.edu")
+    end
+  end
+
   describe "associations" do
     it "has one wallet" do
       user = build_user.tap(&:save!)

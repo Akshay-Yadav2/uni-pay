@@ -18,6 +18,7 @@ class CheckinsController < ApplicationController
   def checkin_flash(result)
     {
       checked_in: { notice: "You earned #{@event.credit_amount} credits for #{@event.title}!" },
+      other_tenant: { alert: "This event is only open to #{@event.tenant&.name} students." },
       already_checked_in: { alert: "You already checked in to #{@event.title}." },
       closed: { alert: "Check-in for #{@event.title} is closed." }
     }.fetch(result)
