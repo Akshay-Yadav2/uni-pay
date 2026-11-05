@@ -9,6 +9,7 @@ This document links to the BDD feature design documents for all team members.
 * [Browse Marketplace Catalog by Tier](./browse_marketplace_catalog_by_tier.md)
 * [Create Campus Event](./create_campus_event.md)
 * [Create Marketplace Item](./create_marketplace_item.md)
+* [Event QR Credits](./event_qr_credits.md)
 * [Merchant Checkout Terminal](./merchant_checkout.md)
 * [Merchant Vendor Income Metrics](./merchant_metrics.md)
 * [Paydrop Proximity Transfer](./paydrop_proximity_transfer.md)

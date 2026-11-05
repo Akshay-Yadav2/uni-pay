@@ -39,4 +39,15 @@ class Wallet < ApplicationRecord
   def more_entries_than_recent?
     ledger_entries.count > RECENT_ENTRIES_LIMIT
   end
+
+  def credit!(amount, description:)
+    raise ArgumentError, "amount must be positive" unless amount.to_i.positive?
+
+    transaction do
+      lock!
+      entry = ledger_entries.create!(amount: amount, description: description, entry_type: "event_credit")
+      update!(balance: balance + amount)
+      entry
+    end
+  end
 end

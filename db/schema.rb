@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_04_170000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_04_180100) do
   create_table "courses", force: :cascade do |t|
     t.string "title"
     t.string "code"
@@ -28,6 +28,28 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_04_170000) do
     t.datetime "updated_at", null: false
     t.index ["course_id"], name: "index_enrollments_on_course_id"
     t.index ["student_id"], name: "index_enrollments_on_student_id"
+  end
+
+  create_table "event_checkins", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.integer "event_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["event_id"], name: "index_event_checkins_on_event_id"
+    t.index ["user_id", "event_id"], name: "index_event_checkins_on_user_id_and_event_id", unique: true
+    t.index ["user_id"], name: "index_event_checkins_on_user_id"
+  end
+
+  create_table "events", force: :cascade do |t|
+    t.string "title", null: false
+    t.text "description"
+    t.datetime "event_date"
+    t.integer "credit_amount", default: 10, null: false
+    t.string "checkin_token", null: false
+    t.datetime "checkin_closes_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["checkin_token"], name: "index_events_on_checkin_token", unique: true
   end
 
   create_table "instructors", force: :cascade do |t|
@@ -80,5 +102,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_04_170000) do
 
   add_foreign_key "enrollments", "courses"
   add_foreign_key "enrollments", "students"
+  add_foreign_key "event_checkins", "events"
+  add_foreign_key "event_checkins", "users"
   add_foreign_key "ledger_entries", "wallets"
 end

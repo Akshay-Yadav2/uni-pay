@@ -1,0 +1,12 @@
+<% content_for :title, "Check in to #{@event.title}" %>
+
+<h1><%= @event.title %></h1>
+<p>Worth <%= @event.credit_amount %> credits</p>
+
+<% if @already_checked_in %>
+  <p>You already checked in to <%= @event.title %>.</p>
+<% elsif !@event.checkin_open? %>
+  <p>Check-in for <%= @event.title %> is closed.</p>
+<% else %>
+  <%= button_to "Claim credits", checkin_path(@event.checkin_token) %>
+<% end %>
