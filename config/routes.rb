@@ -7,6 +7,13 @@ Rails.application.routes.draw do
   resources :students
   resources :enrollments
 
+  # Sign in / sign out
+  get "login", to: "sessions#new", as: :login
+  post "login", to: "sessions#create"
+  delete "logout", to: "sessions#destroy", as: :logout
+  # Older step definitions still call new_user_session_path, so keep that name working.
+  get "users/sign_in", to: "sessions#new", as: :new_user_session
+
   # Student wallet (singular resource: /wallet)
   resource :wallet, only: [ :show ]
 

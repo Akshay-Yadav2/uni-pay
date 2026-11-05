@@ -12,6 +12,6 @@ class WalletsController < ApplicationController
   def require_sign_in
     return if current_user.present?
 
-    redirect_to new_user_session_path, alert: "Please sign in to view your wallet."
+    redirect_to login_path, alert: "Please sign in to view your wallet."
   end
 end

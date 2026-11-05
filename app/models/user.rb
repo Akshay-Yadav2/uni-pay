@@ -4,6 +4,8 @@ class User < ApplicationRecord
 
   has_secure_password
 
+  normalizes :email, with: ->(email) { email.strip.downcase }
+
   has_one :wallet, dependent: :destroy
 
   validates :email, presence: true, uniqueness: { case_sensitive: false }
