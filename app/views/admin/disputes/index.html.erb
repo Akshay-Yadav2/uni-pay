@@ -1,0 +1,34 @@
+<% content_for :title, "Open disputes" %>
+
+<h1>Open disputes</h1>
+
+<table id="open-disputes">
+  <thead>
+    <tr>
+      <th>Transfer</th>
+      <th>Sender</th>
+      <th>Recipient</th>
+      <th>Amount</th>
+      <th>Reason</th>
+      <th>Opened</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @disputes.each do |dispute| %>
+      <tr>
+        <td><%= dispute.transfer.reference %></td>
+        <td><%= dispute.transfer.sender.email %></td>
+        <td><%= dispute.transfer.recipient.email %></td>
+        <td><%= dispute.transfer.amount %></td>
+        <td><%= dispute.reason %></td>
+        <td><%= dispute.created_at.strftime("%Y-%m-%d %H:%M") %></td>
+        <td><%= link_to "Review", admin_dispute_path(dispute) %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
+
+<% if @disputes.empty? %>
+  <p>No open disputes</p>
+<% end %>

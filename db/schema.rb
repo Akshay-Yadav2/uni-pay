@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_06_120200) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_06_130100) do
   create_table "audit_logs", force: :cascade do |t|
     t.integer "user_id"
     t.string "event", null: false
@@ -46,6 +46,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_06_120200) do
     t.datetime "updated_at", null: false
     t.index ["provider_message_id"], name: "index_delivery_events_on_provider_message_id"
     t.index ["receipt_id"], name: "index_delivery_events_on_receipt_id"
+  end
+
+  create_table "disputes", force: :cascade do |t|
+    t.integer "transfer_id", null: false
+    t.integer "opened_by_id", null: false
+    t.integer "resolved_by_id"
+    t.text "reason", null: false
+    t.string "status", default: "open", null: false
+    t.text "resolution_note"
+    t.datetime "resolved_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["opened_by_id"], name: "index_disputes_on_opened_by_id"
+    t.index ["resolved_by_id"], name: "index_disputes_on_resolved_by_id"
+    t.index ["transfer_id"], name: "index_disputes_on_transfer_id"
+    t.index ["transfer_id"], name: "index_disputes_one_open_per_transfer", unique: true, where: "status = 'open'"
   end
 
   create_table "enrollments", force: :cascade do |t|
@@ -219,7 +235,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_06_120200) do
     t.datetime "updated_at", null: false
     t.string "channel", default: "standard", null: false
     t.integer "fee", default: 0, null: false
+    t.string "reference"
     t.index ["recipient_id"], name: "index_transfers_on_recipient_id"
+    t.index ["reference"], name: "index_transfers_on_reference", unique: true
     t.index ["sender_id"], name: "index_transfers_on_sender_id"
   end
 
@@ -249,6 +267,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_06_120200) do
 
   add_foreign_key "audit_logs", "users"
   add_foreign_key "delivery_events", "receipts"
+  add_foreign_key "disputes", "transfers"
+  add_foreign_key "disputes", "users", column: "opened_by_id"
+  add_foreign_key "disputes", "users", column: "resolved_by_id"
   add_foreign_key "enrollments", "courses"
   add_foreign_key "enrollments", "students"
   add_foreign_key "event_checkins", "events"

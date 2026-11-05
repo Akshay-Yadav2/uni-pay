@@ -2,8 +2,7 @@ module Admin
   class AuditLogsController < ApplicationController
     PER_PAGE = 50
 
-    before_action -> { require_sign_in("Please sign in to view that page.") }
-    before_action :require_admin
+    include AdminOnly
 
     # GET /admin/audit_logs
     def index
@@ -31,14 +30,6 @@ module Admin
       rows = scope.offset((@page - 1) * PER_PAGE).limit(PER_PAGE + 1).to_a
       @next_page = rows.size > PER_PAGE
       @entries = rows.first(PER_PAGE)
-    end
-
-    def require_admin
-      return if current_user.admin?
-
-      AuditLog.create!(user: current_user, event: "authorization.denied",
-                       record_type: "AuditLog", ip_address: request.remote_ip)
-      redirect_to root_path, alert: "You are not authorized to access this page"
     end
   end
 end
