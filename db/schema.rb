@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_05_050100) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_05_120100) do
   create_table "courses", force: :cascade do |t|
     t.string "title"
     t.string "code"
@@ -87,7 +87,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_05_050100) do
     t.string "name", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "sms_verification_threshold"
     t.index ["name"], name: "index_tenants_on_name", unique: true
+  end
+
+  create_table "transfers", force: :cascade do |t|
+    t.integer "sender_id", null: false
+    t.integer "recipient_id", null: false
+    t.integer "amount", null: false
+    t.string "status", default: "pending_verification", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["recipient_id"], name: "index_transfers_on_recipient_id"
+    t.index ["sender_id"], name: "index_transfers_on_sender_id"
   end
 
   create_table "users", force: :cascade do |t|
@@ -117,5 +129,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_05_050100) do
   add_foreign_key "event_checkins", "users"
   add_foreign_key "events", "tenants"
   add_foreign_key "ledger_entries", "wallets"
+  add_foreign_key "transfers", "users", column: "recipient_id"
+  add_foreign_key "transfers", "users", column: "sender_id"
   add_foreign_key "users", "tenants"
 end
