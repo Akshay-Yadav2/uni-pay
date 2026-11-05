@@ -1,5 +1,9 @@
 # Steps for features/18_sendgrid_delivery_status_webhooks.feature
 
+def webhook_merchant
+  Merchant.find_or_create_by!(tenant: @tenant, name: 'Tandon Cafe')
+end
+
 Given('a tenant {string}') do |name|
   @tenant = Tenant.create!(name: name)
 end
@@ -17,6 +21,7 @@ end
 Given('a sent receipt with the SendGrid message id {string} for that student') do |message_id|
   transaction = Transaction.create!(
     user: @user,
+    merchant: webhook_merchant,
     kind: 'redemption',
     amount: 50,
     status: 'completed'
@@ -65,7 +70,7 @@ When('a {string} event for {string} is posted with the signature {string}') do |
 end
 
 When('a receipt email is delivered for that student') do
-  transaction = Transaction.create!(user: @user, kind: 'redemption', amount: 25, status: 'completed')
+  transaction = Transaction.create!(user: @user, merchant: webhook_merchant, kind: 'redemption', amount: 25, status: 'completed')
   receipt = Receipt.create!(payment_transaction: transaction, recipient_email: @user.email)
   DeliverReceiptJob.perform_now(receipt.id)
 end
@@ -92,6 +97,11 @@ Then('the address {string} should be suppressed') do |address|
 end
 
 Then('I should see {string} on the wallet page') do |text|
+  visit new_user_session_path
+  fill_in 'Email', with: @user.email
+  fill_in 'Password', with: 'password'
+  click_button 'Log in'
+
   visit wallet_path
   expect(page).to have_content(text)
 end
@@ -101,7 +111,7 @@ Then('no receipt should have changed') do
 end
 
 Then('the audit log should record a rejected webhook post') do
-  expect(AuditLogEntry.where(action: 'sendgrid_webhook_rejected')).to exist
+  expect(AuditLog.where(event: 'sendgrid_webhook_rejected')).to exist
 end
 
 Then('the newest receipt should be marked {string}') do |status|

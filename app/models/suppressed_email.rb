@@ -1,7 +1,10 @@
 class SuppressedEmail < ApplicationRecord
-  validates :address, presence: true, uniqueness: true
+  normalizes :address, with: ->(address) { address.strip.downcase }
+
+  validates :address, presence: true, uniqueness: { case_sensitive: false }
+  validates :suppressed_at, presence: true
 
   def self.suppressed?(address)
-    exists?(address: address)
+    exists?(address: address.to_s.strip.downcase)
   end
 end

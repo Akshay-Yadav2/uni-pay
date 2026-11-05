@@ -20,6 +20,11 @@ class Receipt < ApplicationRecord
     resends_today_for(transaction) < MAX_RESENDS_PER_DAY
   end
 
+  # Nothing should be sent to an address an earlier bounce has suppressed.
+  def deliverable?
+    !SuppressedEmail.suppressed?(recipient_email)
+  end
+
   def mark_sent!(provider_message_id)
     update!(status: "sent", provider_message_id: provider_message_id, sent_at: Time.current)
   end
