@@ -12,9 +12,34 @@
 
 <section id="allowance">
   <h2>Tier</h2>
-  <p class="tier"><%= current_user.tier.to_s == "vip" ? "VIP" : current_user.tier.to_s.capitalize %></p>
+  <p class="tier"><%= current_user.tier_label %></p>
   <p>Daily transfer limit: <%= @wallet.daily_transfer_limit %> credits</p>
-  <p><%= @wallet.remaining_daily_allowance %> credits left to send today</p>
+  <% if @wallet.daily_limit_reached? %>
+    <p>You have reached today's transfer limit.</p>
+  <% else %>
+    <p><%= @wallet.remaining_daily_allowance %> credits left to send today</p>
+  <% end %>
 </section>
 
-<%# TODO: recent transactions table (last 10 ledger entries) and "View full history" link %>
+<section id="recent-transactions">
+  <h2>Recent transactions</h2>
+  <% if @recent_entries.empty? %>
+    <p>No transactions yet.</p>
+  <% else %>
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Description</th>
+          <th>Amount</th>
+        </tr>
+      </thead>
+      <tbody>
+        <%= render @recent_entries %>
+      </tbody>
+    </table>
+    <% if @wallet.more_entries_than_recent? %>
+      <%= link_to "View full history", "/wallet/transactions" %>
+    <% end %>
+  <% end %>
+</section>

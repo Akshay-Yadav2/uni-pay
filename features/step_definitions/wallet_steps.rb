@@ -8,8 +8,8 @@ Given("I am signed in as a {string} tier student with {int} credits") do |tier, 
   )
   @wallet = Wallet.create!(user: @user, balance: credits)
 
-  visit new_user_session_path
-  fill_in "Email", with: @user.email
+  visit login_path
+  fill_in "NYU Email", with: @user.email
   fill_in "Password", with: "password123"
   click_button "Log in"
 end
@@ -28,7 +28,7 @@ Then("the wallet should show {string}") do |text|
 end
 
 Then("I should be on the sign in page") do
-  expect(page).to have_current_path(new_user_session_path)
+  expect(page).to have_current_path(login_path)
 end
 
 Then("I should see the alert {string}") do |message|
@@ -36,26 +36,46 @@ Then("I should see the alert {string}") do |message|
 end
 
 Given("my wallet has the following transactions:") do |table|
-  # table is a Cucumber::MultilineArgument::DataTable
-  pending # Write code here that turns the phrase above into concrete actions
+  table.hashes.each do |row|
+    amount = row["amount"].to_i
+    @wallet.ledger_entries.create!(
+      description: row["description"],
+      amount: amount,
+      entry_type: amount.positive? ? "event_credit" : "redemption",
+      created_at: row["days_ago"].to_i.days.ago
+    )
+  end
 end
 
 Given("my wallet has {int} transactions") do |count|
-  pending # Write code here that turns the phrase above into concrete actions
+  count.times do |i|
+    @wallet.ledger_entries.create!(
+      description: "Event check-in ##{i + 1}",
+      amount: 10,
+      entry_type: "event_credit",
+      created_at: (count - i).hours.ago
+    )
+  end
 end
 
 Given("I have already sent {int} credits today") do |amount|
-  pending # Write code here that turns the phrase above into concrete actions
+  @wallet.ledger_entries.create!(
+    description: "PayDrop to a friend",
+    amount: -amount,
+    entry_type: "transfer_out"
+  )
 end
 
 Then("I should see {int} recent transactions") do |count|
-  pending # Write code here that turns the phrase above into concrete actions
+  expect(page).to have_css("#recent-transactions tbody tr", count: count)
 end
 
 Then("the first recent transaction should be {string}") do |description|
-  pending # Write code here that turns the phrase above into concrete actions
+  within(first("#recent-transactions tbody tr")) do
+    expect(page).to have_content(description)
+  end
 end
 
-Then("I should see a(n) {string} link") do |link_text|
-  pending # Write code here that turns the phrase above into concrete actions
+Then("I should see a {string} link") do |link_text|
+  expect(page).to have_link(link_text)
 end

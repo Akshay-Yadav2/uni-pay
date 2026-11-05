@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_29_150000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_04_170000) do
   create_table "courses", force: :cascade do |t|
     t.string "title"
     t.string "code"
@@ -57,6 +57,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_29_150000) do
     t.boolean "active"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+  end
+
+  create_table "users", force: :cascade do |t|
+    t.string "name"
+    t.string "email", null: false
+    t.string "password_digest", null: false
+    t.string "role", default: "student", null: false
+    t.string "tier", default: "free", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["email"], name: "index_users_on_email", unique: true
   end
 
   create_table "wallets", force: :cascade do |t|
