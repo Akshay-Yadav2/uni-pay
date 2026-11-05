@@ -34,4 +34,9 @@ end
 
 Before do
   FakeSendgrid.reset!
+  Sendgrid::ReceiptDelivery.client = FakeSendgrid
+end
+
+After do
+  Sendgrid::ReceiptDelivery.client = nil
 end

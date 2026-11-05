@@ -43,3 +43,13 @@
     <% end %>
   <% end %>
 </section>
+
+<section>
+  <h2>Spend your credits</h2>
+  <ul>
+    <% @merchants.each do |merchant| %>
+      <li><%= link_to "Redeem at #{merchant.name}", new_merchant_redemption_path(merchant) %></li>
+    <% end %>
+  </ul>
+  <%= link_to "Your receipts", receipts_path %>
+</section>

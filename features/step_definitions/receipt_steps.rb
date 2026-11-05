@@ -12,7 +12,7 @@ Given('I am a signed-in student with {int} credits and a confirmed email address
     password: 'password',
     email_confirmed_at: Time.current
   )
-  @user.wallet.update!(balance: balance)
+  Wallet.create!(user: @user, balance: balance)
 
   visit new_user_session_path
   fill_in 'Email', with: @user.email
@@ -90,7 +90,6 @@ When('I redeem {int} credits at {string}') do |amount, merchant|
   click_link "Redeem at #{merchant}"
   fill_in 'Amount', with: amount
   click_button 'Redeem'
-  perform_enqueued_jobs if respond_to?(:perform_enqueued_jobs)
 end
 
 When('I request a receipt for that transaction') do
