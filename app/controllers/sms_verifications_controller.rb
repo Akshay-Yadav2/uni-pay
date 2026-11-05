@@ -41,6 +41,6 @@ class SmsVerificationsController < ApplicationController
   end
 
   def load_transfer
-    @transfer = current_user.sent_transfers.find(params[:transfer_id])
+    @transfer = current_user.sent_transfers.find(params[:id])
   end
 end

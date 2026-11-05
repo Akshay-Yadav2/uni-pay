@@ -10,10 +10,10 @@
   <p class="alert"><%= flash.now[:alert] || flash[:alert] %></p>
 <% end %>
 
-<%= form_with url: transfer_sms_verification_path(@transfer), method: :patch do |form| %>
+<%= form_with url: verify_transfer_path(@transfer), method: :patch do |form| %>
   <%= form.label :code, "Verification code" %>
   <%= form.text_field :code %>
   <%= form.submit "Verify" %>
 <% end %>
 
-<%= link_to "Resend code", transfer_sms_verification_path(@transfer) %>
+<%= link_to "Resend code", verify_transfer_path(@transfer) %>

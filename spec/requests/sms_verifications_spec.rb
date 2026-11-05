@@ -24,7 +24,7 @@ RSpec.describe "SMS verification", type: :request do
 
   context "when not signed in" do
     it "sends the visitor to the sign in page" do
-      get transfer_sms_verification_path(transfer)
+      get verify_transfer_path(transfer)
 
       expect(response).to redirect_to(login_path)
     end
@@ -34,21 +34,21 @@ RSpec.describe "SMS verification", type: :request do
     before { sign_in(sender) }
 
     it "shows the masked phone number the code went to" do
-      get transfer_sms_verification_path(transfer)
+      get verify_transfer_path(transfer)
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("***-***-1234")
     end
 
     it "completes the transfer when the code is correct" do
-      patch transfer_sms_verification_path(transfer), params: { code: "123456" }
+      patch verify_transfer_path(transfer), params: { code: "123456" }
 
       expect(response).to redirect_to(wallet_path)
       expect(transfer.reload.status).to eq("completed")
     end
 
     it "keeps the transfer pending when the code is wrong" do
-      patch transfer_sms_verification_path(transfer), params: { code: "000000" }
+      patch verify_transfer_path(transfer), params: { code: "000000" }
 
       expect(response).to have_http_status(:unprocessable_entity)
       expect(response.body).to include("That code is not correct.")
@@ -56,7 +56,7 @@ RSpec.describe "SMS verification", type: :request do
     end
 
     it "cancels the transfer after three wrong codes" do
-      3.times { patch transfer_sms_verification_path(transfer), params: { code: "000000" } }
+      3.times { patch verify_transfer_path(transfer), params: { code: "000000" } }
 
       expect(transfer.reload.status).to eq("cancelled")
       expect(flash[:alert]).to eq("This transfer has been cancelled for your security.")
@@ -69,7 +69,7 @@ RSpec.describe "SMS verification", type: :request do
     before { sign_in(intruder) }
 
     it "does not expose somebody else's transfer" do
-      get transfer_sms_verification_path(transfer)
+      get verify_transfer_path(transfer)
 
       expect(response).not_to have_http_status(:ok)
       expect(response.body).not_to include("***-***-1234")
