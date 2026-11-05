@@ -1,9 +1,7 @@
 # Helpers for posting SendGrid event webhooks at the app the way SendGrid would.
 #
-# The real signature is ECDSA over "#{timestamp}#{payload}" using the key pair
-# SendGrid gives you. Sendgrid::SignatureVerifier is not finished yet, so for now
-# these helpers sign with a fixed test key and the verifier is expected to reject
-# everything - which is what we want for the red stage of BDD.
+# Signs the way the app verifies: HMAC-SHA256 over "#{timestamp}#{payload}"
+# with the webhook signing key, which is injected below for the scenarios.
 module WebhookHelpers
   TEST_SIGNING_KEY = 'cucumber-test-signing-key'.freeze
 
@@ -38,3 +36,11 @@ module WebhookHelpers
 end
 
 World(WebhookHelpers)
+
+Before do
+  Sendgrid::SignatureVerifier.signing_key = WebhookHelpers::TEST_SIGNING_KEY
+end
+
+After do
+  Sendgrid::SignatureVerifier.signing_key = nil
+end
