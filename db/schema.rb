@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_05_130100) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_05_130200) do
   create_table "courses", force: :cascade do |t|
     t.string "title"
     t.string "code"
@@ -81,6 +81,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_05_130100) do
     t.datetime "updated_at", null: false
     t.index ["tenant_id", "name"], name: "index_merchants_on_tenant_id_and_name", unique: true
     t.index ["tenant_id"], name: "index_merchants_on_tenant_id"
+  end
+
+  create_table "receipts", force: :cascade do |t|
+    t.integer "transaction_id", null: false
+    t.string "recipient_email", null: false
+    t.string "status", default: "pending", null: false
+    t.string "provider_message_id"
+    t.text "error_message"
+    t.datetime "sent_at"
+    t.integer "resend_count", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["transaction_id", "status"], name: "index_receipts_on_transaction_id_and_status"
+    t.index ["transaction_id"], name: "index_receipts_on_transaction_id"
   end
 
   create_table "sms_verifications", force: :cascade do |t|
@@ -169,6 +183,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_05_130100) do
   add_foreign_key "events", "tenants"
   add_foreign_key "ledger_entries", "wallets"
   add_foreign_key "merchants", "tenants"
+  add_foreign_key "receipts", "transactions"
   add_foreign_key "sms_verifications", "transfers"
   add_foreign_key "transactions", "merchants"
   add_foreign_key "transactions", "users"
