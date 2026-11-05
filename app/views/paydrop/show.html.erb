@@ -1,0 +1,41 @@
+<% content_for :title, "PayDrop" %>
+
+<h1>PayDrop</h1>
+
+<% if @incoming %>
+  <section>
+    <p><%= @incoming.sender.display_name %> wants to send you <%= @incoming.amount %> credits. Show them this code:</p>
+    <p id="paydrop-code"><%= @incoming.code %></p>
+  </section>
+<% end %>
+
+<% if current_user.vip? %>
+  <% if @paydrop_request.errors.any? %>
+    <p class="alert"><%= @paydrop_request.errors.full_messages.to_sentence %></p>
+  <% end %>
+
+  <%= form_with model: @paydrop_request, url: paydrop_requests_path do |form| %>
+    <div id="paydrop-nearby">
+      <% if @nearby.empty? %>
+        <p>No NYU Pay users nearby</p>
+      <% else %>
+        <% @nearby.each do |user| %>
+          <div>
+            <%= form.radio_button :recipient_id, user.id %>
+            <%= form.label "recipient_id_#{user.id}", user.display_name %>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+
+    <div>
+      <%= form.label :amount, "Amount" %>
+      <%= form.text_field :amount, inputmode: "numeric" %>
+    </div>
+
+    <%= form.submit "Send with PayDrop" %>
+  <% end %>
+<% else %>
+  <p><%= PaydropRequest::VIP_ONLY_MESSAGE %></p>
+  <%= link_to "Upgrade to VIP", profile_path %>
+<% end %>

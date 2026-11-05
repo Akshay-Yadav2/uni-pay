@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_06_110000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_06_120200) do
   create_table "audit_logs", force: :cascade do |t|
     t.integer "user_id"
     t.string "event", null: false
@@ -111,6 +111,34 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_06_110000) do
     t.index ["tenant_id"], name: "index_merchants_on_tenant_id"
   end
 
+  create_table "paydrop_presences", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.decimal "latitude", precision: 9, scale: 6, null: false
+    t.decimal "longitude", precision: 9, scale: 6, null: false
+    t.datetime "last_seen_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["last_seen_at"], name: "index_paydrop_presences_on_last_seen_at"
+    t.index ["user_id"], name: "index_paydrop_presences_on_user_id", unique: true
+  end
+
+  create_table "paydrop_requests", force: :cascade do |t|
+    t.integer "sender_id", null: false
+    t.integer "recipient_id", null: false
+    t.integer "transfer_id"
+    t.integer "amount", null: false
+    t.string "code", null: false
+    t.integer "attempts", default: 0, null: false
+    t.string "status", default: "pending", null: false
+    t.datetime "expires_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["recipient_id", "status"], name: "index_paydrop_requests_on_recipient_id_and_status"
+    t.index ["recipient_id"], name: "index_paydrop_requests_on_recipient_id"
+    t.index ["sender_id"], name: "index_paydrop_requests_on_sender_id"
+    t.index ["transfer_id"], name: "index_paydrop_requests_on_transfer_id"
+  end
+
   create_table "receipts", force: :cascade do |t|
     t.integer "transaction_id", null: false
     t.string "recipient_email", null: false
@@ -189,6 +217,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_06_110000) do
     t.string "status", default: "pending_verification", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "channel", default: "standard", null: false
+    t.integer "fee", default: 0, null: false
     t.index ["recipient_id"], name: "index_transfers_on_recipient_id"
     t.index ["sender_id"], name: "index_transfers_on_sender_id"
   end
@@ -226,6 +256,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_06_110000) do
   add_foreign_key "events", "tenants"
   add_foreign_key "ledger_entries", "wallets"
   add_foreign_key "merchants", "tenants"
+  add_foreign_key "paydrop_presences", "users"
+  add_foreign_key "paydrop_requests", "transfers"
+  add_foreign_key "paydrop_requests", "users", column: "recipient_id"
+  add_foreign_key "paydrop_requests", "users", column: "sender_id"
   add_foreign_key "receipts", "transactions"
   add_foreign_key "sms_verifications", "transfers"
   add_foreign_key "transactions", "merchants"

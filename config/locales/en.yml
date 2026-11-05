@@ -29,3 +29,10 @@
 
 en:
   hello: "Hello world"
+  activerecord:
+    errors:
+      models:
+        paydrop_request:
+          attributes:
+            amount:
+              not_an_integer: "must be a whole number"

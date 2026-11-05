@@ -76,6 +76,6 @@ Then("the first recent transaction should be {string}") do |description|
   end
 end
 
-Then("I should see a {string} link") do |link_text|
+Then("I should see a(n) {string} link") do |link_text|
   expect(page).to have_link(link_text)
 end
