@@ -68,4 +68,27 @@ RSpec.describe Wallet, type: :model do
       expect(entries.first.description).to eq("Check-in 11")
     end
   end
+
+  describe "#credit!" do
+    it "adds credits to the balance and records an event credit in the ledger" do
+      entry = wallet.credit!(25, description: "Event: HackNYU check-in")
+
+      expect(wallet.reload.balance).to eq(1275)
+      expect(entry).to be_persisted
+      expect(entry).to have_attributes(amount: 25, entry_type: "event_credit",
+                                       description: "Event: HackNYU check-in")
+    end
+
+    it "rejects zero or negative amounts without changing anything" do
+      expect { wallet.credit!(0, description: "Nothing") }.to raise_error(ArgumentError)
+      expect { wallet.credit!(-5, description: "Sneaky") }.to raise_error(ArgumentError)
+      expect(wallet.reload.balance).to eq(1250)
+      expect(wallet.ledger_entries).to be_empty
+    end
+
+    it "does not change the balance if the ledger entry is invalid" do
+      expect { wallet.credit!(25, description: "") }.to raise_error(ActiveRecord::RecordInvalid)
+      expect(wallet.reload.balance).to eq(1250)
+    end
+  end
 end
