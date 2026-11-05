@@ -15,8 +15,7 @@ class SmsVerificationsController < ApplicationController
 
     case @verification.verify(params[:code])
     when :ok
-      # TODO: move the ledger posting into Transfer#post! once that is written
-      @transfer.update!(status: "completed")
+      @transfer.complete!
       redirect_to wallet_path, notice: "Transfer completed"
     when :invalid
       flash.now[:alert] = "That code is not correct."
@@ -25,7 +24,7 @@ class SmsVerificationsController < ApplicationController
       flash.now[:alert] = "That code has expired."
       render :show, status: :unprocessable_entity
     when :locked
-      @transfer.update!(status: "cancelled")
+      @transfer.cancel!
       redirect_to wallet_path, alert: "This transfer has been cancelled for your security."
     end
   end
