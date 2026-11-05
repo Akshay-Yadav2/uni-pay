@@ -25,6 +25,13 @@ Rails.application.routes.draw do
 
   # Student wallet (singular resource: /wallet)
   resource :wallet, only: [ :show ]
+  resources :transfers, only: [ :new, :create ] do
+    member do
+      get "verify", to: "sms_verifications#show", as: :verify
+      patch "verify", to: "sms_verifications#update"
+    end
+  end
+  get "profile", to: "profiles#show", as: :profile
   resources :receipts, only: [ :index ]
   resources :transactions, only: [] do
     resources :receipts, only: [ :create ]

@@ -12,7 +12,7 @@ Given('I am a signed-in student with {int} credits and a verified phone number')
     phone_number: '+12125551234',
     phone_verified_at: Time.current
   )
-  @user.wallet.update!(balance: balance)
+  Wallet.create!(user: @user, balance: balance)
 
   visit new_user_session_path
   fill_in 'Email', with: @user.email
