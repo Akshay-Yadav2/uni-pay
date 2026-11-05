@@ -43,4 +43,24 @@ RSpec.describe Transfer, type: :model do
       expect(build_transfer.status).to eq("pending_verification")
     end
   end
+
+  describe "#requires_sms_verification?" do
+    it "requires verification above the tenant threshold" do
+      expect(build_transfer(amount: 750)).to be_requires_sms_verification
+    end
+
+    it "requires verification exactly at the tenant threshold" do
+      expect(build_transfer(amount: 500)).to be_requires_sms_verification
+    end
+
+    it "lets a transfer below the threshold through untouched" do
+      expect(build_transfer(amount: 120)).not_to be_requires_sms_verification
+    end
+
+    it "never requires verification when the tenant has set no threshold" do
+      tenant.update!(sms_verification_threshold: nil)
+
+      expect(build_transfer(amount: 5_000)).not_to be_requires_sms_verification
+    end
+  end
 end
