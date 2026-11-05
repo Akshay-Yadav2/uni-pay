@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_05_120100) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_05_120300) do
   create_table "courses", force: :cascade do |t|
     t.string "title"
     t.string "code"
@@ -74,6 +74,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_05_120100) do
     t.index ["wallet_id"], name: "index_ledger_entries_on_wallet_id"
   end
 
+  create_table "sms_verifications", force: :cascade do |t|
+    t.integer "transfer_id", null: false
+    t.string "code_digest", null: false
+    t.string "phone_last_four", null: false
+    t.integer "attempts", default: 0, null: false
+    t.datetime "expires_at", null: false
+    t.datetime "verified_at"
+    t.string "provider_sid"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["expires_at"], name: "index_sms_verifications_on_expires_at"
+    t.index ["transfer_id"], name: "index_sms_verifications_on_transfer_id"
+  end
+
   create_table "students", force: :cascade do |t|
     t.string "name"
     t.string "email"
@@ -111,6 +125,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_05_120100) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "tenant_id"
+    t.string "phone_number"
+    t.datetime "phone_verified_at"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["tenant_id"], name: "index_users_on_tenant_id"
   end
@@ -129,6 +145,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_05_120100) do
   add_foreign_key "event_checkins", "users"
   add_foreign_key "events", "tenants"
   add_foreign_key "ledger_entries", "wallets"
+  add_foreign_key "sms_verifications", "transfers"
   add_foreign_key "transfers", "users", column: "recipient_id"
   add_foreign_key "transfers", "users", column: "sender_id"
   add_foreign_key "users", "tenants"
