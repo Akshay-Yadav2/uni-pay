@@ -1,25 +1,23 @@
 class DeliveryEvent < ApplicationRecord
-  # SendGrid event name -> the delivery_status we store on the receipt.
-  STATUS_FOR_EVENT = {
+  # SendGrid event names mapped onto the delivery states we show a student.
+  # Engagement events (open, click, spamreport...) say nothing about whether the
+  # mail arrived, so they map to nil and leave the receipt alone.
+  DELIVERY_STATUSES = {
     "delivered" => "delivered",
-    "bounce" => "bounced",
-    "blocked" => "bounced",
-    "dropped" => "dropped",
     "deferred" => "deferred",
-    "spamreport" => "spam"
+    "bounce" => "bounced",
+    "dropped" => "dropped"
   }.freeze
-
-  HARD_BOUNCE_EVENTS = %w[bounce blocked].freeze
 
   belongs_to :receipt, optional: true
 
   validates :provider_message_id, :event_type, :occurred_at, presence: true
 
   def delivery_status
-    STATUS_FOR_EVENT[event_type]
+    DELIVERY_STATUSES[event_type]
   end
 
   def hard_bounce?
-    HARD_BOUNCE_EVENTS.include?(event_type)
+    event_type == "bounce"
   end
 end

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_05_130400) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_05_140000) do
   create_table "courses", force: :cascade do |t|
     t.string "title"
     t.string "code"
@@ -18,6 +18,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_05_130400) do
     t.integer "credits"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+  end
+
+  create_table "delivery_events", force: :cascade do |t|
+    t.integer "receipt_id"
+    t.string "provider_message_id", null: false
+    t.string "event_type", null: false
+    t.string "reason"
+    t.datetime "occurred_at", null: false
+    t.json "payload", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["provider_message_id"], name: "index_delivery_events_on_provider_message_id"
+    t.index ["receipt_id"], name: "index_delivery_events_on_receipt_id"
   end
 
   create_table "enrollments", force: :cascade do |t|
@@ -93,6 +106,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_05_130400) do
     t.integer "resend_count", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "delivery_status", default: "unknown", null: false
+    t.datetime "delivery_status_at"
     t.index ["transaction_id", "status"], name: "index_receipts_on_transaction_id_and_status"
     t.index ["transaction_id"], name: "index_receipts_on_transaction_id"
   end
@@ -118,6 +133,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_05_130400) do
     t.boolean "active"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+  end
+
+  create_table "suppressed_emails", force: :cascade do |t|
+    t.string "address", null: false
+    t.string "reason"
+    t.datetime "suppressed_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["address"], name: "index_suppressed_emails_on_address", unique: true
   end
 
   create_table "tenants", force: :cascade do |t|
@@ -178,6 +202,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_05_130400) do
     t.index ["user_id"], name: "index_wallets_on_user_id", unique: true
   end
 
+  add_foreign_key "delivery_events", "receipts"
   add_foreign_key "enrollments", "courses"
   add_foreign_key "enrollments", "students"
   add_foreign_key "event_checkins", "events"
