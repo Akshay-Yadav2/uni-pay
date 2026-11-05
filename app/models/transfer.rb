@@ -10,6 +10,8 @@ class Transfer < ApplicationRecord
   validate :recipient_differs_from_sender
 
   def complete!
+    return false unless sender_can_cover?
+
     transaction do
       sender_wallet = wallet_for(sender)
       recipient_wallet = wallet_for(recipient)
@@ -31,6 +33,12 @@ class Transfer < ApplicationRecord
 
       update!(status: "completed")
     end
+
+    true
+  end
+
+  def sender_can_cover?
+    sender.wallet.present? && sender.wallet.balance >= amount.to_i
   end
 
   def cancel!

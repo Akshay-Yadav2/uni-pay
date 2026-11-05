@@ -14,6 +14,7 @@ RSpec.describe "SMS verification", type: :request do
   end
 
   let(:recipient) { User.create!(email: "recipient@nyu.edu", password: "password123", tenant: tenant) }
+  let!(:sender_wallet) { Wallet.create!(user: sender, balance: 2_000) }
   let(:transfer) { Transfer.create!(sender: sender, recipient: recipient, amount: 750) }
   let!(:verification) { SmsVerification.issue_for(transfer, "123456") }
 
