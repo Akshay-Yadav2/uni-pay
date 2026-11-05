@@ -50,4 +50,38 @@ RSpec.describe Event, type: :model do
       expect(build_event(checkin_closes_at: 1.minute.ago)).not_to be_checkin_open
     end
   end
+
+  describe "tenant restrictions" do
+    let(:tandon) { Tenant.create!(name: "NYU Tandon") }
+    let(:stern) { Tenant.create!(name: "NYU Stern") }
+    let(:tandon_student) { User.create!(email: "ana@nyu.edu", password: "password123", tenant: tandon) }
+    let(:stern_student) { User.create!(email: "ben@nyu.edu", password: "password123", tenant: stern) }
+
+    it "is open to students of the same tenant only" do
+      event = build_event(tenant: tandon)
+      expect(event.open_to?(tandon_student)).to be(true)
+      expect(event.open_to?(stern_student)).to be(false)
+    end
+
+    it "is open to everyone when the event has no tenant" do
+      expect(build_event(tenant: nil).open_to?(stern_student)).to be(true)
+    end
+
+    it "refuses to pay credits to a student from another tenant" do
+      event = build_event(tenant: tandon).tap(&:save!)
+      Wallet.create!(user: stern_student, balance: 50)
+
+      expect(event.check_in!(stern_student)).to eq(:other_tenant)
+      expect(stern_student.wallet.reload.balance).to eq(50)
+      expect(event.event_checkins).to be_empty
+    end
+
+    it "pays credits to a student from the same tenant" do
+      event = build_event(tenant: tandon).tap(&:save!)
+      Wallet.create!(user: tandon_student, balance: 50)
+
+      expect(event.check_in!(tandon_student)).to eq(:checked_in)
+      expect(tandon_student.wallet.reload.balance).to eq(75)
+    end
+  end
 end
