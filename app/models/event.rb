@@ -10,4 +10,21 @@ class Event < ApplicationRecord
   def checkin_open?
     checkin_closes_at.present? && Time.current < checkin_closes_at
   end
+
+  def checked_in?(user)
+    event_checkins.exists?(user: user)
+  end
+
+  # Records the check-in and pays the credits. Returns :checked_in, :already_checked_in or :closed.
+  def check_in!(user)
+    return :already_checked_in if checked_in?(user)
+    return :closed unless checkin_open?
+
+    wallet = user.wallet || user.create_wallet!(balance: 0)
+    transaction do
+      event_checkins.create!(user: user)
+      wallet.credit!(credit_amount, description: "Event: #{title} check-in")
+    end
+    :checked_in
+  end
 end
