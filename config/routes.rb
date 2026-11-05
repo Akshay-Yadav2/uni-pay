@@ -24,6 +24,7 @@ Rails.application.routes.draw do
   end
 
   # Student wallet (singular resource: /wallet)
+  post "webhooks/sendgrid/events", to: "webhooks/sendgrid_events#create", as: :webhooks_sendgrid_events
   resource :wallet, only: [ :show ]
   resources :receipts, only: [ :index ]
   resources :transactions, only: [] do

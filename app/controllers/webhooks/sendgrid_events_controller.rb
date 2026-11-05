@@ -2,7 +2,7 @@ module Webhooks
   class SendgridEventsController < ActionController::API
     def create
       unless signature_valid?
-        # TODO: AuditLogEntry.create!(action: 'sendgrid_webhook_rejected', ip: request.remote_ip)
+        AuditLog.create!(event: "sendgrid_webhook_rejected", ip_address: request.remote_ip)
         return head :forbidden
       end
 

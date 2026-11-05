@@ -10,7 +10,18 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_05_140000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_05_140100) do
+  create_table "audit_logs", force: :cascade do |t|
+    t.integer "user_id"
+    t.string "event", null: false
+    t.string "ip_address"
+    t.json "audited_changes", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["event"], name: "index_audit_logs_on_event"
+    t.index ["user_id"], name: "index_audit_logs_on_user_id"
+  end
+
   create_table "courses", force: :cascade do |t|
     t.string "title"
     t.string "code"
@@ -202,6 +213,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_05_140000) do
     t.index ["user_id"], name: "index_wallets_on_user_id", unique: true
   end
 
+  add_foreign_key "audit_logs", "users"
   add_foreign_key "delivery_events", "receipts"
   add_foreign_key "enrollments", "courses"
   add_foreign_key "enrollments", "students"
