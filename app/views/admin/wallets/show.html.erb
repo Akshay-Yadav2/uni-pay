@@ -1,0 +1,18 @@
+<% content_for :title, "Wallet of #{@wallet.user.name || @wallet.user.email}" %>
+
+<h1><%= @wallet.user.name || @wallet.user.email %></h1>
+<p><%= @wallet.user.email %></p>
+<p class="balance-amount"><%= @wallet.formatted_balance %></p>
+
+<h2>Recent transactions</h2>
+<% if @recent_entries.empty? %>
+  <p>No transactions yet.</p>
+<% else %>
+  <table>
+    <tbody>
+      <%= render @recent_entries %>
+    </tbody>
+  </table>
+<% end %>
+
+<%= link_to "Back to all wallets", admin_wallets_path %>

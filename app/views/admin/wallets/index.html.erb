@@ -1,0 +1,26 @@
+<% content_for :title, "Student wallets" %>
+
+<h1>Student wallets<% if current_user.tenant %> - <%= current_user.tenant.name %><% end %></h1>
+
+<% if @wallets.empty? %>
+  <p>No student wallets in your campus yet.</p>
+<% else %>
+  <table id="admin-wallets">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Balance</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @wallets.each do |wallet| %>
+        <tr>
+          <td><%= link_to wallet.user.name || wallet.user.email, admin_wallet_path(wallet) %></td>
+          <td><%= wallet.user.email %></td>
+          <td><%= wallet.formatted_balance %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>
