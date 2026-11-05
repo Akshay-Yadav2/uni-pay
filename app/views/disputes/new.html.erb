@@ -1,0 +1,21 @@
+<% content_for :title, "Dispute a transfer" %>
+
+<h1>Dispute transfer <%= @transfer.reference %></h1>
+
+<p>
+  <%= @transfer.amount %> credits from <%= @transfer.sender.display_name %>
+  to <%= @transfer.recipient.display_name %> on <%= @transfer.created_at.strftime("%Y-%m-%d %H:%M") %>
+</p>
+
+<% if @dispute.errors.any? %>
+  <p class="alert"><%= @dispute.errors.full_messages.to_sentence %></p>
+<% end %>
+
+<%= form_with model: @dispute, url: transfer_disputes_path(@transfer) do |form| %>
+  <div>
+    <%= form.label :reason, "Reason" %>
+    <%= form.text_area :reason %>
+  </div>
+
+  <%= form.submit "Open dispute" %>
+<% end %>

@@ -1,4 +1,3 @@
-@wip
 Feature: Admin dispute resolution and transaction reversal
   As a System Administrator
   I want to review disputed transfers and reverse the ones that were made in error

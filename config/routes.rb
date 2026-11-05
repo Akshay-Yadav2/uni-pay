@@ -22,6 +22,13 @@ Rails.application.routes.draw do
   namespace :admin do
     resources :wallets, only: [ :index, :show ]
     resources :audit_logs, only: [ :index, :show ]
+    resources :disputes, only: [ :index, :show ] do
+      member do
+        post "reverse"
+        post "reject"
+      end
+    end
+    resources :transfers, only: [ :show ]
   end
 
   # Student wallet (singular resource: /wallet)
@@ -32,6 +39,7 @@ Rails.application.routes.draw do
       get "verify", to: "sms_verifications#show", as: :verify
       patch "verify", to: "sms_verifications#update"
     end
+    resources :disputes, only: [ :new, :create ]
   end
   get "profile", to: "profiles#show", as: :profile
   resources :receipts, only: [ :index ]

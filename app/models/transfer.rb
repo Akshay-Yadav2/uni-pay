@@ -1,12 +1,16 @@
 class Transfer < ApplicationRecord
-  STATUSES = %w[pending_verification completed cancelled].freeze
+  STATUSES = %w[pending_verification completed cancelled reversed].freeze
 
   belongs_to :sender, class_name: "User"
   belongs_to :recipient, class_name: "User"
   has_one :sms_verification, dependent: :destroy
+  has_many :disputes, dependent: :destroy
+
+  before_validation :assign_reference, on: :create
 
   validates :amount, numericality: { only_integer: true, greater_than: 0 }
   validates :status, inclusion: { in: STATUSES }
+  validates :reference, uniqueness: true, allow_nil: true
   validate :recipient_differs_from_sender
 
   def complete!
@@ -45,6 +49,10 @@ class Transfer < ApplicationRecord
     update!(status: "cancelled")
   end
 
+  def reversed?
+    status == "reversed"
+  end
+
   def pending_verification?
     status == "pending_verification"
   end
@@ -55,6 +63,10 @@ class Transfer < ApplicationRecord
   end
 
   private
+
+  def assign_reference
+    self.reference ||= "T-#{SecureRandom.hex(4).upcase}"
+  end
 
   def wallet_for(user)
     user.wallet || user.create_wallet!(balance: 0)

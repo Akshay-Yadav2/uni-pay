@@ -120,4 +120,26 @@ RSpec.describe Transfer, type: :model do
       expect(transfer.reload.status).to eq("pending_verification")
     end
   end
+
+  describe "reference" do
+    it "gets a T- reference when none is given" do
+      expect(build_transfer.tap(&:save!).reference).to match(/\AT-[0-9A-F]{8}\z/)
+    end
+
+    it "keeps a reference that was given" do
+      expect(build_transfer(reference: "T-1001").tap(&:save!).reference).to eq("T-1001")
+    end
+
+    it "must be unique" do
+      build_transfer(reference: "T-1001").save!
+      expect(build_transfer(reference: "T-1001")).not_to be_valid
+    end
+  end
+
+  describe "#reversed?" do
+    it "is true once an admin has reversed the transfer" do
+      expect(build_transfer(status: "reversed")).to be_reversed
+      expect(build_transfer(status: "completed")).not_to be_reversed
+    end
+  end
 end
