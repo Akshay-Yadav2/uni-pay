@@ -11,10 +11,9 @@
       <span><%= transaction.amount %> credits</span>
       <span><%= transaction.reference %></span>
 
-      <% latest = transaction.receipts.max_by(&:created_at) %>
-      <% if latest&.status == "failed" %>
+      <% if transaction.receipt_failed? %>
         <span class="receipt-failed">Receipt not sent</span>
-      <% elsif latest&.status == "sent" %>
+      <% elsif transaction.receipt_sent? %>
         <span>Receipt sent</span>
       <% end %>
 

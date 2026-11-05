@@ -45,6 +45,18 @@ class Transaction < ApplicationRecord
     end
   end
 
+  def latest_receipt
+    receipts.max_by(&:created_at)
+  end
+
+  def receipt_failed?
+    latest_receipt&.status == "failed"
+  end
+
+  def receipt_sent?
+    latest_receipt&.status == "sent"
+  end
+
   def completed?
     status == "completed"
   end
