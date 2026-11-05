@@ -1,6 +1,7 @@
 class Event < ApplicationRecord
   has_secure_token :checkin_token
 
+  belongs_to :tenant, optional: true
   has_many :event_checkins, dependent: :destroy
 
   validates :title, presence: true

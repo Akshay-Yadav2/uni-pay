@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_04_180100) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_05_050100) do
   create_table "courses", force: :cascade do |t|
     t.string "title"
     t.string "code"
@@ -49,7 +49,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_04_180100) do
     t.datetime "checkin_closes_at", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "tenant_id"
     t.index ["checkin_token"], name: "index_events_on_checkin_token", unique: true
+    t.index ["tenant_id"], name: "index_events_on_tenant_id"
   end
 
   create_table "instructors", force: :cascade do |t|
@@ -81,6 +83,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_04_180100) do
     t.datetime "updated_at", null: false
   end
 
+  create_table "tenants", force: :cascade do |t|
+    t.string "name", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["name"], name: "index_tenants_on_name", unique: true
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "name"
     t.string "email", null: false
@@ -89,7 +98,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_04_180100) do
     t.string "tier", default: "free", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "tenant_id"
     t.index ["email"], name: "index_users_on_email", unique: true
+    t.index ["tenant_id"], name: "index_users_on_tenant_id"
   end
 
   create_table "wallets", force: :cascade do |t|
@@ -104,5 +115,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_04_180100) do
   add_foreign_key "enrollments", "students"
   add_foreign_key "event_checkins", "events"
   add_foreign_key "event_checkins", "users"
+  add_foreign_key "events", "tenants"
   add_foreign_key "ledger_entries", "wallets"
+  add_foreign_key "users", "tenants"
 end

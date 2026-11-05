@@ -6,6 +6,7 @@ class User < ApplicationRecord
 
   normalizes :email, with: ->(email) { email.strip.downcase }
 
+  belongs_to :tenant, optional: true
   has_one :wallet, dependent: :destroy
 
   validates :email, presence: true, uniqueness: { case_sensitive: false }
