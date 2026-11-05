@@ -21,6 +21,7 @@ Rails.application.routes.draw do
   # Campus admin pages, always scoped to the admin's tenant
   namespace :admin do
     resources :wallets, only: [ :index, :show ]
+    resources :audit_logs, only: [ :index, :show ]
   end
 
   # Student wallet (singular resource: /wallet)

@@ -24,7 +24,7 @@ module AuditLogStepHelpers
       event: event,
       record_type: record_type,
       record_id: record_id || user.id,
-      source_ip: source_ip,
+      ip_address: source_ip,
       created_at: created_at
     )
   end
@@ -53,7 +53,8 @@ Given("the following audit log entries exist:") do |table|
 end
 
 Given("the {string} audit entry recorded the change {string} from {string} to {string}") do |event, attribute, from, to|
-  AuditLog.find_by!(event: event).update!(audited_changes: { attribute => [ from, to ] })
+  # Saved entries are read-only, so set up the recorded change directly in the table.
+  AuditLog.where(event: event).update_all(audited_changes: { attribute => [ from, to ] })
 end
 
 Given("there are {int} additional {string} audit entries for {string}") do |count, event, email|
