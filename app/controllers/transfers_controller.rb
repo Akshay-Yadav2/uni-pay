@@ -26,20 +26,13 @@ class TransfersController < ApplicationController
   def build_transfer
     Transfer.new(
       sender: current_user,
-      recipient: find_recipient(transfer_params[:recipient_name]),
+      recipient: User.named_within_tenant(transfer_params[:recipient_name], current_user.tenant),
       amount: transfer_params[:amount]
     )
   end
 
   def transfer_params
     params.fetch(:transfer, {}).permit(:recipient_name, :amount)
-  end
-
-  def find_recipient(name)
-    return nil if name.blank?
-
-    scope = current_user.tenant ? User.where(tenant: current_user.tenant) : User.all
-    scope.find_by(name: name)
   end
 
   def start_verification

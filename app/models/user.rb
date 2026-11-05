@@ -15,6 +15,13 @@ class User < ApplicationRecord
   validates :tier, inclusion: { in: TIERS }
   validates :role, inclusion: { in: ROLES }
 
+  # Looks a student up by display name, never crossing a tenant boundary.
+  def self.named_within_tenant(name, tenant)
+    return nil if name.blank?
+
+    where(tenant: tenant).find_by(name: name)
+  end
+
   def admin?
     role == "admin"
   end
