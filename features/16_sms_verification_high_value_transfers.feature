@@ -1,4 +1,3 @@
-@wip
 Feature: SMS verification for high-value transfers
   As a student sending a large amount of credits
   I want to confirm the transfer with a code texted to my phone
