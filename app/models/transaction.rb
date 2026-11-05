@@ -1,4 +1,6 @@
 class Transaction < ApplicationRecord
+  class InsufficientCredits < StandardError; end
+
   KINDS = %w[redemption payment].freeze
   STATUSES = %w[pending completed failed].freeze
 
@@ -21,6 +23,26 @@ class Transaction < ApplicationRecord
 
   def tenant
     user.tenant
+  end
+
+  # Debits the wallet and records the redemption in one go, so a redemption can
+  # never leave the ledger and the balance disagreeing.
+  def self.redeem!(user:, merchant:, amount:)
+    amount = amount.to_i
+    wallet = user.wallet
+    raise InsufficientCredits unless wallet && amount.positive? && wallet.balance >= amount
+
+    transaction do
+      wallet.lock!
+      wallet.ledger_entries.create!(
+        amount: -amount,
+        description: "Redemption at #{merchant.name}",
+        entry_type: "redemption"
+      )
+      wallet.update!(balance: wallet.balance - amount)
+
+      create!(user: user, merchant: merchant, kind: "redemption", amount: amount, status: "completed")
+    end
   end
 
   def completed?

@@ -1,0 +1,24 @@
+<h1>Your receipts</h1>
+
+<% if @transactions.none? %>
+  <p>No transactions yet.</p>
+<% end %>
+
+<ul>
+  <% @transactions.each do |transaction| %>
+    <li>
+      <span><%= transaction.merchant.name %></span>
+      <span><%= transaction.amount %> credits</span>
+      <span><%= transaction.reference %></span>
+
+      <% latest = transaction.receipts.max_by(&:created_at) %>
+      <% if latest&.status == "failed" %>
+        <span class="receipt-failed">Receipt not sent</span>
+      <% elsif latest&.status == "sent" %>
+        <span>Receipt sent</span>
+      <% end %>
+
+      <%= button_to "Email receipt", transaction_receipts_path(transaction), method: :post %>
+    </li>
+  <% end %>
+</ul>

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_05_130300) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_05_130400) do
   create_table "courses", force: :cascade do |t|
     t.string "title"
     t.string "code"
@@ -165,6 +165,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_05_130300) do
     t.integer "tenant_id"
     t.string "phone_number"
     t.datetime "phone_verified_at"
+    t.datetime "email_confirmed_at"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["tenant_id"], name: "index_users_on_tenant_id"
   end
