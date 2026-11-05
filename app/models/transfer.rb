@@ -10,7 +10,27 @@ class Transfer < ApplicationRecord
   validate :recipient_differs_from_sender
 
   def complete!
-    update!(status: "completed")
+    transaction do
+      sender_wallet = wallet_for(sender)
+      recipient_wallet = wallet_for(recipient)
+
+      sender_wallet.lock!
+      sender_wallet.ledger_entries.create!(
+        amount: -amount,
+        description: "Transfer to #{recipient.display_name}",
+        entry_type: "transfer_out"
+      )
+      sender_wallet.update!(balance: sender_wallet.balance - amount)
+
+      recipient_wallet.ledger_entries.create!(
+        amount: amount,
+        description: "Transfer from #{sender.display_name}",
+        entry_type: "transfer_in"
+      )
+      recipient_wallet.update!(balance: recipient_wallet.balance + amount)
+
+      update!(status: "completed")
+    end
   end
 
   def cancel!
@@ -27,6 +47,10 @@ class Transfer < ApplicationRecord
   end
 
   private
+
+  def wallet_for(user)
+    user.wallet || user.create_wallet!(balance: 0)
+  end
 
   def recipient_differs_from_sender
     errors.add(:recipient, "cannot be the sender") if sender_id.present? && sender_id == recipient_id
