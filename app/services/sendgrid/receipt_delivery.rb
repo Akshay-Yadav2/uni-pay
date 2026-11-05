@@ -7,7 +7,10 @@ module Sendgrid
   #     template (template_id + dynamic_template_data) is the next step
   #   - retry/backoff lives in the job for now, not here
   class ReceiptDelivery
-    CLIENT = nil # set to SendGrid::API.new(api_key: ...) in config/initializers/sendgrid.rb
+    # Injected by the test suite and by config/initializers in real environments.
+    class << self
+      attr_accessor :client
+    end
 
     def initialize(receipt)
       @receipt = receipt
@@ -16,7 +19,7 @@ module Sendgrid
     def call
       mail = ReceiptMailer.transaction_receipt(@receipt)
 
-      response = CLIENT.send_mail(
+      response = self.class.client.send_mail(
         to: @receipt.recipient_email,
         subject: mail.subject,
         body: mail.body.to_s
@@ -25,8 +28,10 @@ module Sendgrid
       @receipt.mark_sent!(response.message_id)
       @receipt
     rescue StandardError => e
+      # A receipt that cannot be delivered must never undo the transaction it
+      # describes, so the failure is recorded and swallowed here.
       @receipt.mark_failed!(e)
-      raise
+      @receipt
     end
   end
 end

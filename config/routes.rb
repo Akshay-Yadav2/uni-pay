@@ -32,6 +32,13 @@ Rails.application.routes.draw do
     end
   end
   get "profile", to: "profiles#show", as: :profile
+  resources :receipts, only: [ :index ]
+  resources :transactions, only: [] do
+    resources :receipts, only: [ :create ]
+  end
+  resources :merchants, only: [] do
+    resource :redemption, only: [ :new, :create ]
+  end
 
   # Restrict routes for Instructor to specific targeted actions only (e.g., only index and show)
   resources :instructors, only: [ :index, :show ]

@@ -10,6 +10,7 @@ class User < ApplicationRecord
   has_one :wallet, dependent: :destroy
   has_many :sent_transfers, class_name: "Transfer", foreign_key: :sender_id, dependent: :destroy, inverse_of: :sender
   has_many :received_transfers, class_name: "Transfer", foreign_key: :recipient_id, dependent: :destroy, inverse_of: :recipient
+  has_many :transactions, dependent: :destroy
 
   validates :email, presence: true, uniqueness: { case_sensitive: false }
   validates :tier, inclusion: { in: TIERS }
@@ -20,6 +21,10 @@ class User < ApplicationRecord
     return nil if name.blank?
 
     where(tenant: tenant).find_by(name: name)
+  end
+
+  def email_confirmed?
+    email_confirmed_at.present?
   end
 
   def admin?

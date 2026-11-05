@@ -1,0 +1,75 @@
+require "rails_helper"
+
+RSpec.describe Sendgrid::ReceiptDelivery do
+  let(:tenant) { Tenant.create!(name: "NYU Tandon", time_zone: "America/New_York") }
+  let(:student) { User.create!(name: "Riyansh Sachdev", email: "rs10248@nyu.edu", password: "password123", tenant: tenant) }
+  let(:merchant) { Merchant.create!(tenant: tenant, name: "Tandon Cafe") }
+
+  let(:transaction) do
+    Transaction.create!(user: student, merchant: merchant, kind: "redemption", amount: 50, status: "completed")
+  end
+
+  let(:receipt) { Receipt.create!(payment_transaction: transaction, recipient_email: student.email) }
+
+  let(:client) do
+    Class.new do
+      attr_reader :sent
+
+      def initialize = @sent = []
+
+      def send_mail(to:, subject:, body:)
+        @sent << { to: to, subject: subject, body: body }
+        Struct.new(:message_id).new("sg-msg-1")
+      end
+    end.new
+  end
+
+  before { described_class.client = client }
+  after { described_class.client = nil }
+
+  describe "when SendGrid accepts the mail" do
+    it "marks the receipt sent and stores the provider message id" do
+      described_class.new(receipt).call
+
+      expect(receipt.reload.status).to eq("sent")
+      expect(receipt.provider_message_id).to eq("sg-msg-1")
+    end
+
+    it "addresses it to the student with a subject naming the amount" do
+      described_class.new(receipt).call
+
+      expect(client.sent.last[:to]).to eq("rs10248@nyu.edu")
+      expect(client.sent.last[:subject]).to eq("Receipt for your redemption of 50 credits")
+    end
+
+    it "shows the merchant and the transaction reference in the body" do
+      described_class.new(receipt).call
+
+      expect(client.sent.last[:body]).to include("Tandon Cafe")
+      expect(client.sent.last[:body]).to include(transaction.reference)
+    end
+  end
+
+  describe "when SendGrid rejects the mail" do
+    before do
+      def client.send_mail(to:, subject:, body:) = raise(StandardError, "HTTP 502 from SendGrid")
+    end
+
+    it "marks the receipt failed and keeps the provider error" do
+      described_class.new(receipt).call
+
+      expect(receipt.reload.status).to eq("failed")
+      expect(receipt.error_message).to include("502")
+    end
+
+    it "leaves the transaction itself completed" do
+      described_class.new(receipt).call
+
+      expect(transaction.reload.status).to eq("completed")
+    end
+
+    it "does not raise, so a failed receipt never takes the transaction down with it" do
+      expect { described_class.new(receipt).call }.not_to raise_error
+    end
+  end
+end

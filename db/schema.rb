@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_05_120300) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_05_130400) do
   create_table "courses", force: :cascade do |t|
     t.string "title"
     t.string "code"
@@ -74,6 +74,29 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_05_120300) do
     t.index ["wallet_id"], name: "index_ledger_entries_on_wallet_id"
   end
 
+  create_table "merchants", force: :cascade do |t|
+    t.integer "tenant_id", null: false
+    t.string "name", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["tenant_id", "name"], name: "index_merchants_on_tenant_id_and_name", unique: true
+    t.index ["tenant_id"], name: "index_merchants_on_tenant_id"
+  end
+
+  create_table "receipts", force: :cascade do |t|
+    t.integer "transaction_id", null: false
+    t.string "recipient_email", null: false
+    t.string "status", default: "pending", null: false
+    t.string "provider_message_id"
+    t.text "error_message"
+    t.datetime "sent_at"
+    t.integer "resend_count", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["transaction_id", "status"], name: "index_receipts_on_transaction_id_and_status"
+    t.index ["transaction_id"], name: "index_receipts_on_transaction_id"
+  end
+
   create_table "sms_verifications", force: :cascade do |t|
     t.integer "transfer_id", null: false
     t.string "code_digest", null: false
@@ -102,7 +125,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_05_120300) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "sms_verification_threshold"
+    t.string "time_zone", default: "UTC", null: false
     t.index ["name"], name: "index_tenants_on_name", unique: true
+  end
+
+  create_table "transactions", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.integer "merchant_id", null: false
+    t.string "kind", null: false
+    t.integer "amount", null: false
+    t.string "status", default: "pending", null: false
+    t.string "reference", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["merchant_id"], name: "index_transactions_on_merchant_id"
+    t.index ["reference"], name: "index_transactions_on_reference", unique: true
+    t.index ["user_id"], name: "index_transactions_on_user_id"
   end
 
   create_table "transfers", force: :cascade do |t|
@@ -127,6 +165,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_05_120300) do
     t.integer "tenant_id"
     t.string "phone_number"
     t.datetime "phone_verified_at"
+    t.datetime "email_confirmed_at"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["tenant_id"], name: "index_users_on_tenant_id"
   end
@@ -145,7 +184,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_05_120300) do
   add_foreign_key "event_checkins", "users"
   add_foreign_key "events", "tenants"
   add_foreign_key "ledger_entries", "wallets"
+  add_foreign_key "merchants", "tenants"
+  add_foreign_key "receipts", "transactions"
   add_foreign_key "sms_verifications", "transfers"
+  add_foreign_key "transactions", "merchants"
+  add_foreign_key "transactions", "users"
   add_foreign_key "transfers", "users", column: "recipient_id"
   add_foreign_key "transfers", "users", column: "sender_id"
   add_foreign_key "users", "tenants"

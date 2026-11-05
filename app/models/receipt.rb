@@ -16,6 +16,10 @@ class Receipt < ApplicationRecord
       .sum(:resend_count)
   end
 
+  def self.resend_allowed_for?(transaction)
+    resends_today_for(transaction) < MAX_RESENDS_PER_DAY
+  end
+
   def mark_sent!(provider_message_id)
     update!(status: "sent", provider_message_id: provider_message_id, sent_at: Time.current)
   end
