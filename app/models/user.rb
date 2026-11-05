@@ -8,6 +8,10 @@ class User < ApplicationRecord
 
   belongs_to :tenant, optional: true
   has_one :wallet, dependent: :destroy
+  has_one :paydrop_presence, dependent: :destroy
+  # PayDrop requests point at transfers, so they are removed before the transfers are.
+  has_many :sent_paydrop_requests, class_name: "PaydropRequest", foreign_key: :sender_id, dependent: :destroy, inverse_of: :sender
+  has_many :received_paydrop_requests, class_name: "PaydropRequest", foreign_key: :recipient_id, dependent: :destroy, inverse_of: :recipient
   has_many :sent_transfers, class_name: "Transfer", foreign_key: :sender_id, dependent: :destroy, inverse_of: :sender
   has_many :received_transfers, class_name: "Transfer", foreign_key: :recipient_id, dependent: :destroy, inverse_of: :recipient
   has_many :transactions, dependent: :destroy

@@ -42,6 +42,14 @@ Rails.application.routes.draw do
     resource :redemption, only: [ :new, :create ]
   end
 
+  # PayDrop: send credits to a VIP's nearby users, confirmed with the recipient's code
+  resource :paydrop, only: [ :show ], controller: "paydrop" do
+    patch "location", action: :update_location
+  end
+  resources :paydrop_requests, only: [ :create, :show ] do
+    post "confirm", on: :member
+  end
+
   # Restrict routes for Instructor to specific targeted actions only (e.g., only index and show)
   resources :instructors, only: [ :index, :show ]
 end

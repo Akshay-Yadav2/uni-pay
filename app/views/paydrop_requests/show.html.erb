@@ -1,0 +1,25 @@
+<% content_for :title, "PayDrop" %>
+
+<h1>PayDrop</h1>
+
+<% if flash.now[:alert] %><p class="alert"><%= flash.now[:alert] %></p><% end %>
+
+<% case @paydrop_request.status %>
+<% when "completed" %>
+  <p>Sent <%= @paydrop_request.amount %> credits to <%= @paydrop_request.recipient.display_name %></p>
+  <p>Platform fee: <%= @paydrop_request.fee %> credits</p>
+  <%= link_to "Back to wallet", wallet_path %>
+<% when "pending" %>
+  <p>Waiting for <%= @paydrop_request.recipient.display_name %> to confirm</p>
+  <p>Ask them to open PayDrop and read you the 6 digit code.</p>
+
+  <%= form_with url: confirm_paydrop_request_path(@paydrop_request) do |form| %>
+    <div>
+      <%= form.label :code, "PayDrop code" %>
+      <%= form.text_field :code, inputmode: "numeric", autocomplete: "one-time-code" %>
+    </div>
+    <%= form.submit "Confirm transfer" %>
+  <% end %>
+<% else %>
+  <%= link_to "Start a new PayDrop", paydrop_path %>
+<% end %>
