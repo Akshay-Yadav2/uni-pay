@@ -23,8 +23,7 @@
 
 <section id="recent-transactions">
   <h2>Recent transactions</h2>
-  <% entries = @wallet.recent_entries %>
-  <% if entries.empty? %>
+  <% if @recent_entries.empty? %>
     <p>No transactions yet.</p>
   <% else %>
     <table>
@@ -36,16 +35,10 @@
         </tr>
       </thead>
       <tbody>
-        <% entries.each do |entry| %>
-          <tr class="ledger-entry">
-            <td><%= entry.created_at.to_date %></td>
-            <td><%= entry.description %></td>
-            <td><%= entry.signed_amount %></td>
-          </tr>
-        <% end %>
+        <%= render @recent_entries %>
       </tbody>
     </table>
-    <% if @wallet.ledger_entries.count > entries.size %>
+    <% if @wallet.more_entries_than_recent? %>
       <%= link_to "View full history", "/wallet/transactions" %>
     <% end %>
   <% end %>

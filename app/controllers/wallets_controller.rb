@@ -4,6 +4,7 @@ class WalletsController < ApplicationController
   # GET /wallet
   def show
     @wallet = current_user.wallet || current_user.create_wallet!(balance: 0)
+    @recent_entries = @wallet.recent_entries
   end
 
   private

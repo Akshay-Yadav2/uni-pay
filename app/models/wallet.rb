@@ -1,5 +1,6 @@
 class Wallet < ApplicationRecord
   DAILY_TRANSFER_LIMITS = { "free" => 50, "vip" => 500 }.freeze
+  RECENT_ENTRIES_LIMIT = 10
 
   belongs_to :user
   has_many :ledger_entries, dependent: :destroy
@@ -31,7 +32,11 @@ class Wallet < ApplicationRecord
     remaining_daily_allowance.zero?
   end
 
-  def recent_entries(limit = 10)
+  def recent_entries(limit = RECENT_ENTRIES_LIMIT)
     ledger_entries.newest_first.limit(limit)
+  end
+
+  def more_entries_than_recent?
+    ledger_entries.count > RECENT_ENTRIES_LIMIT
   end
 end
