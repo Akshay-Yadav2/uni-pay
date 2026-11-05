@@ -13,6 +13,14 @@ class User < ApplicationRecord
   validates :tier, inclusion: { in: TIERS }
   validates :role, inclusion: { in: ROLES }
 
+  def admin?
+    role == "admin"
+  end
+
+  def display_name
+    name.presence || email
+  end
+
   def vip?
     tier == "vip"
   end

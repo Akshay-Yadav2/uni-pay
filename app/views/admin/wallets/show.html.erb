@@ -1,6 +1,6 @@
-<% content_for :title, "Wallet of #{@wallet.user.name || @wallet.user.email}" %>
+<% content_for :title, "Wallet of #{@wallet.user.display_name}" %>
 
-<h1><%= @wallet.user.name || @wallet.user.email %></h1>
+<h1><%= @wallet.user.display_name %></h1>
 <p><%= @wallet.user.email %></p>
 <p class="balance-amount"><%= @wallet.formatted_balance %></p>
 

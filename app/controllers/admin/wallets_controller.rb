@@ -22,7 +22,7 @@ module Admin
     private
 
     def require_admin
-      return if current_user.role == "admin"
+      return if current_user.admin?
 
       redirect_to wallet_path, alert: "You are not authorized to view that page."
     end
