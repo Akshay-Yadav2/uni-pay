@@ -1,0 +1,46 @@
+require "rails_helper"
+
+RSpec.describe Transfer, type: :model do
+  let(:tenant) { Tenant.create!(name: "NYU Tandon", sms_verification_threshold: 500) }
+  let(:sender) { User.create!(email: "sender@nyu.edu", password: "password123", tenant: tenant) }
+  let(:recipient) { User.create!(email: "recipient@nyu.edu", password: "password123", tenant: tenant) }
+
+  def build_transfer(attrs = {})
+    Transfer.new({ sender: sender, recipient: recipient, amount: 750 }.merge(attrs))
+  end
+
+  describe "validations" do
+    it "is valid with a sender, a recipient and a positive amount" do
+      expect(build_transfer).to be_valid
+    end
+
+    it "requires an amount" do
+      expect(build_transfer(amount: nil)).not_to be_valid
+    end
+
+    it "rejects a zero or negative amount" do
+      expect(build_transfer(amount: 0)).not_to be_valid
+      expect(build_transfer(amount: -10)).not_to be_valid
+    end
+
+    it "rejects a status outside the known set" do
+      expect(build_transfer(status: "teleported")).not_to be_valid
+    end
+
+    it "refuses a transfer the sender addressed to themselves" do
+      expect(build_transfer(recipient: sender)).not_to be_valid
+    end
+  end
+
+  describe "associations" do
+    it "belongs to a sender and a recipient" do
+      transfer = build_transfer
+      expect(transfer.sender).to eq(sender)
+      expect(transfer.recipient).to eq(recipient)
+    end
+
+    it "starts out awaiting verification" do
+      expect(build_transfer.status).to eq("pending_verification")
+    end
+  end
+end
