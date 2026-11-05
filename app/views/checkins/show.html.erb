@@ -3,7 +3,9 @@
 <h1><%= @event.title %></h1>
 <p>Worth <%= @event.credit_amount %> credits</p>
 
-<% if @already_checked_in %>
+<% if !@event.open_to?(current_user) %>
+  <p>This event is only open to <%= @event.tenant.name %> students.</p>
+<% elsif @already_checked_in %>
   <p>You already checked in to <%= @event.title %>.</p>
 <% elsif !@event.checkin_open? %>
   <p>Check-in for <%= @event.title %> is closed.</p>
