@@ -21,6 +21,10 @@ class User < ApplicationRecord
     name.presence || email
   end
 
+  def phone_verified?
+    phone_number.present? && phone_verified_at.present?
+  end
+
   def vip?
     tier == "vip"
   end
