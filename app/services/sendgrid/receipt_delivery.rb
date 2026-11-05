@@ -17,7 +17,7 @@ module Sendgrid
     end
 
     def call
-      if SuppressedEmail.suppressed?(@receipt.recipient_email)
+      unless @receipt.deliverable?
         @receipt.mark_failed!(StandardError.new("address suppressed after an earlier bounce"))
         return @receipt
       end
