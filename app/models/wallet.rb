@@ -16,7 +16,7 @@ class Wallet < ApplicationRecord
   end
 
   def daily_transfer_limit
-    DAILY_TRANSFER_LIMITS.fetch(user&.tier.to_s, DAILY_TRANSFER_LIMITS["free"])
+    DAILY_TRANSFER_LIMITS.fetch(user.tier)
   end
 
   def sent_today

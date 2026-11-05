@@ -57,6 +57,13 @@ RSpec.describe User, type: :model do
     end
   end
 
+  describe "#tier_label" do
+    it "shows VIP in capitals and other tiers capitalized" do
+      expect(build_user(tier: "vip").tier_label).to eq("VIP")
+      expect(build_user(tier: "free").tier_label).to eq("Free")
+    end
+  end
+
   describe "associations" do
     it "has one wallet" do
       user = build_user.tap(&:save!)
