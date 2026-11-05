@@ -102,4 +102,22 @@ RSpec.describe Transfer, type: :model do
       expect(transfer.status).to eq("completed")
     end
   end
+
+  describe "#complete! when the sender cannot cover it" do
+    it "refuses to overdraw the sender and leaves the transfer pending" do
+      Wallet.create!(user: sender, balance: 100)
+      transfer = build_transfer(amount: 750).tap(&:save!)
+
+      expect(transfer.complete!).to be(false)
+      expect(sender.wallet.reload.balance).to eq(100)
+      expect(transfer.reload.status).to eq("pending_verification")
+    end
+
+    it "treats a sender with no wallet at all as having nothing to send" do
+      transfer = build_transfer(amount: 750).tap(&:save!)
+
+      expect(transfer.complete!).to be(false)
+      expect(transfer.reload.status).to eq("pending_verification")
+    end
+  end
 end
