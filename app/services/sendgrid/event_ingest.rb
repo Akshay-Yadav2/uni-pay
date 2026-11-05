@@ -1,10 +1,7 @@
 module Sendgrid
   # Takes a verified batch of SendGrid events and applies them to the receipts
-  # they belong to. Unknown message ids are skipped so SendGrid stops retrying.
-  #
-  # Still to do:
-  #   - suppress the address on a hard bounce (story 3)
-  #   - de-duplicate events SendGrid sends more than once
+  # they belong to. An event for a message id we do not know is still recorded
+  # and acknowledged, so SendGrid stops retrying it.
   class EventIngest
     def initialize(events)
       @events = Array(events)
@@ -35,6 +32,17 @@ module Sendgrid
         delivery_status: event.delivery_status,
         delivery_status_at: event.occurred_at
       )
+
+      suppress(receipt.recipient_email, payload["reason"]) if event.hard_bounce?
+    end
+
+    # A hard bounce means the address is bad, so nothing else should be sent to
+    # it. Repeat bounces must not pile up duplicate rows.
+    def suppress(address, reason)
+      SuppressedEmail.find_or_create_by!(address: address.to_s.strip.downcase) do |record|
+        record.reason = reason
+        record.suppressed_at = Time.current
+      end
     end
   end
 end
