@@ -1,0 +1,19 @@
+<h1>Confirm this transfer</h1>
+
+<p>
+  Sending <%= @transfer.amount %> credits to <%= @transfer.recipient.display_name %>.
+</p>
+
+<p>Code sent to <%= @verification.masked_destination %></p>
+
+<% if flash.now[:alert] || flash[:alert] %>
+  <p class="alert"><%= flash.now[:alert] || flash[:alert] %></p>
+<% end %>
+
+<%= form_with url: verify_transfer_path(@transfer), method: :patch do |form| %>
+  <%= form.label :code, "Verification code" %>
+  <%= form.text_field :code %>
+  <%= form.submit "Verify" %>
+<% end %>
+
+<%= link_to "Resend code", verify_transfer_path(@transfer) %>

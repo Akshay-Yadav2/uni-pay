@@ -78,4 +78,17 @@ RSpec.describe User, type: :model do
       expect(user.reload.wallet).to eq(wallet)
     end
   end
+
+  describe "#phone_verified?" do
+    it "is true only once a number has been recorded and confirmed" do
+      user = User.create!(email: "phone@nyu.edu", password: "password123")
+      expect(user).not_to be_phone_verified
+
+      user.update!(phone_number: "+15550001234")
+      expect(user).not_to be_phone_verified
+
+      user.update!(phone_verified_at: Time.current)
+      expect(user).to be_phone_verified
+    end
+  end
 end

@@ -1,0 +1,9 @@
+<h1>Your profile</h1>
+
+<p>Signed in as <%= @user.display_name %>.</p>
+
+<% if @user.phone_verified? %>
+  <p>Phone number verified.</p>
+<% else %>
+  <p>No verified phone number on file.</p>
+<% end %>

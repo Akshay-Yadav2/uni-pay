@@ -32,8 +32,9 @@ end
 
 Before do
   FakeTwilio.reset!
+  Twilio::VerificationSender.client = FakeTwilio
 end
 
-# Wiring FakeTwilio into Twilio::VerificationSender::CLIENT is part of the TDD
-# work. Until then the sender has no client, so the scenarios stay red here
-# rather than at a hook.
+After do
+  Twilio::VerificationSender.client = nil
+end

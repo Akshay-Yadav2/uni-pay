@@ -7,7 +7,10 @@ module Twilio
   class VerificationSender
     Result = Struct.new(:ok?, :error)
 
-    CLIENT = nil # replaced by the real Twilio::REST::Client in config/initializers
+    # Injected by the test suite and by config/initializers in real environments.
+    class << self
+      attr_accessor :client
+    end
 
     def initialize(transfer)
       @transfer = transfer
@@ -17,7 +20,7 @@ module Twilio
       code = generate_code
       verification = SmsVerification.issue_for(@transfer, code)
 
-      message = CLIENT.deliver(
+      message = self.class.client.deliver(
         to: @transfer.sender.phone_number,
         body: "Your NYU Credits verification code is #{code}. It expires in 10 minutes."
       )

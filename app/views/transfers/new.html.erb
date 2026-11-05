@@ -1,0 +1,17 @@
+<h1>Send credits</h1>
+
+<% if flash.now[:alert] %><p class="alert"><%= flash.now[:alert] %></p><% end %>
+
+<%= form_with url: transfers_path, scope: :transfer, method: :post do |form| %>
+  <div>
+    <%= form.label :recipient_name, "Recipient" %>
+    <%= form.text_field :recipient_name %>
+  </div>
+
+  <div>
+    <%= form.label :amount, "Amount" %>
+    <%= form.number_field :amount %>
+  </div>
+
+  <%= form.submit "Send Credits" %>
+<% end %>
