@@ -63,4 +63,43 @@ RSpec.describe Transfer, type: :model do
       expect(build_transfer(amount: 5_000)).not_to be_requires_sms_verification
     end
   end
+
+  describe "#complete!" do
+    let!(:sender_wallet) { Wallet.create!(user: sender, balance: 2_000) }
+
+    it "moves the credits from the sender to the recipient" do
+      recipient_wallet = Wallet.create!(user: recipient, balance: 0)
+
+      build_transfer(amount: 750).tap(&:save!).complete!
+
+      expect(sender_wallet.reload.balance).to eq(1_250)
+      expect(recipient_wallet.reload.balance).to eq(750)
+    end
+
+    it "records a ledger entry on both sides of the transfer" do
+      Wallet.create!(user: recipient, balance: 0)
+
+      build_transfer(amount: 750).tap(&:save!).complete!
+
+      expect(sender_wallet.ledger_entries.transfers_out.sum(:amount)).to eq(-750)
+      expect(recipient.wallet.ledger_entries.where(entry_type: "transfer_in").sum(:amount)).to eq(750)
+    end
+
+    it "opens a wallet for a recipient who does not have one yet" do
+      transfer = build_transfer(amount: 300)
+      transfer.save!
+
+      expect { transfer.complete! }.to change(Wallet, :count).by(1)
+      expect(recipient.reload.wallet.balance).to eq(300)
+    end
+
+    it "marks the transfer completed" do
+      Wallet.create!(user: recipient, balance: 0)
+      transfer = build_transfer(amount: 300).tap(&:save!)
+
+      transfer.complete!
+
+      expect(transfer.status).to eq("completed")
+    end
+  end
 end
