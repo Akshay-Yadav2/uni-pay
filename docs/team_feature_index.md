@@ -16,6 +16,7 @@ This document links to the BDD feature design documents for all team members.
 * [POS Payment](./pos_payment.md)
 * [Redeem Marketplace Reward](./redeem_marketplace_reward.md)
 * [Send Credits](./send_credits.md)
+* [Tenant Data Isolation](./tenant_data_isolation.md)
 * [Transaction History](./transaction_history.md)
 * [Upgrade to VIP](./upgrade_to_vip.md)
 * [View Wallet Balance](./view_wallet_balance.md)
