@@ -1,6 +1,10 @@
 class SmsVerificationsController < ApplicationController
-  before_action :authenticate_user!
+  before_action :require_verification_sign_in
   before_action :load_transfer
+
+  rescue_from ActiveRecord::RecordNotFound do
+    redirect_to wallet_path, alert: "That transfer could not be found."
+  end
 
   def show
     @verification = @transfer.sms_verification
@@ -32,6 +36,10 @@ class SmsVerificationsController < ApplicationController
   end
 
   private
+
+  def require_verification_sign_in
+    require_sign_in("Please sign in to verify this transfer.")
+  end
 
   def load_transfer
     @transfer = current_user.sent_transfers.find(params[:transfer_id])

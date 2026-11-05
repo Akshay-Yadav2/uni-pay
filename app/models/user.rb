@@ -8,6 +8,8 @@ class User < ApplicationRecord
 
   belongs_to :tenant, optional: true
   has_one :wallet, dependent: :destroy
+  has_many :sent_transfers, class_name: "Transfer", foreign_key: :sender_id, dependent: :destroy, inverse_of: :sender
+  has_many :received_transfers, class_name: "Transfer", foreign_key: :recipient_id, dependent: :destroy, inverse_of: :recipient
 
   validates :email, presence: true, uniqueness: { case_sensitive: false }
   validates :tier, inclusion: { in: TIERS }

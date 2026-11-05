@@ -25,6 +25,9 @@ Rails.application.routes.draw do
 
   # Student wallet (singular resource: /wallet)
   resource :wallet, only: [ :show ]
+  resources :transfers, only: [] do
+    resource :sms_verification, only: [ :show, :update ], path: "verify"
+  end
 
   # Restrict routes for Instructor to specific targeted actions only (e.g., only index and show)
   resources :instructors, only: [ :index, :show ]
