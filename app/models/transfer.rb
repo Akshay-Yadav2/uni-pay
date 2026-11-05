@@ -9,6 +9,11 @@ class Transfer < ApplicationRecord
   validates :status, inclusion: { in: STATUSES }
   validate :recipient_differs_from_sender
 
+  def requires_sms_verification?
+    threshold = sender&.tenant&.sms_verification_threshold
+    threshold.present? && amount.to_i >= threshold
+  end
+
   private
 
   def recipient_differs_from_sender
