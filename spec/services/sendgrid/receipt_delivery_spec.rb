@@ -72,4 +72,23 @@ RSpec.describe Sendgrid::ReceiptDelivery do
       expect { described_class.new(receipt).call }.not_to raise_error
     end
   end
+
+  describe "when the address has already bounced" do
+    before do
+      SuppressedEmail.create!(address: student.email, reason: "bounce", suppressed_at: Time.current)
+    end
+
+    it "does not hand anything to SendGrid" do
+      described_class.new(receipt).call
+
+      expect(client.sent).to be_empty
+    end
+
+    it "marks the receipt failed and says why" do
+      described_class.new(receipt).call
+
+      expect(receipt.reload.status).to eq("failed")
+      expect(receipt.error_message).to include("address suppressed")
+    end
+  end
 end
