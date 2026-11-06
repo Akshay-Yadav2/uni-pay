@@ -19,6 +19,11 @@ Given("{string} holds an unused redemption token {string} worth {int} credits") 
   RedemptionToken.create!(user: nyu_pay_user(email), code: code, amount: credits)
 end
 
+Given("{string} holds a redeemed redemption token {string} worth {int} credits") do |email, code, credits|
+  RedemptionToken.create!(user: nyu_pay_user(email), code: code, amount: credits,
+                          status: "redeemed", redeemed_at: 1.hour.ago)
+end
+
 When("I open the checkout terminal") do
   visit new_merchant_checkout_path
 end
@@ -29,4 +34,8 @@ end
 
 Then("the redemption token {string} should have been redeemed at {string}") do |code, merchant_name|
   expect(RedemptionToken.find_by!(code: code).merchant.name).to eq(merchant_name)
+end
+
+Then("the redemption token {string} should still be unused") do |code|
+  expect(RedemptionToken.find_by!(code: code)).not_to be_redeemed
 end
