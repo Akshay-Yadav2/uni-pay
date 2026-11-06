@@ -29,4 +29,25 @@ RSpec.describe "Student login and logout", type: :request do
       expect(response.parsed_body.text).to include("Password can't be blank")
     end
   end
+
+  describe "Logout navigation" do
+    it "shows a logout option after a student signs in" do
+      User.create!(
+        name: "Test Student",
+        email: "student@nyu.edu",
+        password: "Password123!",
+        password_confirmation: "Password123!"
+      )
+
+      post "/login", params: {
+        email: "student@nyu.edu",
+        password: "Password123!"
+      }
+
+      get "/"
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("Log out")
+    end
+  end
 end
