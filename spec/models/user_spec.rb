@@ -92,6 +92,77 @@ RSpec.describe User, type: :model do
     end
   end
 
+  describe "#upgrade_to_vip" do
+    let(:student) { User.create!(name: "Fiona Free", email: "ff1000@nyu.edu", password: "password123") }
+
+    def upgrade
+      student.upgrade_to_vip(ip_address: "127.0.0.1")
+    end
+
+    context "with enough credits" do
+      let!(:wallet) { Wallet.create!(user: student, balance: 300) }
+
+      it "makes the student a VIP and takes 200 credits" do
+        expect(upgrade).to be(true)
+        expect(student.reload).to be_vip
+        expect(wallet.reload.balance).to eq(100)
+      end
+
+      it "adds a VIP upgrade entry to the wallet" do
+        upgrade
+
+        expect(wallet.ledger_entries.newest_first.first).to have_attributes(description: "VIP upgrade", amount: -200, entry_type: "vip_upgrade")
+      end
+
+      it "writes the tier change to the audit log" do
+        upgrade
+
+        log = AuditLog.for_event("user.tier_change").last
+        expect(log).to have_attributes(user: student, ip_address: "127.0.0.1")
+        expect(log.audited_changes).to eq("tier" => %w[free vip])
+      end
+
+      it "works with exactly 200 credits, leaving 0" do
+        wallet.update!(balance: 200)
+
+        expect(upgrade).to be(true)
+        expect(wallet.reload.balance).to eq(0)
+      end
+    end
+
+    context "without enough credits" do
+      let!(:wallet) { Wallet.create!(user: student, balance: 150) }
+
+      it "changes nothing" do
+        expect(upgrade).to be(false)
+        expect(student.reload).not_to be_vip
+        expect(wallet.reload.balance).to eq(150)
+        expect(wallet.ledger_entries).to be_empty
+        expect(AuditLog.count).to eq(0)
+      end
+    end
+
+    it "does not charge a student who is already VIP" do
+      student.update!(tier: "vip")
+      wallet = Wallet.create!(user: student, balance: 600)
+
+      expect(upgrade).to be(false)
+      expect(wallet.reload.balance).to eq(600)
+    end
+
+    it "treats a student with no wallet as having no credits" do
+      expect(upgrade).to be(false)
+      expect(student.reload).not_to be_vip
+    end
+  end
+
+  describe "#plan_name" do
+    it "names the VIP plan NYU Violet VIP and the other plan Free" do
+      expect(build_user(tier: "vip").plan_name).to eq("NYU Violet VIP")
+      expect(build_user(tier: "free").plan_name).to eq("Free")
+    end
+  end
+
   describe ".recipients_for" do
     let(:tenant) { Tenant.create!(name: "NYU Tandon") }
     let(:sender) { User.create!(name: "Jayant Katiyar", email: "jk7425@nyu.edu", password: "password123", tenant: tenant) }

@@ -25,7 +25,7 @@ Then("the latest wallet entry for {string} should be {string} for {int} credits"
 end
 
 Then("the audit log should show {string} changing tier from {string} to {string}") do |email, from, to|
-  audit = Audited::Audit.where(auditable: nyu_pay_user(email)).order(:created_at).last
+  audit = AuditLog.for_event("user.tier_change").where(user: nyu_pay_user(email)).newest_first.first
   expect(audit.audited_changes["tier"]).to eq([ from, to ])
 end
 

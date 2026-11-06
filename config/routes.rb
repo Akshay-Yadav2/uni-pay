@@ -44,6 +44,10 @@ Rails.application.routes.draw do
     resources :disputes, only: [ :new, :create ]
   end
   get "profile", to: "profiles#show", as: :profile
+  # VIP membership: see your plan and upgrade with credits
+  resource :membership, only: [ :show ] do
+    post "upgrade"
+  end
   resources :receipts, only: [ :index ]
   resources :transactions, only: [] do
     resources :receipts, only: [ :create ]
