@@ -1,16 +1,21 @@
 
 # Feature 3: Manage Personal Profile
 
+
 Given('I am logged in for profile management') do
-  @student = Student.create!(
-    email: 'profile.student@nyu.edu'
+  @student = User.create!(
+    name: 'Profile Student',
+    email: 'profile.student@nyu.edu',
+    password: 'Password123!',
+    password_confirmation: 'Password123!'
   )
 
   visit '/login'
-  fill_in 'Email', with: 'profile.student@nyu.edu'
+  fill_in 'NYU Email', with: 'profile.student@nyu.edu'
   fill_in 'Password', with: 'Password123!'
   click_button 'Log in'
 end
+
 
 Given('I am not logged in for profile management') do
   Capybara.reset_sessions!
