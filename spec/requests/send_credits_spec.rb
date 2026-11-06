@@ -67,5 +67,13 @@ RSpec.describe "Send credits", type: :request do
     it "does not save the rejected transfer" do
       expect { send_credits(20) }.not_to change(Transfer, :count)
     end
+
+    it "counts a transfer still waiting for SMS verification toward today's total" do
+      Transfer.create!(sender: free_sender, recipient: recipient, amount: 10, status: "pending_verification")
+
+      send_credits(5)
+
+      expect(response.body).to include("Daily transfer limit of 50 credits reached")
+    end
   end
 end

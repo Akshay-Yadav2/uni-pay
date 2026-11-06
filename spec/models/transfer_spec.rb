@@ -205,6 +205,13 @@ RSpec.describe Transfer, type: :model do
 
         expect(Transfer.sent_today_by(free_sender)).to eq(40)
       end
+
+      it "counts transfers still waiting for SMS verification so they cannot stack past the limit" do
+        past_transfer(vip_sender, 400, status: "pending_verification")
+
+        expect(Transfer.sent_today_by(vip_sender)).to eq(400)
+        expect(build_transfer(sender: vip_sender, amount: 400)).to be_exceeds_daily_limit
+      end
     end
 
     describe "#exceeds_daily_limit?" do
