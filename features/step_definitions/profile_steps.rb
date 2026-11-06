@@ -121,7 +121,7 @@ When('I change my profile password from {string} to {string}') do |old_password,
 end
 
 When('I log out of my profile session') do
-  click_link 'Log out'
+  click_button 'Log out'
 end
 
 When('I log in with my new profile password {string}') do |password|
