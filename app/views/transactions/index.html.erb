@@ -5,13 +5,14 @@
 <%= form_with url: wallet_transactions_path, method: :get do |form| %>
   <%= form.label :type, "Type" %>
   <%= form.select :type,
-        options_for_select([ [ "All", "all" ], [ "Sent", "sent" ], [ "Received", "received" ], [ "Event credits", "event_credit" ] ], @filter) %>
+        options_for_select([ [ "All", "all" ], [ "Sent", "sent" ], [ "Received", "received" ], [ "Event credits", "event_credit" ] ], @history.filter) %>
   <%= form.submit "Filter", name: nil %>
 <% end %>
 
-<% if !@any_entries %>
+<% entries = @history.entries %>
+<% if !@history.any_entries? %>
   <p>No transactions yet.</p>
-<% elsif @entries.empty? %>
+<% elsif entries.empty? %>
   <p>No transactions match this filter.</p>
 <% else %>
   <table id="transaction-history">
@@ -23,16 +24,16 @@
       </tr>
     </thead>
     <tbody>
-      <%= render @entries %>
+      <%= render entries %>
     </tbody>
   </table>
 
   <nav class="pagination">
-    <% if @previous_page %>
-      <%= link_to "Previous", wallet_transactions_path(type: @filter, page: @previous_page) %>
+    <% if @history.previous_page %>
+      <%= link_to "Previous", wallet_transactions_path(type: @history.filter, page: @history.previous_page) %>
     <% end %>
-    <% if @next_page %>
-      <%= link_to "Next", wallet_transactions_path(type: @filter, page: @next_page) %>
+    <% if @history.next_page %>
+      <%= link_to "Next", wallet_transactions_path(type: @history.filter, page: @history.next_page) %>
     <% end %>
   </nav>
 <% end %>
