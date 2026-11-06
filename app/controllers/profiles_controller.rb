@@ -7,26 +7,26 @@ class ProfilesController < ApplicationController
   end
 
   def edit
-  @user = current_user
-end
+    @user = current_user
+  end
 
-def password
-  @user = current_user
-end
+  def password
+    @user = current_user
+  end
 
   def update
     @user = current_user
 
     if invalid_display_name?
       @user.errors.add(:name, "can't be blank")
-      render :show, status: :unprocessable_content
+      render :edit, status: :unprocessable_content
       return
     end
 
     if @user.update(profile_params)
       redirect_to profile_path, notice: "Profile updated successfully."
     else
-      render :show, status: :unprocessable_content
+      render :edit, status: :unprocessable_content
     end
   end
 
@@ -34,7 +34,7 @@ end
     @user = current_user
 
     if invalid_password_change?
-      render :show, status: :unprocessable_content
+      render :password, status: :unprocessable_content
       return
     end
 
@@ -44,7 +44,7 @@ end
     )
       redirect_to profile_path, notice: "Password updated successfully."
     else
-      render :show, status: :unprocessable_content
+      render :password, status: :unprocessable_content
     end
   end
 
