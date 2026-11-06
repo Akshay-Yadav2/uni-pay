@@ -4,7 +4,7 @@ class SessionsController < ApplicationController
   end
 
   def create
-    if params[:password].blank?
+    if password_missing?
       flash.now[:alert] = "Password can't be blank"
       render :new, status: :unprocessable_content
       return
@@ -25,5 +25,11 @@ class SessionsController < ApplicationController
   def destroy
     reset_session
     redirect_to login_path, notice: "Signed out successfully."
+  end
+
+  private
+
+  def password_missing?
+    params[:password].blank?
   end
 end
