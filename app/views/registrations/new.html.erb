@@ -3,7 +3,7 @@
 
 <p>Create your NYU student account.</p>
 
-<%= form_with model: @user, url: "/signup" do |form| %>
+<%= form_with model: @user, url: signup_path do |form| %>
   <div>
     <%= form.label :name, "Name" %>
     <%= form.text_field :name %>
