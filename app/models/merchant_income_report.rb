@@ -3,10 +3,13 @@
 class MerchantIncomeReport
   attr_reader :start_date, :end_date, :time_zone
 
-  def initialize(merchant:)
+  # Both dates are optional: no end date means today, and no start date means
+  # just the end date (a single day).
+  def initialize(merchant:, start_date: nil, end_date: nil)
     @merchant = merchant
     @time_zone = ActiveSupport::TimeZone[merchant.tenant.time_zone] || Time.zone
-    @start_date = @end_date = @time_zone.today
+    @end_date = parse_date(end_date) || @time_zone.today
+    @start_date = parse_date(start_date) || (end_date.present? ? @end_date : @time_zone.today)
   end
 
   def total_income
@@ -17,11 +20,23 @@ class MerchantIncomeReport
     completed_sales.count
   end
 
+  # Income per day (only days that had sales), oldest day first.
+  def daily_totals
+    completed_sales
+      .group_by { |sale| sale.created_at.in_time_zone(time_zone).to_date }
+      .transform_values { |sales| sales.sum(&:amount) }
+      .sort.to_h
+  end
+
   def recent_sales
     completed_sales.includes(:user).order(created_at: :desc)
   end
 
   private
+
+  def parse_date(value)
+    Date.iso8601(value.to_s) if value.present?
+  end
 
   def completed_sales
     @merchant.transactions.completed.where(created_at: time_range)
