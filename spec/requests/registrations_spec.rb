@@ -27,4 +27,37 @@ RSpec.describe "Student registration", type: :request do
       expect(response).to have_http_status(:redirect)
     end
   end
+
+  describe "POST /signup with invalid details" do
+    it "rejects a non-NYU email address" do
+      expect {
+        post "/signup", params: {
+          user: {
+            name: "Test Student",
+            email: "student@gmail.com",
+            password: "Password123!",
+            password_confirmation: "Password123!"
+          }
+        }
+      }.not_to change(User, :count)
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("Sign up")
+    end
+
+    it "rejects a blank password" do
+      expect {
+        post "/signup", params: {
+          user: {
+            name: "Test Student",
+            email: "student@nyu.edu",
+            password: "",
+            password_confirmation: ""
+          }
+        }
+      }.not_to change(User, :count)
+
+      expect(response).to have_http_status(:unprocessable_content)
+    end
+  end
 end
