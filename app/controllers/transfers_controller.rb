@@ -15,7 +15,7 @@ class TransfersController < ApplicationController
 
     return reject("We could not find that student in your school.") unless @transfer.recipient
     return reject("That transfer is not valid.") unless @transfer.valid?
-    return reject("Daily transfer limit of #{@transfer.daily_limit} credits reached") if @transfer.exceeds_daily_limit?
+    return reject(Transfer.daily_limit_message(current_user)) if @transfer.exceeds_daily_limit?
 
     @transfer.requires_sms_verification? ? start_verification : post_immediately
   end

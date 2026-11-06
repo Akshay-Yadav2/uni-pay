@@ -20,12 +20,21 @@ class Transfer < ApplicationRecord
     where(sender: user, status: "completed", created_at: Time.current.all_day).sum(:amount)
   end
 
+  # True when sending this many more credits today would take the sender over their tier's limit.
+  def self.over_daily_limit?(sender, amount)
+    sent_today_by(sender) + amount.to_i > Wallet::DAILY_TRANSFER_LIMITS.fetch(sender.tier)
+  end
+
+  def self.daily_limit_message(sender)
+    "Daily transfer limit of #{Wallet::DAILY_TRANSFER_LIMITS.fetch(sender.tier)} credits reached"
+  end
+
   def daily_limit
     Wallet::DAILY_TRANSFER_LIMITS.fetch(sender.tier)
   end
 
   def exceeds_daily_limit?
-    self.class.sent_today_by(sender) + amount.to_i > daily_limit
+    self.class.over_daily_limit?(sender, amount)
   end
 
   def complete!
