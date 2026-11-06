@@ -13,6 +13,7 @@ class TransfersController < ApplicationController
 
     return reject("We could not find that student in your school.") unless @transfer.recipient
     return reject("That transfer is not valid.") unless @transfer.valid?
+    return reject("Daily transfer limit of #{@transfer.sender.wallet.daily_transfer_limit} credits reached") unless within_daily_limit?
 
     @transfer.requires_sms_verification? ? start_verification : post_immediately
   end
@@ -57,6 +58,11 @@ class TransfersController < ApplicationController
       reject("You do not have enough credits to send that transfer.")
     end
   end
+
+  def within_daily_limit?
+    current_user.wallet&.remaining_daily_allowance.to_i >= @transfer.amount.to_i
+  end
+
 
   def reject(message)
     flash.now[:alert] = message
