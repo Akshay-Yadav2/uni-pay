@@ -27,6 +27,16 @@ class User < ApplicationRecord
     where(tenant: tenant).find_by(name: name)
   end
 
+  # Users the sender could send credits to: same tenant, name contains the search, never the sender.
+  def self.recipients_for(sender, query)
+    return none if query.blank?
+
+    where(tenant_id: sender.tenant_id)
+      .where.not(id: sender.id)
+      .where("LOWER(name) LIKE ?", "%#{sanitize_sql_like(query.strip.downcase)}%")
+      .order(:name)
+  end
+
   def email_confirmed?
     email_confirmed_at.present?
   end
