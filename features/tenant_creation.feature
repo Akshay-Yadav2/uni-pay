@@ -8,10 +8,10 @@ Feature: Tenant creation
       | name       | email          | role  |
       | Ada Admin  | admin@nyu.edu  | admin |
     And I am logged in to NYU Pay as "admin@nyu.edu"
-    When I follow "Manage tenants"
-    And I follow "New tenant"
+    When I follow "Manage Tenants"
+    And I follow "New Tenant"
     And I fill in "Campus name" with "NYU Tandon"
-    And I press "Create tenant"
+    And I press "Create Tenant"
     Then I should see "Tenant was successfully created"
     And I should see "NYU Tandon"
 
