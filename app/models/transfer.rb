@@ -15,9 +15,14 @@ class Transfer < ApplicationRecord
   validates :reference, uniqueness: true, allow_nil: true
   validate :recipient_differs_from_sender
 
-  # Credits the user has sent in completed transfers since midnight.
+  # Statuses that use up the sender's daily allowance. Pending SMS transfers count
+  # too, so several of them can't be started and then confirmed past the limit.
+  COUNTED_TOWARD_LIMIT = %w[completed pending_verification].freeze
+
+  # Credits the user has sent (or started sending) since midnight. A transfer counts
+  # on the day it was started, even if the SMS code is confirmed after midnight.
   def self.sent_today_by(user)
-    where(sender: user, status: "completed", created_at: Time.current.all_day).sum(:amount)
+    where(sender: user, status: COUNTED_TOWARD_LIMIT, created_at: Time.current.all_day).sum(:amount)
   end
 
   # True when sending this many more credits today would take the sender over their tier's limit.
