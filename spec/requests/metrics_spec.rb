@@ -55,6 +55,42 @@ RSpec.describe "Merchant metrics dashboard", type: :request do
         expect(response.body).to include("Total income: $50.00")
       end
 
+      it "filters the income by the submitted date range" do
+        sale(20, at: 3.days.ago)
+        sale(40, at: 1.day.ago)
+        sale(30)
+
+        get metrics_path, params: { start_date: 1.day.ago.to_date.iso8601, end_date: Date.current.iso8601 }
+
+        expect(response.body).to include("Total income: $70.00")
+      end
+
+      it "can look back at a single past day" do
+        sale(20, at: 3.days.ago)
+        sale(30)
+
+        get metrics_path, params: { start_date: 3.days.ago.to_date.iso8601, end_date: 3.days.ago.to_date.iso8601 }
+
+        expect(response.body).to include("Total income: $20.00")
+      end
+
+      it "offers a filter form with start and end dates" do
+        get metrics_path
+
+        expect(response.body).to include("Start Date")
+        expect(response.body).to include("End Date")
+        expect(response.body).to include("Filter")
+      end
+
+      it "shows the income day by day" do
+        sale(20, at: 1.day.ago)
+        sale(30)
+
+        get metrics_path, params: { start_date: 1.day.ago.to_date.iso8601, end_date: Date.current.iso8601 }
+
+        expect(response.body).to include("Income by day")
+      end
+
       it "never includes another merchant's sales" do
         sale(30)
         sale(70, merchant: Merchant.create!(tenant: tenant, name: "Campus Bookstore"))

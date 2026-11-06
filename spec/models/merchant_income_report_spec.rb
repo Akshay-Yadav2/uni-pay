@@ -59,4 +59,46 @@ RSpec.describe MerchantIncomeReport do
       expect(MerchantIncomeReport.new(merchant: merchant).recent_sales).to eq([ newer, older ])
     end
   end
+
+  describe "with a date range" do
+    let(:today) { ActiveSupport::TimeZone["America/New_York"].today }
+
+    def report(start_date, end_date)
+      MerchantIncomeReport.new(merchant: merchant, start_date: start_date, end_date: end_date)
+    end
+
+    before do
+      sale(20, at: 3.days.ago)
+      sale(40, at: 1.day.ago)
+      sale(30)
+    end
+
+    it "totals only the sales inside the range, counting both end days" do
+      expect(report(today - 1, today).total_income).to eq(70)
+    end
+
+    it "can look at a single day in the past" do
+      expect(report(today - 3, today - 3).total_income).to eq(20)
+    end
+
+    it "accepts ISO date strings, as submitted by the filter form" do
+      expect(report((today - 1).iso8601, today.iso8601).total_income).to eq(70)
+    end
+
+    it "runs from the start date to today when no end date is given" do
+      expect(report(today - 1, nil).total_income).to eq(70)
+    end
+
+    it "looks at just the end date when no start date is given" do
+      expect(report(nil, today - 1).total_income).to eq(40)
+    end
+
+    it "breaks the income down by day, oldest first" do
+      expect(report(today - 3, today).daily_totals).to eq(
+        (today - 3) => 20, (today - 1) => 40, today => 30
+      )
+      expect(report(today - 3, today).daily_totals.keys).to eq([ today - 3, today - 1, today ])
+    end
+  end
 end
+
