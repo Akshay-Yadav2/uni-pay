@@ -42,6 +42,7 @@ Rails.application.routes.draw do
     resources :disputes, only: [ :new, :create ]
   end
   get "profile", to: "profiles#show", as: :profile
+  patch "profile", to: "profiles#update"
   resources :receipts, only: [ :index ]
   resources :transactions, only: [] do
     resources :receipts, only: [ :create ]
