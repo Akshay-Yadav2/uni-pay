@@ -36,7 +36,7 @@ class TransfersController < ApplicationController
 
   def find_recipient
     if transfer_params[:recipient_id].present?
-      User.where(tenant_id: current_user.tenant_id).where.not(id: current_user.id).find_by(id: transfer_params[:recipient_id])
+      User.sendable_by(current_user).find_by(id: transfer_params[:recipient_id])
     else
       User.named_within_tenant(transfer_params[:recipient_name], current_user.tenant)
     end

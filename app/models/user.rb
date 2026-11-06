@@ -27,14 +27,14 @@ class User < ApplicationRecord
     where(tenant: tenant).find_by(name: name)
   end
 
-  # Users the sender could send credits to: same tenant, name contains the search, never the sender.
+  # Everyone the sender is allowed to send credits to: same tenant, never the sender.
+  scope :sendable_by, ->(sender) { where(tenant_id: sender.tenant_id).where.not(id: sender.id) }
+
+  # Sendable users whose name contains the search, ignoring case.
   def self.recipients_for(sender, query)
     return none if query.blank?
 
-    where(tenant_id: sender.tenant_id)
-      .where.not(id: sender.id)
-      .where("LOWER(name) LIKE ?", "%#{sanitize_sql_like(query.strip.downcase)}%")
-      .order(:name)
+    sendable_by(sender).where("LOWER(name) LIKE ?", "%#{sanitize_sql_like(query.strip.downcase)}%").order(:name)
   end
 
   def email_confirmed?
