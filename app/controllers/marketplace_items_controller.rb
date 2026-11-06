@@ -8,7 +8,7 @@ class MarketplaceItemsController < ApplicationController
       .order(:name)
 
     if params[:tier].present? && User::TIERS.include?(params[:tier])
-      @items = @items.where(required_tier: [nil, params[:tier]])
+      @items = @items.where(required_tier: [ nil, params[:tier] ])
     end
   end
 end

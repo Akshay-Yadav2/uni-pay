@@ -6,6 +6,8 @@ class TransfersController < ApplicationController
 
   def new
     @transfer = Transfer.new
+    @query = params[:query]
+    @results = User.recipients_for(current_user, @query) if @query
   end
 
   def create
@@ -13,6 +15,7 @@ class TransfersController < ApplicationController
 
     return reject("We could not find that student in your school.") unless @transfer.recipient
     return reject("That transfer is not valid.") unless @transfer.valid?
+    return reject(Transfer.daily_limit_message(current_user)) if @transfer.exceeds_daily_limit?
 
     @transfer.requires_sms_verification? ? start_verification : post_immediately
   end
@@ -26,13 +29,21 @@ class TransfersController < ApplicationController
   def build_transfer
     Transfer.new(
       sender: current_user,
-      recipient: User.named_within_tenant(transfer_params[:recipient_name], current_user.tenant),
+      recipient: find_recipient,
       amount: transfer_params[:amount]
     )
   end
 
+  def find_recipient
+    if transfer_params[:recipient_id].present?
+      User.sendable_by(current_user).find_by(id: transfer_params[:recipient_id])
+    else
+      User.named_within_tenant(transfer_params[:recipient_name], current_user.tenant)
+    end
+  end
+
   def transfer_params
-    params.fetch(:transfer, {}).permit(:recipient_name, :amount)
+    params.fetch(:transfer, {}).permit(:recipient_id, :recipient_name, :amount)
   end
 
   def start_verification
@@ -52,7 +63,8 @@ class TransfersController < ApplicationController
     @transfer.save!
 
     if @transfer.complete!
-      redirect_to wallet_path, notice: "Transfer completed"
+      redirect_to wallet_path,
+                  notice: "Transfer completed. Sent #{@transfer.amount} credits to #{@transfer.recipient.display_name}."
     else
       reject("You do not have enough credits to send that transfer.")
     end

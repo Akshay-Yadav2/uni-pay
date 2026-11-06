@@ -13,6 +13,11 @@ class ApplicationController < ActionController::Base
     @current_user ||= User.find_by(id: session[:user_id]) if session[:user_id]
   end
 
+  # The signed-in student's wallet, created empty the first time it is needed.
+  def current_wallet
+    @current_wallet ||= current_user.wallet || current_user.create_wallet!(balance: 0)
+  end
+
   def require_sign_in(message)
     redirect_to login_path, alert: message if current_user.nil?
   end

@@ -1,4 +1,3 @@
-@wip
 Feature: Upgrade to VIP
   As a Free student
   I want to upgrade to NYU Violet VIP using my credits

@@ -35,8 +35,9 @@ Rails.application.routes.draw do
 
   # Student wallet
   post "webhooks/sendgrid/events", to: "webhooks/sendgrid_events#create", as: :webhooks_sendgrid_events
-  resource :wallet, only: [ :show ]
-
+  resource :wallet, only: [ :show ] do
+    resources :transactions, only: [ :index ]
+  end
   resources :transfers, only: [ :new, :create ] do
     member do
       get "verify", to: "sms_verifications#show", as: :verify
@@ -46,6 +47,10 @@ Rails.application.routes.draw do
   end
 
   get "profile", to: "profiles#show", as: :profile
+  # VIP membership: see your plan and upgrade with credits
+  resource :membership, only: [ :show ] do
+    post "upgrade"
+  end
   resources :receipts, only: [ :index ]
 
   resources :transactions, only: [] do
