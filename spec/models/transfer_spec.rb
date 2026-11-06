@@ -2,7 +2,8 @@ require "rails_helper"
 
 RSpec.describe Transfer, type: :model do
   let(:tenant) { Tenant.create!(name: "NYU Tandon", sms_verification_threshold: 500) }
-  let(:sender) { User.create!(email: "sender@nyu.edu", password: "password123", tenant: tenant) }
+  # VIP so the platform fee stays out of the balance maths in these examples.
+  let(:sender) { User.create!(email: "sender@nyu.edu", password: "password123", tenant: tenant, tier: "vip") }
   let(:recipient) { User.create!(email: "recipient@nyu.edu", password: "password123", tenant: tenant) }
 
   def build_transfer(attrs = {})
@@ -140,6 +141,102 @@ RSpec.describe Transfer, type: :model do
     it "is true once an admin has reversed the transfer" do
       expect(build_transfer(status: "reversed")).to be_reversed
       expect(build_transfer(status: "completed")).not_to be_reversed
+    end
+  end
+
+  describe "platform fee" do
+    let(:free_sender) { User.create!(email: "ff1000@nyu.edu", password: "password123", tier: "free") }
+    let(:vip_sender) { User.create!(email: "jk7425@nyu.edu", password: "password123", tier: "vip") }
+
+    def saved_transfer(sender, amount, channel: "standard")
+      Transfer.create!(sender: sender, recipient: recipient, amount: amount, channel: channel)
+    end
+
+    it "charges a Free sender 2% of the amount" do
+      expect(saved_transfer(free_sender, 50).fee).to eq(1)
+    end
+
+    it "rounds a part-credit fee up to the next whole credit" do
+      expect(saved_transfer(free_sender, 20).fee).to eq(1)
+      expect(saved_transfer(free_sender, 120).fee).to eq(3)
+    end
+
+    it "never charges a VIP sender" do
+      expect(saved_transfer(vip_sender, 100).fee).to eq(0)
+    end
+
+    it "does not charge on PayDrop transfers" do
+      expect(saved_transfer(free_sender, 50, channel: "paydrop").fee).to eq(0)
+    end
+
+    it "takes the amount plus the fee from the sender and records the fee in the wallet" do
+      sender_wallet = Wallet.create!(user: free_sender, balance: 100)
+
+      saved_transfer(free_sender, 50).complete!
+
+      expect(sender_wallet.reload.balance).to eq(49)
+      expect(recipient.wallet.balance).to eq(50)
+      expect(sender_wallet.ledger_entries.find_by(entry_type: "platform_fee")).to have_attributes(description: "Platform fee", amount: -1)
+    end
+
+    it "refuses a send the sender can cover without the fee but not with it" do
+      Wallet.create!(user: free_sender, balance: 50)
+      transfer = saved_transfer(free_sender, 50)
+
+      expect(transfer.complete!).to be(false)
+      expect(free_sender.wallet.reload.balance).to eq(50)
+    end
+  end
+
+  describe "daily transfer limit" do
+    let(:free_sender) { User.create!(email: "ff1000@nyu.edu", password: "password123", tier: "free") }
+    let(:vip_sender) { User.create!(email: "jk7425@nyu.edu", password: "password123", tier: "vip") }
+
+    def past_transfer(sender, amount, at: Time.current, status: "completed")
+      Transfer.create!(sender: sender, recipient: recipient, amount: amount, status: status, created_at: at)
+    end
+
+    describe ".sent_today_by" do
+      it "adds up the sender's completed transfers from today only" do
+        past_transfer(free_sender, 30)
+        past_transfer(free_sender, 10)
+        past_transfer(free_sender, 40, at: 1.day.ago)
+        past_transfer(free_sender, 25, status: "cancelled")
+
+        expect(Transfer.sent_today_by(free_sender)).to eq(40)
+      end
+
+      it "counts transfers still waiting for SMS verification so they cannot stack past the limit" do
+        past_transfer(vip_sender, 400, status: "pending_verification")
+
+        expect(Transfer.sent_today_by(vip_sender)).to eq(400)
+        expect(build_transfer(sender: vip_sender, amount: 400)).to be_exceeds_daily_limit
+      end
+    end
+
+    describe "#exceeds_daily_limit?" do
+      it "uses 50 credits for Free senders and 500 for VIPs" do
+        expect(build_transfer(sender: free_sender).daily_limit).to eq(50)
+        expect(build_transfer(sender: vip_sender).daily_limit).to eq(500)
+      end
+
+      it "is true when today's total would pass the limit" do
+        past_transfer(free_sender, 40)
+
+        expect(build_transfer(sender: free_sender, amount: 20)).to be_exceeds_daily_limit
+      end
+
+      it "is false when today's total lands exactly on the limit" do
+        past_transfer(vip_sender, 450)
+
+        expect(build_transfer(sender: vip_sender, amount: 50)).not_to be_exceeds_daily_limit
+      end
+
+      it "starts again from zero the next day" do
+        past_transfer(vip_sender, 500, at: 1.day.ago)
+
+        expect(build_transfer(sender: vip_sender, amount: 500)).not_to be_exceeds_daily_limit
+      end
     end
   end
 end

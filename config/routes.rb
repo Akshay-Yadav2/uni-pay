@@ -2,6 +2,9 @@
 Rails.application.routes.draw do
   # Set the home page to target the Courses index view
   root "courses#index"
+  get "dashboard", to: "dashboards#show", as: :dashboard
+  get "signup", to: "registrations#new", as: :signup
+  post "signup", to: "registrations#create"
 
   # Standard full RESTful routes generated for the resources
   resources :courses
@@ -35,8 +38,9 @@ Rails.application.routes.draw do
 
   # Student wallet
   post "webhooks/sendgrid/events", to: "webhooks/sendgrid_events#create", as: :webhooks_sendgrid_events
-  resource :wallet, only: [ :show ]
-
+  resource :wallet, only: [ :show ] do
+    resources :transactions, only: [ :index ]
+  end
   resources :transfers, only: [ :new, :create ] do
     member do
       get "verify", to: "sms_verifications#show", as: :verify
@@ -46,6 +50,10 @@ Rails.application.routes.draw do
   end
 
   get "profile", to: "profiles#show", as: :profile
+  # VIP membership: see your plan and upgrade with credits
+  resource :membership, only: [ :show ] do
+    post "upgrade"
+  end
   resources :receipts, only: [ :index ]
 
   resources :transactions, only: [] do
@@ -57,8 +65,13 @@ Rails.application.routes.draw do
   end
 
   # Marketplace catalog
+  # Marketplace catalog and item creation
   resources :marketplace_items, only: [ :index, :new, :create ]
 
+  # Marketplace reward redemption
+  resources :marketplace_items, only: [] do
+    resource :redemption, only: [ :create ], controller: "marketplace_redemptions"
+  end
   # PayDrop
   resource :paydrop, only: [ :show ], controller: "paydrop" do
     patch "location", action: :update_location

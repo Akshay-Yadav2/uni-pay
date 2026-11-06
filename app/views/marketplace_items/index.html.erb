@@ -8,6 +8,11 @@
   <strong><%= current_user.tier_label %></strong>
 </p>
 
+<p id="wallet-balance">
+  Your available balance:
+  <strong><%= @wallet&.formatted_balance || "0 credits" %></strong>
+</p>
+
 <section id="marketplace-filter">
   <h2>Filter by tier</h2>
 
@@ -53,6 +58,16 @@
             <p class="eligibility-status">
               Restricted. Upgrade to <%= item.required_tier.capitalize %> to access this item.
             </p>
+          <% end %>
+
+          <% if item.available_to?(current_user) && @wallet && @wallet.balance >= item.credit_cost %>
+            <%= button_to "Redeem reward",
+                marketplace_item_redemption_path(item),
+                method: :post %>
+          <% elsif item.available_to?(current_user) %>
+            <p>Not enough credits to redeem this reward.</p>
+          <% else %>
+            <p>This reward is not available for your membership tier.</p>
           <% end %>
         </li>
       <% end %>

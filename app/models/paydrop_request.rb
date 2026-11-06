@@ -93,8 +93,6 @@ class PaydropRequest < ApplicationRecord
   def within_daily_limit
     return unless sender
 
-    limit = Wallet::DAILY_TRANSFER_LIMITS.fetch(sender.tier)
-    sent_today = sender.sent_transfers.where(status: "completed", created_at: Time.current.all_day).sum(:amount)
-    errors.add(:base, "Daily transfer limit of #{limit} credits reached") if sent_today + amount > limit
+    errors.add(:base, Transfer.daily_limit_message(sender)) if Transfer.over_daily_limit?(sender, amount)
   end
 end

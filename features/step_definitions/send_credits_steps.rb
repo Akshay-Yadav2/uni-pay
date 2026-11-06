@@ -37,7 +37,7 @@ When("I send {int} credits to {string}") do |amount, recipient_name|
   send_credits_search(recipient_name.split.first)
   send_credits_choose_recipient(recipient_name)
   fill_in "Amount", with: amount.to_s
-  click_button "Send credits"
+  click_button "Send Credits"
 end
 
 # ---------- Assertions ----------

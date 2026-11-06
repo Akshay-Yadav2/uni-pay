@@ -1,5 +1,5 @@
 
-@wip
+
 Feature: Sign up with NYU email
   As a new NYU student
   I want to create an account using my NYU email
