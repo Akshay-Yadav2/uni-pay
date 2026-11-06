@@ -44,5 +44,26 @@ RSpec.describe "Student profile management", type: :request do
       expect(response).to have_http_status(:unprocessable_content)
       expect(student.reload.name).to eq("Original Name")
     end
+
+    it "shows an error message when the display name is empty" do
+      User.create!(
+        name: "Original Name",
+        email: "student@nyu.edu",
+        password: "Password123!",
+        password_confirmation: "Password123!"
+      )
+
+      post "/login", params: {
+        email: "student@nyu.edu",
+        password: "Password123!"
+      }
+
+      patch "/profile", params: {
+        user: { name: "" }
+      }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.parsed_body.text).to include("Name can't be blank")
+    end
   end
 end
