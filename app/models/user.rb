@@ -1,5 +1,6 @@
 class User < ApplicationRecord
   TIERS = %w[free vip].freeze
+  VIP_UPGRADE_COST = 200
   ROLES = %w[student organizer merchant admin].freeze
 
   has_secure_password
@@ -45,6 +46,23 @@ class User < ApplicationRecord
 
   def vip?
     tier == "vip"
+  end
+
+  # Pays for VIP from the wallet. Returns false (and changes nothing) for a VIP
+  # or a student without enough credits.
+  def upgrade_to_vip!(ip_address:)
+    return false if vip? || wallet.nil? || wallet.balance < VIP_UPGRADE_COST
+
+    transaction do
+      wallet.lock!
+      wallet.ledger_entries.create!(amount: -VIP_UPGRADE_COST, description: "VIP upgrade", entry_type: "vip_upgrade")
+      wallet.update!(balance: wallet.balance - VIP_UPGRADE_COST)
+      update!(tier: "vip")
+      AuditLog.create!(user: self, event: "user.tier_change", record_type: "User", record_id: id,
+                       audited_changes: { "tier" => %w[free vip] }, ip_address: ip_address)
+    end
+
+    true
   end
 
   def tier_label
