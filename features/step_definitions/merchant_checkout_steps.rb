@@ -22,3 +22,11 @@ end
 When("I open the checkout terminal") do
   visit new_merchant_checkout_path
 end
+
+Then("the redemption token {string} should be marked as redeemed") do |code|
+  expect(RedemptionToken.find_by!(code: code)).to be_redeemed
+end
+
+Then("the redemption token {string} should have been redeemed at {string}") do |code, merchant_name|
+  expect(RedemptionToken.find_by!(code: code).merchant.name).to eq(merchant_name)
+end
