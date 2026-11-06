@@ -13,8 +13,13 @@
 
 <p>Signed in as <%= @user.display_name %>.</p>
 
+<p>NYU Email: <%= @user.email %></p>
+
 <% if @user.phone_verified? %>
   <p>Phone number verified.</p>
 <% else %>
   <p>No verified phone number on file.</p>
 <% end %>
+
+<p><%= link_to "Edit profile", edit_profile_path %></p>
+<p><%= link_to "Change password", "/profile/password" %></p>
