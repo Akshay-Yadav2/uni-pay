@@ -6,7 +6,9 @@ class Transfer < ApplicationRecord
   has_one :sms_verification, dependent: :destroy
   has_many :disputes, dependent: :destroy
 
-  before_validation :assign_reference, on: :create
+  PLATFORM_FEE_PERCENT = 2
+
+  before_validation :assign_reference, :assign_fee, on: :create
 
   validates :amount, numericality: { only_integer: true, greater_than: 0 }
   validates :status, inclusion: { in: STATUSES }
@@ -26,7 +28,10 @@ class Transfer < ApplicationRecord
         description: "Transfer to #{recipient.display_name}",
         entry_type: "transfer_out"
       )
-      sender_wallet.update!(balance: sender_wallet.balance - amount)
+      if fee.positive?
+        sender_wallet.ledger_entries.create!(amount: -fee, description: "Platform fee", entry_type: "platform_fee")
+      end
+      sender_wallet.update!(balance: sender_wallet.balance - amount - fee)
 
       recipient_wallet.ledger_entries.create!(
         amount: amount,
@@ -42,7 +47,7 @@ class Transfer < ApplicationRecord
   end
 
   def sender_can_cover?
-    sender.wallet.present? && sender.wallet.balance >= amount.to_i
+    sender.wallet.present? && sender.wallet.balance >= amount.to_i + fee.to_i
   end
 
   def cancel!
@@ -66,6 +71,11 @@ class Transfer < ApplicationRecord
 
   def assign_reference
     self.reference ||= "T-#{SecureRandom.hex(4).upcase}"
+  end
+
+  # Free students pay 2% (rounded up) on standard sends; VIPs and PayDrop never do.
+  def assign_fee
+    self.fee = channel == "standard" && sender && !sender.vip? ? (amount.to_i * PLATFORM_FEE_PERCENT / 100.0).ceil : 0
   end
 
   def wallet_for(user)

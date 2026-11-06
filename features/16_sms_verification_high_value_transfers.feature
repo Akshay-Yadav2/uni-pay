@@ -5,7 +5,7 @@ Feature: SMS verification for high-value transfers
 
   Background:
     Given a tenant "NYU Tandon" with an SMS verification threshold of 500 credits
-    And I am a signed-in student with 2000 credits and a verified phone number
+    And I am a signed-in VIP student with 2000 credits and a verified phone number
     And a student "Hena Patel" exists in my tenant
 
   # Happy path

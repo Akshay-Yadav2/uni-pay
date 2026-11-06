@@ -2,7 +2,8 @@ require "rails_helper"
 
 RSpec.describe Transfer, type: :model do
   let(:tenant) { Tenant.create!(name: "NYU Tandon", sms_verification_threshold: 500) }
-  let(:sender) { User.create!(email: "sender@nyu.edu", password: "password123", tenant: tenant) }
+  # VIP so the platform fee stays out of the balance maths in these examples.
+  let(:sender) { User.create!(email: "sender@nyu.edu", password: "password123", tenant: tenant, tier: "vip") }
   let(:recipient) { User.create!(email: "recipient@nyu.edu", password: "password123", tenant: tenant) }
 
   def build_transfer(attrs = {})

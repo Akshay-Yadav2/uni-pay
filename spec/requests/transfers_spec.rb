@@ -8,6 +8,7 @@ RSpec.describe "Transfers", type: :request do
       email: "sender@nyu.edu",
       password: "password123",
       tenant: tenant,
+      tier: "vip",
       phone_number: "+15550001234",
       phone_verified_at: Time.current
     )

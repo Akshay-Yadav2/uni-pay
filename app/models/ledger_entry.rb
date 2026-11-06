@@ -1,5 +1,5 @@
 class LedgerEntry < ApplicationRecord
-  ENTRY_TYPES = %w[event_credit transfer_in transfer_out redemption reversal].freeze
+  ENTRY_TYPES = %w[event_credit transfer_in transfer_out platform_fee redemption reversal].freeze
 
   belongs_to :wallet
 
