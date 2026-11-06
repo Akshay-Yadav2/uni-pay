@@ -4,23 +4,23 @@ Feature: SMS verification for high-value transfers
   So that nobody else can drain my wallet
 
   Background:
-    Given a tenant "NYU Tandon" with an SMS verification threshold of 500 credits
-    And I am a signed-in student with 2000 credits and a verified phone number
+    Given a tenant "NYU Tandon" with an SMS verification threshold of 300 credits
+    And I am a signed-in VIP student with 2000 credits and a verified phone number
     And a student "Hena Patel" exists in my tenant
 
   # Happy path
   Scenario: Sender confirms a high-value transfer with the correct code
     Given I am on the new transfer page
     When I fill in "Recipient" with "Hena Patel"
-    And I fill in "Amount" with "750"
+    And I fill in "Amount" with "400"
     And I press "Send Credits"
     Then I should see "Code sent to ***-***-1234"
     And 1 SMS should have been sent to my phone number
     When I fill in "Verification code" with the code from the SMS
     And I press "Verify"
     Then I should see "Transfer completed"
-    And my balance should be 1250 credits
-    And "Hena Patel" should have 750 credits
+    And my balance should be 1600 credits
+    And "Hena Patel" should have 400 credits
 
   Scenario: A transfer below the threshold posts without verification
     Given I am on the new transfer page
@@ -64,7 +64,7 @@ Feature: SMS verification for high-value transfers
     Given the Twilio API is returning an error
     And I am on the new transfer page
     When I fill in "Recipient" with "Hena Patel"
-    And I fill in "Amount" with "750"
+    And I fill in "Amount" with "400"
     And I press "Send Credits"
     Then I should see "We could not send your verification code. Please try again."
     And the transfer should still be "pending_verification"
@@ -73,7 +73,7 @@ Feature: SMS verification for high-value transfers
   Scenario: A transfer exactly at the threshold still requires verification
     Given I am on the new transfer page
     When I fill in "Recipient" with "Hena Patel"
-    And I fill in "Amount" with "500"
+    And I fill in "Amount" with "300"
     And I press "Send Credits"
     Then I should see "Code sent to ***-***-1234"
     And 1 SMS should have been sent to my phone number
@@ -82,7 +82,7 @@ Feature: SMS verification for high-value transfers
     Given my phone number is not verified
     And I am on the new transfer page
     When I fill in "Recipient" with "Hena Patel"
-    And I fill in "Amount" with "750"
+    And I fill in "Amount" with "400"
     And I press "Send Credits"
     Then I should be on the profile page
     And I should see "Verify a phone number before sending large transfers."
