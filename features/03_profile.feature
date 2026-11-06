@@ -30,9 +30,11 @@ Feature: Manage personal profile
     Then I should see a display name validation error
 
   Scenario: Student cannot edit another student's profile
-    Given I am logged in for profile management
-    When I try to edit another student's profile
-    Then I should be denied access to that profile
+  Given I am logged in for profile management
+  And another registered user exists
+  When I try to update another user's profile
+  Then the other user's profile should remain unchanged
+  And only my own profile should be updated
 
   Scenario: Student changes their password successfully
     Given I am logged in for profile management

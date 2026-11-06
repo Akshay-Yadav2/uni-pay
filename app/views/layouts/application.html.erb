@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html>
   <head>
@@ -12,7 +13,7 @@
     <%= yield :head %>
 
     <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
-    <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
+    <%#= tag.link rel="manifest", href: pwa_manifest_path(format: :json) %>
 
     <link rel="icon" href="/icon.png" type="image/png">
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
@@ -25,11 +26,16 @@
   <body>
     <nav>
       <%= link_to "NYU Pay", root_path %>
+
       <% if current_user&.admin? %>
         <%= link_to "Manage Tenants", admin_tenants_path %>
         <%= link_to "Manage users", admin_users_path %>
         <%= link_to "System parameters", edit_admin_system_parameters_path %>
         <%= link_to "Audit Log", admin_audit_logs_path %>
+      <% end %>
+
+      <% if current_user %>
+        <%= button_to "Log out", logout_path, method: :delete, class: "logout-button", form: { class: "logout-form" } %>
       <% end %>
     </nav>
 

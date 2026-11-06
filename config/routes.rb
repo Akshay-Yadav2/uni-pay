@@ -52,7 +52,12 @@ Rails.application.routes.draw do
     resources :disputes, only: [ :new, :create ]
   end
 
+  # Student profile management
   get "profile", to: "profiles#show", as: :profile
+  get "profile/edit", to: "profiles#edit", as: :edit_profile
+  patch "profile", to: "profiles#update"
+  get "profile/password", to: "profiles#password"
+  patch "profile/password", to: "profiles#update_password"
   # VIP membership: see your plan and upgrade with credits
   resource :membership, only: [ :show ] do
     post "upgrade"
@@ -68,11 +73,13 @@ Rails.application.routes.draw do
   end
 
   # Marketplace catalog
-  resources :marketplace_items, only: [ :index ]
-  resources :marketplace_items, only: [] do
-  resource :redemption, only: [ :create ], controller: "marketplace_redemptions"
-end
+  # Marketplace catalog and item creation
+  resources :marketplace_items, only: [ :index, :new, :create ]
 
+  # Marketplace reward redemption
+  resources :marketplace_items, only: [] do
+    resource :redemption, only: [ :create ], controller: "marketplace_redemptions"
+  end
   # PayDrop
   resource :paydrop, only: [ :show ], controller: "paydrop" do
     patch "location", action: :update_location
