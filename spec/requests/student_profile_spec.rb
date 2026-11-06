@@ -166,4 +166,26 @@ RSpec.describe "Student profile management", type: :request do
       expect(student.authenticate("NewPassword456!")).to be_falsey
     end
   end
+
+  describe "GET /profile/edit" do
+    it "shows the display name editing form for a signed-in student" do
+      User.create!(
+        name: "Original Name",
+        email: "student@nyu.edu",
+        password: "Password123!",
+        password_confirmation: "Password123!"
+      )
+
+      post "/login", params: {
+        email: "student@nyu.edu",
+        password: "Password123!"
+      }
+
+      get "/profile/edit"
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body.text).to include("Display name")
+      expect(response.parsed_body.text).to include("Save changes")
+    end
+  end
 end
