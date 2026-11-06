@@ -1,19 +1,26 @@
-@wip
 Feature: Merchant Vendor Income Metrics
   As a merchant
-  I want to view and filter my income data
-  So that I can analyze my business performance
+  I want to view and filter my income
+  So that I can track and analyze my business performance
 
-  Scenario: Merchant views total income with existing transactions
-    Given I am a signed-in merchant
-    And I have a past transaction of $50.00
-    When I visit the metrics dashboard
-    Then I should see my total income as "$50.00"
+  Background:
+    Given the following NYU Pay users exist:
+      | name          | email         | role     | balance |
+      | Maya Student  | maya@nyu.edu  | student  | 500     |
+      | Casey Cashier | casey@nyu.edu | merchant | 0       |
+    And the NYU Pay users all belong to the campus "NYU Tandon"
+    And "casey@nyu.edu" is staff at the merchant "Tandon Cafe"
+    And I am logged in to NYU Pay as "casey@nyu.edu"
 
-  Scenario: Merchant enters an invalid date range
-    Given I am a signed-in merchant
-    When I visit the metrics dashboard
-    And I fill in "Start Date" with "2026-10-31"
-    And I fill in "End Date" with "2026-10-01"
-    And I press "Filter"
-    Then I should see an error message "Invalid date range."
+  Scenario: Merchant views today's total income
+    Given "Tandon Cafe" has a completed sale of 30 credits to "maya@nyu.edu" on "today"
+    And "Tandon Cafe" has a completed sale of 20 credits to "maya@nyu.edu" on "today"
+    When I follow "Metrics"
+    Then I should see "Total income: $50.00"
+
+  Scenario: Only this merchant's completed sales count toward income
+    Given "Tandon Cafe" has a completed sale of 30 credits to "maya@nyu.edu" on "today"
+    And "Tandon Cafe" has a pending sale of 99 credits to "maya@nyu.edu" on "today"
+    And "Campus Bookstore" has a completed sale of 70 credits to "maya@nyu.edu" on "today"
+    When I follow "Metrics"
+    Then I should see "Total income: $30.00"
