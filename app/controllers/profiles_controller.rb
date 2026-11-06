@@ -9,7 +9,7 @@ class ProfilesController < ApplicationController
   def update
     @user = current_user
 
-    if profile_params[:name].blank?
+    if invalid_display_name?
       @user.errors.add(:name, "can't be blank")
       render :show, status: :unprocessable_content
       return
@@ -26,6 +26,10 @@ class ProfilesController < ApplicationController
 
   def require_profile_sign_in
     require_sign_in("Please sign in to view your profile.")
+  end
+
+  def invalid_display_name?
+    profile_params[:name].blank?
   end
 
   def profile_params
