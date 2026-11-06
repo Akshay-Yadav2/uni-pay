@@ -45,4 +45,27 @@ RSpec.describe "Send credits", type: :request do
       expect(Transfer.count).to eq(0)
     end
   end
+
+  describe "the daily limit" do
+    let(:free_sender) { User.create!(name: "Fiona Free", email: "ff1000@nyu.edu", password: "password123") }
+
+    before do
+      Wallet.create!(user: free_sender, balance: 120)
+      Transfer.create!(sender: free_sender, recipient: recipient, amount: 40, status: "completed")
+      post login_path, params: { email: free_sender.email, password: "password123" }
+    end
+
+    it "rejects a send that would pass the limit and leaves both balances alone" do
+      send_credits(20)
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.body).to include("Daily transfer limit of 50 credits reached")
+      expect(free_sender.wallet.reload.balance).to eq(120)
+      expect(recipient.reload.wallet).to be_nil
+    end
+
+    it "does not save the rejected transfer" do
+      expect { send_credits(20) }.not_to change(Transfer, :count)
+    end
+  end
 end

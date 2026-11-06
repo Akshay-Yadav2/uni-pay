@@ -187,4 +187,49 @@ RSpec.describe Transfer, type: :model do
       expect(free_sender.wallet.reload.balance).to eq(50)
     end
   end
+
+  describe "daily transfer limit" do
+    let(:free_sender) { User.create!(email: "ff1000@nyu.edu", password: "password123", tier: "free") }
+    let(:vip_sender) { User.create!(email: "jk7425@nyu.edu", password: "password123", tier: "vip") }
+
+    def past_transfer(sender, amount, at: Time.current, status: "completed")
+      Transfer.create!(sender: sender, recipient: recipient, amount: amount, status: status, created_at: at)
+    end
+
+    describe ".sent_today_by" do
+      it "adds up the sender's completed transfers from today only" do
+        past_transfer(free_sender, 30)
+        past_transfer(free_sender, 10)
+        past_transfer(free_sender, 40, at: 1.day.ago)
+        past_transfer(free_sender, 25, status: "cancelled")
+
+        expect(Transfer.sent_today_by(free_sender)).to eq(40)
+      end
+    end
+
+    describe "#exceeds_daily_limit?" do
+      it "uses 50 credits for Free senders and 500 for VIPs" do
+        expect(build_transfer(sender: free_sender).daily_limit).to eq(50)
+        expect(build_transfer(sender: vip_sender).daily_limit).to eq(500)
+      end
+
+      it "is true when today's total would pass the limit" do
+        past_transfer(free_sender, 40)
+
+        expect(build_transfer(sender: free_sender, amount: 20)).to be_exceeds_daily_limit
+      end
+
+      it "is false when today's total lands exactly on the limit" do
+        past_transfer(vip_sender, 450)
+
+        expect(build_transfer(sender: vip_sender, amount: 50)).not_to be_exceeds_daily_limit
+      end
+
+      it "starts again from zero the next day" do
+        past_transfer(vip_sender, 500, at: 1.day.ago)
+
+        expect(build_transfer(sender: vip_sender, amount: 500)).not_to be_exceeds_daily_limit
+      end
+    end
+  end
 end
