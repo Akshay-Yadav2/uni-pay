@@ -24,7 +24,7 @@ class MerchantIncomeReport
   private
 
   def completed_sales
-    @merchant.transactions.where(status: "completed", created_at: time_range)
+    @merchant.transactions.completed.where(created_at: time_range)
   end
 
   def time_range
