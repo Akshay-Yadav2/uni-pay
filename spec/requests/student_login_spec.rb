@@ -18,5 +18,15 @@ RSpec.describe "Student login and logout", type: :request do
 
       expect(response).to redirect_to("/dashboard")
     end
+
+    it "shows a required field error when the password is blank" do
+      post "/login", params: {
+        email: "student@nyu.edu",
+        password: ""
+      }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("Password can't be blank")
+    end
   end
 end
