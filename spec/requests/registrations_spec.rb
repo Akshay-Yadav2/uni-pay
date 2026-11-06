@@ -25,6 +25,12 @@ RSpec.describe "Student registration", type: :request do
       }.to change(User, :count).by(1)
 
       expect(response).to have_http_status(:redirect)
+      expect(response).to redirect_to(dashboard_path)
+
+      follow_redirect!
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("Welcome, Test Student!")
     end
   end
 

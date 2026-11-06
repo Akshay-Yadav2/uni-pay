@@ -8,7 +8,10 @@ class RegistrationsController < ApplicationController
     @user = User.new(user_params)
 
     if @user.save
-      redirect_to login_path, notice: "Account created successfully. Please log in."
+      reset_session
+      session[:user_id] = @user.id
+
+      redirect_to dashboard_path, notice: "Account created successfully."
     else
       render :new, status: :unprocessable_content
     end
