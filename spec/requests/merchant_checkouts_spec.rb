@@ -68,6 +68,13 @@ RSpec.describe "Merchant checkout terminal", type: :request do
         expect(wallet.reload.balance).to eq(150)
       end
 
+      it "marks the token as redeemed at this merchant" do
+        post merchant_checkout_path, params: { token_code: "VALID123" }
+
+        expect(token.reload).to be_redeemed
+        expect(token.merchant).to eq(merchant)
+      end
+
       it "records a completed transaction for the merchant" do
         post merchant_checkout_path, params: { token_code: "VALID123" }
 

@@ -58,4 +58,39 @@ RSpec.describe RedemptionToken, type: :model do
       expect(token).not_to be_redeemed
     end
   end
+
+  describe "#redeem!" do
+    let(:merchant) { Merchant.create!(tenant: tenant, name: "Tandon Cafe") }
+    let!(:wallet) { Wallet.create!(user: student, balance: 200) }
+    let(:token) { build_token(code: "VALID123").tap(&:save!) }
+
+    it "marks the token as redeemed" do
+      token.redeem!(merchant: merchant)
+
+      expect(token.reload).to be_redeemed
+    end
+
+    it "records when and where the token was redeemed" do
+      token.redeem!(merchant: merchant)
+
+      expect(token.reload.merchant).to eq(merchant)
+      expect(token.redeemed_at).to be_within(5.seconds).of(Time.current)
+    end
+
+    it "debits the student's wallet and returns the completed transaction" do
+      transaction = token.redeem!(merchant: merchant)
+
+      expect(wallet.reload.balance).to eq(150)
+      expect(transaction).to have_attributes(user: student, merchant: merchant, amount: 50, status: "completed")
+    end
+
+    it "leaves the token unused when the student cannot cover it" do
+      wallet.update!(balance: 10)
+
+      expect { token.redeem!(merchant: merchant) }.to raise_error(Transaction::InsufficientCredits)
+
+      expect(token.reload).not_to be_redeemed
+      expect(wallet.reload.balance).to eq(10)
+    end
+  end
 end
