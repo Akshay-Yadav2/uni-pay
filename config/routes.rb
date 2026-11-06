@@ -57,7 +57,7 @@ Rails.application.routes.draw do
   end
 
   # Marketplace catalog
-  resources :marketplace_items, only: [ :index ]
+  resources :marketplace_items, only: [ :index, :new, :create ]
 
   # PayDrop
   resource :paydrop, only: [ :show ], controller: "paydrop" do
