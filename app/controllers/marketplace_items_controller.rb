@@ -1,6 +1,7 @@
 
 class MarketplaceItemsController < ApplicationController
   before_action -> { require_sign_in("Please sign in to browse the marketplace.") }
+  before_action :require_admin, only: [ :new, :create ]
 
   def index
     @items = MarketplaceItem
@@ -12,5 +13,41 @@ class MarketplaceItemsController < ApplicationController
     if params[:tier].present? && User::TIERS.include?(params[:tier])
       @items = @items.where(required_tier: [ nil, params[:tier] ])
     end
+  end
+
+  def new
+    @item = MarketplaceItem.new
+  end
+
+  def create
+    @item = MarketplaceItem.new(marketplace_item_params)
+    @item.tenant = current_user.tenant
+    @item.required_tier = nil if @item.required_tier.blank?
+
+    if @item.save
+      redirect_to marketplace_items_path,
+                  notice: "Marketplace item was successfully created."
+    else
+      render :new, status: :unprocessable_content
+    end
+  end
+
+  private
+
+  def require_admin
+    return if current_user.admin?
+
+    AuditLog.create!(
+      user: current_user,
+      event: "authorization.denied",
+      record_type: controller_name.classify,
+      ip_address: request.remote_ip
+    )
+
+    redirect_to root_path, alert: AdminOnly::NOT_AUTHORIZED
+  end
+
+  def marketplace_item_params
+    params.require(:marketplace_item).permit(:name, :credit_cost, :required_tier)
   end
 end

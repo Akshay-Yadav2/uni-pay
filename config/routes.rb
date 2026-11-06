@@ -65,11 +65,13 @@ Rails.application.routes.draw do
   end
 
   # Marketplace catalog
-  resources :marketplace_items, only: [ :index ]
-  resources :marketplace_items, only: [] do
-  resource :redemption, only: [ :create ], controller: "marketplace_redemptions"
-end
+  # Marketplace catalog and item creation
+  resources :marketplace_items, only: [ :index, :new, :create ]
 
+  # Marketplace reward redemption
+  resources :marketplace_items, only: [] do
+    resource :redemption, only: [ :create ], controller: "marketplace_redemptions"
+  end
   # PayDrop
   resource :paydrop, only: [ :show ], controller: "paydrop" do
     patch "location", action: :update_location

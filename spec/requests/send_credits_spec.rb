@@ -1,3 +1,4 @@
+
 require "rails_helper"
 
 RSpec.describe "Send credits", type: :request do
@@ -36,12 +37,16 @@ RSpec.describe "Send credits", type: :request do
     end
 
     it "will not send to a user from another school" do
-      outsider = User.create!(name: "Abhi Other", email: "abhi.other@nyu.edu", password: "password123",
-                              tenant: Tenant.create!(name: "Other School"))
+      outsider = User.create!(
+        name: "Abhi Other",
+        email: "abhi.other@nyu.edu",
+        password: "password123",
+        tenant: Tenant.create!(name: "Other School")
+      )
 
       send_credits(50, to: outsider)
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(Transfer.count).to eq(0)
     end
   end
@@ -58,7 +63,7 @@ RSpec.describe "Send credits", type: :request do
     it "rejects a send that would pass the limit and leaves both balances alone" do
       send_credits(20)
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include("Daily transfer limit of 50 credits reached")
       expect(free_sender.wallet.reload.balance).to eq(120)
       expect(recipient.reload.wallet).to be_nil
