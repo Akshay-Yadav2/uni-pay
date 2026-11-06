@@ -11,6 +11,10 @@ class LedgerEntry < ApplicationRecord
   scope :created_today, -> { where(created_at: Time.current.all_day) }
   scope :transfers_out, -> { where(entry_type: "transfer_out") }
 
+  def display_date
+    created_at.strftime("%b %-d, %Y")
+  end
+
   def signed_amount
     amount.positive? ? "+#{amount}" : amount.to_s
   end
