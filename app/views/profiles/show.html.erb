@@ -1,4 +1,13 @@
+
 <h1>Your profile</h1>
+
+<% if @user.errors.any? %>
+  <div class="profile-errors" role="alert">
+    <% @user.errors.full_messages.each do |message| %>
+      <p><%= message %></p>
+    <% end %>
+  </div>
+<% end %>
 
 <p>Signed in as <%= @user.display_name %>.</p>
 
