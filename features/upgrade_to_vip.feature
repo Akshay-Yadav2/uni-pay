@@ -1,4 +1,3 @@
-@wip
 Feature: Upgrade to VIP
   As a Free student
   I want to upgrade to NYU Violet VIP using my credits
@@ -31,6 +30,8 @@ Feature: Upgrade to VIP
     When I upgrade to VIP
     Then the audit log should show "ff1000@nyu.edu" changing tier from "free" to "vip"
 
+  # Needs the daily limit and recipient search from the send credits feature, which is on its own branch.
+  @wip
   Scenario: A new VIP can send more than the Free limit right away
     Given I am logged in to NYU Pay as "ff1000@nyu.edu"
     When I upgrade to VIP
