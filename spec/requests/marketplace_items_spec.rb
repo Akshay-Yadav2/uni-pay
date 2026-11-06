@@ -136,6 +136,47 @@ RSpec.describe "Marketplace catalog", type: :request do
           "No matching items found for the selected tier."
         )
       end
+
+      it "shows VIP items as restricted to free members" do
+        create_item(
+          tenant: tenant,
+          name: "VIP Hoodie",
+          cost: 200,
+          tier: "vip"
+        )
+
+        get marketplace_items_path
+
+        expect(response.body).to include("VIP Hoodie")
+        expect(response.body).to include("Restricted.")
+        expect(response.body).to include("Upgrade to Vip")
+      end
+
+      it "shows VIP items as eligible to VIP members" do
+        vip_user = User.create!(
+          email: "vip@nyu.edu",
+          password: "password123",
+          tier: "vip",
+          tenant: tenant
+        )
+
+        delete logout_path
+        sign_in(vip_user)
+
+        create_item(
+          tenant: tenant,
+          name: "VIP Hoodie",
+          cost: 200,
+          tier: "vip"
+        )
+
+        get marketplace_items_path
+
+        expect(response.body).to include("VIP Hoodie")
+        expect(response.body).to include(
+          "Eligible for your membership tier."
+        )
+      end
     end
   end
 end

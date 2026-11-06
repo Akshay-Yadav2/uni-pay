@@ -1,3 +1,4 @@
+
 <% content_for :title, "Marketplace Catalog" %>
 
 <h1>Marketplace Catalog</h1>
@@ -24,7 +25,7 @@
 </section>
 
 <section id="marketplace-catalog">
-  <h2>Available items</h2>
+  <h2>Available marketplace items</h2>
 
   <% if @items.empty? %>
     <% if params[:tier].present? %>
@@ -44,6 +45,14 @@
             <p>No membership tier required.</p>
           <% else %>
             <p>Required tier: <%= item.required_tier.capitalize %></p>
+          <% end %>
+
+          <% if item.available_to?(current_user) %>
+            <p class="eligibility-status">Eligible for your membership tier.</p>
+          <% else %>
+            <p class="eligibility-status">
+              Restricted. Upgrade to <%= item.required_tier.capitalize %> to access this item.
+            </p>
           <% end %>
         </li>
       <% end %>

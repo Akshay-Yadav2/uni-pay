@@ -1,3 +1,4 @@
+
 class MarketplaceItemsController < ApplicationController
   before_action -> { require_sign_in("Please sign in to browse the marketplace.") }
 
@@ -6,7 +7,7 @@ class MarketplaceItemsController < ApplicationController
       .where(tenant: current_user.tenant, listed: true)
       .order(:name)
 
-    if params[:tier].present?
+    if params[:tier].present? && User::TIERS.include?(params[:tier])
       @items = @items.where(required_tier: [nil, params[:tier]])
     end
   end
