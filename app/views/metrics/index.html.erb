@@ -1,0 +1,27 @@
+<% content_for :title, "Income metrics" %>
+
+<h1>Income metrics for <%= current_merchant.name %></h1>
+
+<h2>Total income: <%= number_to_currency(@report.total_income) %></h2>
+<p><%= pluralize(@report.sales_count, "sale") %> from <%= @report.start_date %> to <%= @report.end_date %></p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Time</th>
+      <th>Student</th>
+      <th>Amount</th>
+      <th>Reference</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @report.recent_sales.each do |sale| %>
+      <tr>
+        <td><%= sale.created_at.in_time_zone(@report.time_zone).strftime("%b %-d, %-l:%M %p") %></td>
+        <td><%= sale.user.display_name %></td>
+        <td><%= number_to_currency(sale.amount) %></td>
+        <td><%= sale.reference %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

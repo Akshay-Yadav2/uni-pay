@@ -28,6 +28,10 @@
       <% if current_user&.admin? %>
         <%= link_to "Audit Log", admin_audit_logs_path %>
       <% end %>
+      <% if current_user&.merchant_staff? %>
+        <%= link_to "Checkout Terminal", new_merchant_checkout_path %>
+        <%= link_to "Metrics", metrics_path %>
+      <% end %>
     </nav>
 
     <% if notice %><p class="notice"><%= notice %></p><% end %>
