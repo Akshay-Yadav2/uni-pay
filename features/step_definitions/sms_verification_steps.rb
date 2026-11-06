@@ -5,10 +5,12 @@ Given('a tenant {string} with an SMS verification threshold of {int} credits') d
 end
 
 Given('I am a signed-in student with {int} credits and a verified phone number') do |balance|
+  SystemParameter.find_or_initialize_by(key: 'vip_daily_transfer_limit').update!(value: 1000)
   @user = User.create!(
     tenant: @tenant,
     email: 'rs10248@nyu.edu',
     password: 'password',
+    tier: 'vip',
     phone_number: '+12125551234',
     phone_verified_at: Time.current
   )
