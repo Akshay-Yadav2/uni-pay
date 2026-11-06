@@ -1,3 +1,4 @@
+
 class User < ApplicationRecord
   TIERS = %w[free vip].freeze
   ROLES = %w[student organizer merchant admin].freeze
@@ -9,6 +10,7 @@ class User < ApplicationRecord
   belongs_to :tenant, optional: true
   has_one :wallet, dependent: :destroy
   has_one :paydrop_presence, dependent: :destroy
+
   # PayDrop requests point at transfers, so they are removed before the transfers are.
   has_many :sent_paydrop_requests, class_name: "PaydropRequest", foreign_key: :sender_id, dependent: :destroy, inverse_of: :sender
   has_many :received_paydrop_requests, class_name: "PaydropRequest", foreign_key: :recipient_id, dependent: :destroy, inverse_of: :recipient
@@ -17,6 +19,11 @@ class User < ApplicationRecord
   has_many :transactions, dependent: :destroy
 
   validates :email, presence: true, uniqueness: { case_sensitive: false }
+  validates :email, format: {
+    with: /\A[^@\s]+@nyu\.edu\z/i,
+    message: "must be a valid NYU email address"
+  }, allow_blank: true
+
   validates :tier, inclusion: { in: TIERS }
   validates :role, inclusion: { in: ROLES }
 
