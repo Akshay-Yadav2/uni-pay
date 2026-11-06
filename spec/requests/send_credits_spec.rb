@@ -36,7 +36,7 @@ RSpec.describe "Send credits", type: :request do
     end
 
     it "will not send to a user from another school" do
-      outsider = User.create!(name: "Abhi Other", email: "abhi@other.edu", password: "password123",
+      outsider = User.create!(name: "Abhi Other", email: "abhi.other@nyu.edu", password: "password123",
                               tenant: Tenant.create!(name: "Other School"))
 
       send_credits(50, to: outsider)
