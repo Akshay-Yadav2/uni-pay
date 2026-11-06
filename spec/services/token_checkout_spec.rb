@@ -1,0 +1,46 @@
+require "rails_helper"
+
+RSpec.describe TokenCheckout do
+  let(:tenant) { Tenant.create!(name: "NYU Tandon") }
+  let(:merchant) { Merchant.create!(tenant: tenant, name: "Tandon Cafe") }
+  let(:student) { User.create!(email: "maya@nyu.edu", password: "password123", tenant: tenant) }
+  let!(:wallet) { Wallet.create!(user: student, balance: 200) }
+
+  def scan(code)
+    TokenCheckout.new(merchant: merchant, code: code).call
+  end
+
+  it "succeeds for a valid unused token" do
+    RedemptionToken.create!(user: student, code: "VALID123", amount: 50)
+
+    result = scan("VALID123")
+
+    expect(result).to be_success
+    expect(result.message).to eq("Token successfully redeemed.")
+    expect(wallet.reload.balance).to eq(150)
+  end
+
+  it "fails with a format error for a blank scan" do
+    result = scan(nil)
+
+    expect(result).not_to be_success
+    expect(result.message).to eq("Invalid QR format.")
+  end
+
+  it "fails when no token has that code" do
+    expect(scan("NOSUCH999").message).to eq("Token not found.")
+  end
+
+  it "fails for a token that was already redeemed" do
+    RedemptionToken.create!(user: student, code: "USED456", amount: 50, status: "redeemed")
+
+    expect(scan("USED456").message).to eq("Token already redeemed.")
+    expect(wallet.reload.balance).to eq(200)
+  end
+
+  it "fails when the student cannot cover the token" do
+    RedemptionToken.create!(user: student, code: "BIGSPEND1", amount: 500)
+
+    expect(scan("BIGSPEND1").message).to eq("Student does not have enough credits.")
+  end
+end
