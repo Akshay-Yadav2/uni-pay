@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_06_130100) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_06_140000) do
   create_table "audit_logs", force: :cascade do |t|
     t.integer "user_id"
     t.string "event", null: false
@@ -201,6 +201,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_06_130100) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["address"], name: "index_suppressed_emails_on_address", unique: true
+  end
+
+  create_table "system_parameters", force: :cascade do |t|
+    t.string "key", null: false
+    t.integer "value", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["key"], name: "index_system_parameters_on_key", unique: true
   end
 
   create_table "tenants", force: :cascade do |t|

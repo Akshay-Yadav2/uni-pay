@@ -14,5 +14,5 @@ Feature: Global transfer parameters
   Scenario: A student cannot update global parameters
     Given a student user exists with email "student@nyu.edu"
     And I am logged in to NYU Pay as "student@nyu.edu"
-    When I visit "/admin/system_parameters"
+    When I visit "/admin/system_parameters/edit"
     Then I should be redirected to the home page
