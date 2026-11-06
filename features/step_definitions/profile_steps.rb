@@ -1,7 +1,6 @@
 
 # Feature 3: Manage Personal Profile
 
-
 Given('I am logged in for profile management') do
   @student = User.create!(
     name: 'Profile Student',
@@ -15,7 +14,6 @@ Given('I am logged in for profile management') do
   fill_in 'Password', with: 'Password123!'
   click_button 'Log in'
 end
-
 
 Given('I am not logged in for profile management') do
   Capybara.reset_sessions!
@@ -58,6 +56,7 @@ When("I try to edit another student's profile") do
   @other_student = Student.create!(
     email: 'another.student@nyu.edu'
   )
+
   visit "/students/#{@other_student.id}/edit"
 end
 
@@ -75,6 +74,7 @@ end
 
 When('I enter {string} as my new profile password') do |password|
   fill_in 'New password', with: password
+  fill_in 'Confirm new password', with: password
 end
 
 When('I submit the password change') do
@@ -90,13 +90,14 @@ Then('I should see an incorrect current password error') do
 end
 
 Then('I should see a new password validation error') do
-  expect(page).to have_content("New password can't be blank")
+  expect(page).to have_content("Password can't be blank")
 end
 
 When('I change my profile password from {string} to {string}') do |old_password, new_password|
   visit '/profile/password'
   fill_in 'Current password', with: old_password
   fill_in 'New password', with: new_password
+  fill_in 'Confirm new password', with: new_password
   click_button 'Update password'
 end
 
@@ -106,7 +107,7 @@ end
 
 When('I log in with my new profile password {string}') do |password|
   visit '/login'
-  fill_in 'Email', with: 'profile.student@nyu.edu'
+  fill_in 'NYU Email', with: 'profile.student@nyu.edu'
   fill_in 'Password', with: password
   click_button 'Log in'
 end
