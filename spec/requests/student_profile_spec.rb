@@ -185,7 +185,35 @@ RSpec.describe "Student profile management", type: :request do
 
       expect(response).to have_http_status(:ok)
       expect(response.parsed_body.text).to include("Display name")
-      expect(response.parsed_body.at_css('input[type="submit"][value="Save changes"]')).not_to be_nil
+      expect(
+        response.parsed_body.at_css('input[type="submit"][value="Save changes"]')
+      ).not_to be_nil
+    end
+  end
+
+  describe "GET /profile/password" do
+    it "shows the password change form for a signed-in student" do
+      User.create!(
+        name: "Test Student",
+        email: "student@nyu.edu",
+        password: "Password123!",
+        password_confirmation: "Password123!"
+      )
+
+      post "/login", params: {
+        email: "student@nyu.edu",
+        password: "Password123!"
+      }
+
+      get "/profile/password"
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body.text).to include("Current password")
+      expect(response.parsed_body.text).to include("New password")
+      expect(response.parsed_body.text).to include("Confirm new password")
+      expect(
+        response.parsed_body.at_css('input[type="submit"][value="Update password"]')
+      ).not_to be_nil
     end
   end
 end
