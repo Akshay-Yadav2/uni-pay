@@ -101,4 +101,3 @@ RSpec.describe MerchantIncomeReport do
     end
   end
 end
-
