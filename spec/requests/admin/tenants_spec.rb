@@ -21,7 +21,7 @@ RSpec.describe "Admin tenant creation", type: :request do
       get admin_tenants_path
 
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include("Manage tenants", "New tenant")
+      expect(response.body).to include("Manage Tenants", "New Tenant")
     end
   end
 
@@ -45,6 +45,29 @@ RSpec.describe "Admin tenant creation", type: :request do
       }.not_to change(Tenant, :count)
 
       expect(response).to redirect_to(root_path)
+    end
+
+    it "rejects a blank tenant name" do
+      sign_in_as(admin)
+
+      expect {
+        post admin_tenants_path, params: { tenant: { name: "" } }
+      }.not_to change(Tenant, :count)
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("Name can&#39;t be blank")
+    end
+
+    it "rejects a duplicate tenant name" do
+      Tenant.create!(name: "NYU Tandon")
+      sign_in_as(admin)
+
+      expect {
+        post admin_tenants_path, params: { tenant: { name: "nyu tandon" } }
+      }.not_to change(Tenant, :count)
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("Name has already been taken")
     end
   end
 end
