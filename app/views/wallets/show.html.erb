@@ -39,7 +39,7 @@
       </tbody>
     </table>
     <% if @wallet.more_entries_than_recent? %>
-      <%= link_to "View full history", "/wallet/transactions" %>
+      <%= link_to "View full history", wallet_transactions_path %>
     <% end %>
   <% end %>
 </section>
