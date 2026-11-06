@@ -185,7 +185,7 @@ RSpec.describe "Student profile management", type: :request do
 
       expect(response).to have_http_status(:ok)
       expect(response.parsed_body.text).to include("Display name")
-      expect(response.parsed_body.text).to include("Save changes")
+      expect(response.parsed_body.at_css('input[type="submit"][value="Save changes"]')).not_to be_nil
     end
   end
 end
