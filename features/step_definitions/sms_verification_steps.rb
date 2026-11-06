@@ -4,9 +4,10 @@ Given('a tenant {string} with an SMS verification threshold of {int} credits') d
   @tenant = Tenant.create!(name: name, sms_verification_threshold: threshold)
 end
 
-Given('I am a signed-in student with {int} credits and a verified phone number') do |balance|
+Given('I am a signed-in VIP student with {int} credits and a verified phone number') do |balance|
   @user = User.create!(
     tenant: @tenant,
+    tier: 'vip',
     email: 'rs10248@nyu.edu',
     password: 'password',
     phone_number: '+12125551234',
