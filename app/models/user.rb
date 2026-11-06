@@ -7,6 +7,7 @@ class User < ApplicationRecord
   normalizes :email, with: ->(email) { email.strip.downcase }
 
   belongs_to :tenant, optional: true
+  belongs_to :merchant, optional: true
   has_one :wallet, dependent: :destroy
   has_one :paydrop_presence, dependent: :destroy
   # PayDrop requests point at transfers, so they are removed before the transfers are.
@@ -33,6 +34,10 @@ class User < ApplicationRecord
 
   def admin?
     role == "admin"
+  end
+
+  def merchant_staff?
+    role == "merchant" && merchant.present?
   end
 
   def display_name
