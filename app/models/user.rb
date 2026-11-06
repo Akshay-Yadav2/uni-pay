@@ -16,6 +16,7 @@ class User < ApplicationRecord
   has_many :sent_transfers, class_name: "Transfer", foreign_key: :sender_id, dependent: :destroy, inverse_of: :sender
   has_many :received_transfers, class_name: "Transfer", foreign_key: :recipient_id, dependent: :destroy, inverse_of: :recipient
   has_many :transactions, dependent: :destroy
+  has_many :redemption_tokens, dependent: :destroy
 
   validates :email, presence: true, uniqueness: { case_sensitive: false }
   validates :tier, inclusion: { in: TIERS }
