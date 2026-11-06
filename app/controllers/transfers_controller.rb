@@ -70,6 +70,11 @@ class TransfersController < ApplicationController
     end
   end
 
+  def within_daily_limit?
+    current_user.wallet&.remaining_daily_allowance.to_i >= @transfer.amount.to_i
+  end
+
+
   def reject(message)
     flash.now[:alert] = message
     render :new, status: :unprocessable_entity

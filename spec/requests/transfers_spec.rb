@@ -8,6 +8,7 @@ RSpec.describe "Transfers", type: :request do
     User.create!(
       email: "sender@nyu.edu",
       password: "password123",
+      tier: "vip",
       tenant: tenant,
       tier: "vip",
       phone_number: "+15550001234",
@@ -31,7 +32,11 @@ RSpec.describe "Transfers", type: :request do
     end.new
   end
 
-  before { Twilio::VerificationSender.client = sms_client }
+  before do
+    SystemParameter.create!(key: "free_daily_transfer_limit", value: 1000)
+    SystemParameter.create!(key: "vip_daily_transfer_limit", value: 1000)
+    Twilio::VerificationSender.client = sms_client
+  end
   after { Twilio::VerificationSender.client = nil }
 
   def sign_in(user)
@@ -98,6 +103,18 @@ RSpec.describe "Transfers", type: :request do
       post transfers_path, params: { transfer: { recipient_name: "Nobody At All", amount: 120 } }
 
       expect(response).to have_http_status(:unprocessable_entity)
+      expect(Transfer.count).to eq(0)
+    end
+
+    it "rejects a transfer beyond the configured daily allowance" do
+      sender.update!(tier: "free")
+      SystemParameter.find_by!(key: "free_daily_transfer_limit").update!(value: 50)
+      sender_wallet.ledger_entries.create!(amount: -40, description: "Earlier transfer", entry_type: "transfer_out")
+
+      post transfers_path, params: { transfer: { recipient_name: "Hena Patel", amount: 20 } }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("Daily transfer limit of 50 credits reached")
       expect(Transfer.count).to eq(0)
     end
   end

@@ -27,15 +27,15 @@ class Transfer < ApplicationRecord
 
   # True when sending this many more credits today would take the sender over their tier's limit.
   def self.over_daily_limit?(sender, amount)
-    sent_today_by(sender) + amount.to_i > Wallet::DAILY_TRANSFER_LIMITS.fetch(sender.tier)
+    sent_today_by(sender) + amount.to_i > daily_limit_for(sender)
   end
 
   def self.daily_limit_message(sender)
-    "Daily transfer limit of #{Wallet::DAILY_TRANSFER_LIMITS.fetch(sender.tier)} credits reached"
+    "Daily transfer limit of #{daily_limit_for(sender)} credits reached"
   end
 
   def daily_limit
-    Wallet::DAILY_TRANSFER_LIMITS.fetch(sender.tier)
+    self.class.daily_limit_for(sender)
   end
 
   def exceeds_daily_limit?
@@ -111,5 +111,9 @@ class Transfer < ApplicationRecord
 
   def recipient_differs_from_sender
     errors.add(:recipient, "cannot be the sender") if sender_id.present? && sender_id == recipient_id
+  end
+
+  def self.daily_limit_for(sender)
+    sender.wallet&.daily_transfer_limit || SystemParameter.daily_limit_for(sender.tier)
   end
 end
