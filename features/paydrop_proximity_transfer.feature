@@ -104,6 +104,18 @@ Feature: PayDrop proximity transfer (VIP only)
     And I press "Send with PayDrop"
     Then I should see "Daily transfer limit of 500 credits reached"
 
+  Scenario: PayDrop uses the configured VIP daily limit
+    Given the VIP daily transfer limit is 100 credits
+    And I am logged in to NYU Pay as "ay3417@nyu.edu"
+    And the NYU Pay balance of "ay3417@nyu.edu" is 1000 credits
+    And "ay3417@nyu.edu" has already sent 80 credits today
+    And "mr1234@nyu.edu" is 10 meters away from "ay3417@nyu.edu" on PayDrop
+    When I visit the PayDrop page
+    And I choose "Maya Rao" from the PayDrop nearby list
+    And I fill in the PayDrop amount with "30"
+    And I press "Send with PayDrop"
+    Then I should see "Daily transfer limit of 100 credits reached"
+
   Scenario: An expired PayDrop request cannot be confirmed
     Given I am logged in to NYU Pay as "ay3417@nyu.edu"
     And "mr1234@nyu.edu" is 10 meters away from "ay3417@nyu.edu" on PayDrop
