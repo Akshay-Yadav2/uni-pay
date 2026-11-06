@@ -1,6 +1,9 @@
 Rails.application.routes.draw do
   # Set the home page to target the Courses index view
   root "courses#index"
+  get "dashboard", to: "dashboards#show", as: :dashboard
+  get "signup", to: "registrations#new", as: :signup
+  post "signup", to: "registrations#create"
 
   # Standard full RESTful routes generated for the resources
   resources :courses
