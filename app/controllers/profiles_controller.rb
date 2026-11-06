@@ -7,11 +7,10 @@ class ProfilesController < ApplicationController
   end
 
   def update
-    @user = current_user
-
-    if @user.update(profile_params)
+    if current_user.update(profile_params)
       redirect_to profile_path, notice: "Profile updated successfully."
     else
+      @user = current_user
       render :show, status: :unprocessable_content
     end
   end
