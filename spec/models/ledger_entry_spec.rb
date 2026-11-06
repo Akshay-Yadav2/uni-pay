@@ -30,4 +30,33 @@ RSpec.describe LedgerEntry, type: :model do
       expect(entry(created_at: Time.zone.local(2026, 10, 20, 12)).display_date).to eq("Oct 20, 2026")
     end
   end
+
+  describe ".of_type" do
+    before do
+      entry(description: "Sent to Abhigam Shah", amount: -20, entry_type: "transfer_out").save!
+      entry(description: "Received from Fiona Free", amount: 30, entry_type: "transfer_in").save!
+      entry(description: "Event: HackNYU check-in").save!
+    end
+
+    def descriptions(filter)
+      wallet.ledger_entries.of_type(filter).pluck(:description)
+    end
+
+    it "keeps only sent credits for Sent" do
+      expect(descriptions("sent")).to eq([ "Sent to Abhigam Shah" ])
+    end
+
+    it "keeps only received credits for Received" do
+      expect(descriptions("received")).to eq([ "Received from Fiona Free" ])
+    end
+
+    it "keeps only event credits for Event credits" do
+      expect(descriptions("event_credit")).to eq([ "Event: HackNYU check-in" ])
+    end
+
+    it "keeps everything when no filter or an unknown filter is given" do
+      expect(descriptions(nil).size).to eq(3)
+      expect(descriptions("bogus").size).to eq(3)
+    end
+  end
 end

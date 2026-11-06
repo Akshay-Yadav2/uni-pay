@@ -50,5 +50,32 @@ RSpec.describe "Transaction history", type: :request do
 
       expect(response.body).to include("No transactions yet.")
     end
+
+    context "with a type filter" do
+      before do
+        add_entry(wallet, "Sent to Abhigam Shah", -20, "transfer_out", 2.days.ago)
+        add_entry(wallet, "Received from Fiona Free", 30, "transfer_in", 1.day.ago)
+      end
+
+      it "shows only sent credits when filtering by Sent" do
+        get wallet_transactions_path, params: { type: "sent" }
+
+        expect(response.body).to include("Sent to Abhigam Shah")
+        expect(response.body).not_to include("Received from Fiona Free")
+      end
+
+      it "keeps the chosen filter selected" do
+        get wallet_transactions_path, params: { type: "received" }
+
+        expect(response.body).to include('<option selected="selected" value="received">Received</option>')
+      end
+
+      it "says so when nothing matches the filter" do
+        get wallet_transactions_path, params: { type: "event_credit" }
+
+        expect(response.body).to include("No transactions match this filter.")
+        expect(response.body).not_to include("No transactions yet.")
+      end
+    end
   end
 end
