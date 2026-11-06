@@ -25,8 +25,6 @@ Feature: View transaction history
     And I should see "Oct 20, 2026"
     And I should see "-20"
 
-  # Needs the 2% platform fee from the send credits feature, which is on its own branch.
-  @wip
   Scenario: A send shows up with its platform fee
     Given I am logged in to NYU Pay as "ff1000@nyu.edu"
     When I send 50 credits to "Abhigam Shah"
