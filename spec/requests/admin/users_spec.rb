@@ -55,6 +55,16 @@ RSpec.describe "Admin role management", type: :request do
       expect(student.reload.role).to eq("student")
     end
 
+    it "rejects roles outside the permitted role list" do
+      sign_in_as(admin)
+
+      expect {
+        patch admin_user_path(student), params: { user: { role: "superuser" } }
+      }.not_to change { student.reload.role }
+
+      expect(response).to have_http_status(:unprocessable_content)
+    end
+
     it "rejects cross-campus role changes" do
       sign_in_as(admin)
 

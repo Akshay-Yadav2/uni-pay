@@ -14,10 +14,15 @@ module Admin
     end
 
     def update
-      requested_role = user_params[:role]
+      requested_role = requested_role_param
 
       if @user.admin? || requested_role == "admin"
         @user.errors.add(:role, "cannot be assigned or modified by campus administrators")
+        return render :edit, status: :unprocessable_content
+      end
+
+      unless PERMITTED_ROLES.include?(requested_role)
+        @user.errors.add(:role, "is not a permitted role")
         return render :edit, status: :unprocessable_content
       end
 
@@ -45,8 +50,8 @@ module Admin
       redirect_to root_path, alert: "You are not authorized to manage that user."
     end
 
-    def user_params
-      params.require(:user).permit(:role)
+    def requested_role_param
+      params.require(:user).fetch(:role).to_s
     end
   end
 end
