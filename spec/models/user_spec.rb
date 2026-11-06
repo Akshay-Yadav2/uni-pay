@@ -155,4 +155,11 @@ RSpec.describe User, type: :model do
       expect(student.reload).not_to be_vip
     end
   end
+
+  describe "#plan_name" do
+    it "names the VIP plan NYU Violet VIP and the other plan Free" do
+      expect(build_user(tier: "vip").plan_name).to eq("NYU Violet VIP")
+      expect(build_user(tier: "free").plan_name).to eq("Free")
+    end
+  end
 end

@@ -65,6 +65,10 @@ class User < ApplicationRecord
     true
   end
 
+  def plan_name
+    vip? ? "NYU Violet VIP" : "Free"
+  end
+
   def tier_label
     vip? ? "VIP" : tier.capitalize
   end
