@@ -10,4 +10,21 @@ RSpec.describe "Student registration", type: :request do
       expect(response.body).to include("Sign up")
     end
   end
+
+  describe "POST /signup" do
+    it "creates an account with valid NYU student details" do
+      expect {
+        post "/signup", params: {
+          user: {
+            name: "Test Student",
+            email: "student@nyu.edu",
+            password: "Password123!",
+            password_confirmation: "Password123!"
+          }
+        }
+      }.to change(User, :count).by(1)
+
+      expect(response).to have_http_status(:redirect)
+    end
+  end
 end
