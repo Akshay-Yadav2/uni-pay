@@ -25,6 +25,7 @@ Rails.application.routes.draw do
 
   # Campus admin pages
   namespace :admin do
+    resources :tenants, only: [ :index, :new, :create ]
     resources :wallets, only: [ :index, :show ]
     resources :audit_logs, only: [ :index, :show ]
     resources :disputes, only: [ :index, :show ] do
