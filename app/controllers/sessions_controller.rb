@@ -4,6 +4,12 @@ class SessionsController < ApplicationController
   end
 
   def create
+    if params[:password].blank?
+      flash.now[:alert] = "Password can't be blank"
+      render :new, status: :unprocessable_content
+      return
+    end
+
     user = User.find_by(email: params[:email].to_s.strip.downcase)
 
     if user&.authenticate(params[:password])
