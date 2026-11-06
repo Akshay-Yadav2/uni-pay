@@ -4,6 +4,8 @@ class TransactionsController < ApplicationController
   # GET /wallet/transactions
   def index
     wallet = current_user.wallet || current_user.create_wallet!(balance: 0)
-    @entries = wallet.ledger_entries.newest_first
+    @filter = params[:type]
+    @any_entries = wallet.ledger_entries.exists?
+    @entries = wallet.ledger_entries.of_type(@filter).newest_first
   end
 end
