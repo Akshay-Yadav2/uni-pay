@@ -77,5 +77,60 @@ RSpec.describe "Transaction history", type: :request do
         expect(response.body).not_to include("No transactions yet.")
       end
     end
+
+    context "with more than one page of entries" do
+      def add_entries(count, type: "event_credit")
+        count.times { |i| add_entry(wallet, "Entry #{i + 1}", 10, type, (count - i).hours.ago) }
+      end
+
+      def row_count
+        response.body.scan('<tr class="ledger-entry"').size
+      end
+
+      it "shows 25 entries on the first page and links to the next page" do
+        add_entries(30)
+
+        get wallet_transactions_path
+
+        expect(row_count).to eq(25)
+        expect(response.body).to include(">Next</a>")
+        expect(response.body).not_to include(">Previous</a>")
+      end
+
+      it "shows the rest on the second page with a link back" do
+        add_entries(30)
+
+        get wallet_transactions_path, params: { page: 2 }
+
+        expect(row_count).to eq(5)
+        expect(response.body).to include(">Previous</a>")
+        expect(response.body).not_to include(">Next</a>")
+      end
+
+      it "does not link to a next page when exactly 25 entries fit" do
+        add_entries(25)
+
+        get wallet_transactions_path
+
+        expect(row_count).to eq(25)
+        expect(response.body).not_to include(">Next</a>")
+      end
+
+      it "keeps the filter in the page links" do
+        add_entries(30, type: "transfer_in")
+
+        get wallet_transactions_path, params: { type: "received" }
+
+        expect(response.body).to include(CGI.escapeHTML(wallet_transactions_path(type: "received", page: 2)))
+      end
+
+      it "falls back to the first page for a page number that is not valid" do
+        add_entries(30)
+
+        get wallet_transactions_path, params: { page: "abc" }
+
+        expect(row_count).to eq(25)
+      end
+    end
   end
 end
