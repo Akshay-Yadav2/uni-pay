@@ -44,6 +44,7 @@ Rails.application.routes.draw do
   get "profile", to: "profiles#show", as: :profile
   get "profile/edit", to: "profiles#edit", as: :edit_profile
   patch "profile", to: "profiles#update"
+  get "profile/password", to: "profiles#password"
   patch "profile/password", to: "profiles#update_password"
   resources :receipts, only: [ :index ]
   resources :transactions, only: [] do

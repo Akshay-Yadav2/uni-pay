@@ -10,6 +10,10 @@ class ProfilesController < ApplicationController
   @user = current_user
 end
 
+def password
+  @user = current_user
+end
+
   def update
     @user = current_user
 
