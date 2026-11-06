@@ -2,12 +2,15 @@
 # Feature 3: Manage Personal Profile
 
 Given('I am logged in for profile management') do
-  @student = Student.create!(
-    email: 'profile.student@nyu.edu'
+  @student = User.create!(
+    name: 'Profile Student',
+    email: 'profile.student@nyu.edu',
+    password: 'Password123!',
+    password_confirmation: 'Password123!'
   )
 
   visit '/login'
-  fill_in 'Email', with: 'profile.student@nyu.edu'
+  fill_in 'NYU Email', with: 'profile.student@nyu.edu'
   fill_in 'Password', with: 'Password123!'
   click_button 'Log in'
 end
@@ -49,15 +52,35 @@ Then('I should see a display name validation error') do
   expect(page).to have_content("can't be blank")
 end
 
-When("I try to edit another student's profile") do
-  @other_student = Student.create!(
-    email: 'another.student@nyu.edu'
+Given('another registered user exists') do
+  @other_user = User.create!(
+    name: 'Other Student',
+    email: 'another.student@nyu.edu',
+    password: 'Password123!',
+    password_confirmation: 'Password123!'
   )
-  visit "/students/#{@other_student.id}/edit"
 end
 
-Then('I should be denied access to that profile') do
-  expect(page).to have_content('Not authorized')
+When("I try to update another user's profile") do
+  page.driver.submit(
+    :patch,
+    '/profile',
+    {
+      id: @other_user.id,
+      user: {
+        id: @other_user.id,
+        name: 'Attempted Override'
+      }
+    }
+  )
+end
+
+Then("the other user's profile should remain unchanged") do
+  expect(@other_user.reload.name).to eq('Other Student')
+end
+
+Then('only my own profile should be updated') do
+  expect(@student.reload.name).to eq('Attempted Override')
 end
 
 When('I visit the change password page') do
@@ -70,6 +93,7 @@ end
 
 When('I enter {string} as my new profile password') do |password|
   fill_in 'New password', with: password
+  fill_in 'Confirm new password', with: password
 end
 
 When('I submit the password change') do
@@ -85,23 +109,24 @@ Then('I should see an incorrect current password error') do
 end
 
 Then('I should see a new password validation error') do
-  expect(page).to have_content("New password can't be blank")
+  expect(page).to have_content("Password can't be blank")
 end
 
 When('I change my profile password from {string} to {string}') do |old_password, new_password|
   visit '/profile/password'
   fill_in 'Current password', with: old_password
   fill_in 'New password', with: new_password
+  fill_in 'Confirm new password', with: new_password
   click_button 'Update password'
 end
 
 When('I log out of my profile session') do
-  click_link 'Log out'
+  click_button 'Log out'
 end
 
 When('I log in with my new profile password {string}') do |password|
   visit '/login'
-  fill_in 'Email', with: 'profile.student@nyu.edu'
+  fill_in 'NYU Email', with: 'profile.student@nyu.edu'
   fill_in 'Password', with: password
   click_button 'Log in'
 end

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_06_130100) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_06_212034) do
   create_table "audit_logs", force: :cascade do |t|
     t.integer "user_id"
     t.string "event", null: false
@@ -116,6 +116,29 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_06_130100) do
     t.datetime "updated_at", null: false
     t.index ["wallet_id", "created_at"], name: "index_ledger_entries_on_wallet_id_and_created_at"
     t.index ["wallet_id"], name: "index_ledger_entries_on_wallet_id"
+  end
+
+  create_table "marketplace_items", force: :cascade do |t|
+    t.integer "tenant_id", null: false
+    t.string "name", null: false
+    t.integer "credit_cost", null: false
+    t.string "required_tier"
+    t.boolean "listed", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["tenant_id"], name: "index_marketplace_items_on_tenant_id"
+  end
+
+  create_table "marketplace_redemptions", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.integer "marketplace_item_id", null: false
+    t.integer "credits_spent", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["marketplace_item_id"], name: "index_marketplace_redemptions_on_marketplace_item_id"
+    t.index ["user_id", "marketplace_item_id"], name: "index_unique_marketplace_redemptions_per_user_item", unique: true
+    t.index ["user_id"], name: "index_marketplace_redemptions_on_user_id"
+    t.check_constraint "credits_spent > 0", name: "credits_spent_must_be_positive"
   end
 
   create_table "merchants", force: :cascade do |t|
@@ -276,6 +299,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_06_130100) do
   add_foreign_key "event_checkins", "users"
   add_foreign_key "events", "tenants"
   add_foreign_key "ledger_entries", "wallets"
+  add_foreign_key "marketplace_items", "tenants"
+  add_foreign_key "marketplace_redemptions", "marketplace_items"
+  add_foreign_key "marketplace_redemptions", "users"
   add_foreign_key "merchants", "tenants"
   add_foreign_key "paydrop_presences", "users"
   add_foreign_key "paydrop_requests", "transfers"
