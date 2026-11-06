@@ -91,5 +91,30 @@ RSpec.describe "Student profile management", type: :request do
       expect(student.reload.authenticate("NewPassword456!")).to be_truthy
       expect(student.authenticate("Password123!")).to be_falsey
     end
+
+    it "rejects an incorrect current password" do
+      student = User.create!(
+        name: "Test Student",
+        email: "student@nyu.edu",
+        password: "Password123!",
+        password_confirmation: "Password123!"
+      )
+
+      post "/login", params: {
+        email: "student@nyu.edu",
+        password: "Password123!"
+      }
+
+      patch "/profile/password", params: {
+        current_password: "WrongPassword",
+        password: "NewPassword456!",
+        password_confirmation: "NewPassword456!"
+      }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.parsed_body.text).to include("Current password is incorrect")
+      expect(student.reload.authenticate("Password123!")).to be_truthy
+      expect(student.authenticate("NewPassword456!")).to be_falsey
+    end
   end
 end
