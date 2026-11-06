@@ -1,6 +1,7 @@
 
 class MarketplaceItem < ApplicationRecord
   belongs_to :tenant
+  has_many :marketplace_redemptions, dependent: :destroy
 
   validates :name, presence: true
   validates :credit_cost, numericality: { only_integer: true, greater_than: 0 }
