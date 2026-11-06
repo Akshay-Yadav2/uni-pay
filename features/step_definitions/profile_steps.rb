@@ -52,16 +52,35 @@ Then('I should see a display name validation error') do
   expect(page).to have_content("can't be blank")
 end
 
-When("I try to edit another student's profile") do
-  @other_student = Student.create!(
-    email: 'another.student@nyu.edu'
+Given('another registered user exists') do
+  @other_user = User.create!(
+    name: 'Other Student',
+    email: 'another.student@nyu.edu',
+    password: 'Password123!',
+    password_confirmation: 'Password123!'
   )
-
-  visit "/students/#{@other_student.id}/edit"
 end
 
-Then('I should be denied access to that profile') do
-  expect(page).to have_content('Not authorized')
+When("I try to update another user's profile") do
+  page.driver.submit(
+    :patch,
+    '/profile',
+    {
+      id: @other_user.id,
+      user: {
+        id: @other_user.id,
+        name: 'Attempted Override'
+      }
+    }
+  )
+end
+
+Then("the other user's profile should remain unchanged") do
+  expect(@other_user.reload.name).to eq('Other Student')
+end
+
+Then('only my own profile should be updated') do
+  expect(@student.reload.name).to eq('Attempted Override')
 end
 
 When('I visit the change password page') do
