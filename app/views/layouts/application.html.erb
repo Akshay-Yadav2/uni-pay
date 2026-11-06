@@ -26,7 +26,7 @@
     <nav>
       <%= link_to "NYU Pay", root_path %>
       <% if current_user&.admin? %>
-        <%= link_to "Manage tenants", admin_tenants_path %>
+        <%= link_to "Manage Tenants", admin_tenants_path %>
         <%= link_to "Manage users", admin_users_path %>
         <%= link_to "Audit Log", admin_audit_logs_path %>
       <% end %>
