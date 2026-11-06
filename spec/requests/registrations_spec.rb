@@ -59,5 +59,27 @@ RSpec.describe "Student registration", type: :request do
 
       expect(response).to have_http_status(:unprocessable_content)
     end
+
+    it "rejects an email address that is already registered" do
+      User.create!(
+        name: "Existing Student",
+        email: "student@nyu.edu",
+        password: "Password123!",
+        password_confirmation: "Password123!"
+      )
+
+      expect {
+        post "/signup", params: {
+          user: {
+            name: "Another Student",
+            email: "student@nyu.edu",
+            password: "Password456!",
+            password_confirmation: "Password456!"
+          }
+        }
+      }.not_to change(User, :count)
+
+      expect(response).to have_http_status(:unprocessable_content)
+    end
   end
 end
