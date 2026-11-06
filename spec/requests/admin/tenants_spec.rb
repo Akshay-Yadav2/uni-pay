@@ -21,7 +21,7 @@ RSpec.describe "Admin tenant creation", type: :request do
       get admin_tenants_path
 
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include("Manage tenants", "New tenant")
+      expect(response.body).to include("Manage Tenants", "New Tenant")
     end
   end
 

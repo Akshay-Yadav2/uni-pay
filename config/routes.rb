@@ -27,6 +27,7 @@ Rails.application.routes.draw do
   namespace :admin do
     resources :tenants, only: [ :index, :new, :create ]
     resources :users, only: [ :index, :edit, :update ]
+    resource :system_parameters, only: [ :edit, :update ]
     resources :wallets, only: [ :index, :show ]
     resources :audit_logs, only: [ :index, :show ]
     resources :disputes, only: [ :index, :show ] do
