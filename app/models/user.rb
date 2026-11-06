@@ -48,9 +48,9 @@ class User < ApplicationRecord
     tier == "vip"
   end
 
-  # Pays for VIP from the wallet. Returns false (and changes nothing) for a VIP
+  # Pays for VIP from the wallet. Returns true on success, or false (changing nothing) for a VIP
   # or a student without enough credits.
-  def upgrade_to_vip!(ip_address:)
+  def upgrade_to_vip(ip_address:)
     return false if vip? || wallet.nil? || wallet.balance < VIP_UPGRADE_COST
 
     transaction do

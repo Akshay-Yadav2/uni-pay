@@ -92,11 +92,11 @@ RSpec.describe User, type: :model do
     end
   end
 
-  describe "#upgrade_to_vip!" do
+  describe "#upgrade_to_vip" do
     let(:student) { User.create!(name: "Fiona Free", email: "ff1000@nyu.edu", password: "password123") }
 
     def upgrade
-      student.upgrade_to_vip!(ip_address: "127.0.0.1")
+      student.upgrade_to_vip(ip_address: "127.0.0.1")
     end
 
     context "with enough credits" do
