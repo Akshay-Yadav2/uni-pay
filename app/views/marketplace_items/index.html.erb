@@ -1,0 +1,52 @@
+<% content_for :title, "Marketplace Catalog" %>
+
+<h1>Marketplace Catalog</h1>
+
+<p>
+  Your membership tier:
+  <strong><%= current_user.tier_label %></strong>
+</p>
+
+<section id="marketplace-filter">
+  <h2>Filter by tier</h2>
+
+  <%= form_with url: marketplace_items_path, method: :get do |form| %>
+    <%= form.label :tier, "Membership tier" %>
+
+    <%= form.select :tier,
+        options_for_select(
+          [["All tiers", ""]] + User::TIERS.map { |tier| [tier.capitalize, tier] },
+          params[:tier]
+        ) %>
+
+    <%= form.submit "Filter" %>
+  <% end %>
+</section>
+
+<section id="marketplace-catalog">
+  <h2>Available items</h2>
+
+  <% if @items.empty? %>
+    <% if params[:tier].present? %>
+      <p>No matching items found for the selected tier.</p>
+    <% else %>
+      <p>No marketplace items are currently available.</p>
+    <% end %>
+  <% else %>
+    <ul>
+      <% @items.each do |item| %>
+        <li>
+          <h3><%= item.name %></h3>
+
+          <p>Cost: <%= item.credit_cost %> credits</p>
+
+          <% if item.required_tier.nil? %>
+            <p>No membership tier required.</p>
+          <% else %>
+            <p>Required tier: <%= item.required_tier.capitalize %></p>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</section>
