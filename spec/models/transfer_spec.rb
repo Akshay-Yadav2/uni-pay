@@ -142,4 +142,48 @@ RSpec.describe Transfer, type: :model do
       expect(build_transfer(status: "completed")).not_to be_reversed
     end
   end
+
+  describe "platform fee" do
+    let(:free_sender) { User.create!(email: "ff1000@nyu.edu", password: "password123", tier: "free") }
+    let(:vip_sender) { User.create!(email: "jk7425@nyu.edu", password: "password123", tier: "vip") }
+
+    def saved_transfer(sender, amount, channel: "standard")
+      Transfer.create!(sender: sender, recipient: recipient, amount: amount, channel: channel)
+    end
+
+    it "charges a Free sender 2% of the amount" do
+      expect(saved_transfer(free_sender, 50).fee).to eq(1)
+    end
+
+    it "rounds a part-credit fee up to the next whole credit" do
+      expect(saved_transfer(free_sender, 20).fee).to eq(1)
+      expect(saved_transfer(free_sender, 120).fee).to eq(3)
+    end
+
+    it "never charges a VIP sender" do
+      expect(saved_transfer(vip_sender, 100).fee).to eq(0)
+    end
+
+    it "does not charge on PayDrop transfers" do
+      expect(saved_transfer(free_sender, 50, channel: "paydrop").fee).to eq(0)
+    end
+
+    it "takes the amount plus the fee from the sender and records the fee in the wallet" do
+      sender_wallet = Wallet.create!(user: free_sender, balance: 100)
+
+      saved_transfer(free_sender, 50).complete!
+
+      expect(sender_wallet.reload.balance).to eq(49)
+      expect(recipient.wallet.balance).to eq(50)
+      expect(sender_wallet.ledger_entries.find_by(entry_type: "platform_fee")).to have_attributes(description: "Platform fee", amount: -1)
+    end
+
+    it "refuses a send the sender can cover without the fee but not with it" do
+      Wallet.create!(user: free_sender, balance: 50)
+      transfer = saved_transfer(free_sender, 50)
+
+      expect(transfer.complete!).to be(false)
+      expect(free_sender.wallet.reload.balance).to eq(50)
+    end
+  end
 end
