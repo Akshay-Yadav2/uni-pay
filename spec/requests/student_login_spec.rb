@@ -50,4 +50,30 @@ RSpec.describe "Student login and logout", type: :request do
       expect(response.body).to include("Log out")
     end
   end
+
+  describe "DELETE /logout" do
+    it "logs out the student and clears their session" do
+      User.create!(
+        name: "Test Student",
+        email: "student@nyu.edu",
+        password: "Password123!",
+        password_confirmation: "Password123!"
+      )
+
+      post "/login", params: {
+        email: "student@nyu.edu",
+        password: "Password123!"
+      }
+
+      get "/"
+      expect(response.body).to include("Log out")
+
+      delete "/logout"
+
+      expect(response).to redirect_to("/login")
+
+      get "/"
+      expect(response.body).not_to include("Log out")
+    end
+  end
 end
