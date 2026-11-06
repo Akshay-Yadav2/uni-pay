@@ -8,7 +8,7 @@ class MerchantCheckoutsController < ApplicationController
   # POST /merchant_checkout
   def create
     token = RedemptionToken.find_by!(code: params[:token_code])
-    Transaction.redeem!(user: token.user, merchant: current_user.merchant, amount: token.amount)
+    token.redeem!(merchant: current_user.merchant)
 
     redirect_to new_merchant_checkout_path, notice: "Token successfully redeemed."
   end
