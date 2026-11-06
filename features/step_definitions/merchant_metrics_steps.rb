@@ -31,3 +31,9 @@ end
 Given("{string} has a pending sale of {int} credits to {string} on {string}") do |merchant_name, credits, email, day|
   record_sale(merchant_name, credits, email, status: "pending", on: day)
 end
+
+When("I filter the metrics from {string} to {string}") do |from, to|
+  fill_in "Start Date", with: relative_date(from).iso8601
+  fill_in "End Date", with: relative_date(to).iso8601
+  click_button "Filter"
+end
