@@ -15,6 +15,19 @@ class Transfer < ApplicationRecord
   validates :reference, uniqueness: true, allow_nil: true
   validate :recipient_differs_from_sender
 
+  # Credits the user has sent in completed transfers since midnight.
+  def self.sent_today_by(user)
+    where(sender: user, status: "completed", created_at: Time.current.all_day).sum(:amount)
+  end
+
+  def daily_limit
+    Wallet::DAILY_TRANSFER_LIMITS.fetch(sender.tier)
+  end
+
+  def exceeds_daily_limit?
+    self.class.sent_today_by(sender) + amount.to_i > daily_limit
+  end
+
   def complete!
     return false unless sender_can_cover?
 

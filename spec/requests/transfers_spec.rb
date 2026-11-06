@@ -1,7 +1,8 @@
 require "rails_helper"
 
 RSpec.describe "Transfers", type: :request do
-  let(:tenant) { Tenant.create!(name: "NYU Tandon", sms_verification_threshold: 500) }
+  # Threshold sits under the VIP daily limit of 500 so large sends can still reach it.
+  let(:tenant) { Tenant.create!(name: "NYU Tandon", sms_verification_threshold: 300) }
 
   let(:sender) do
     User.create!(
@@ -64,7 +65,7 @@ RSpec.describe "Transfers", type: :request do
     end
 
     it "texts a code and waits when the amount reaches the threshold" do
-      post transfers_path, params: { transfer: { recipient_name: "Hena Patel", amount: 750 } }
+      post transfers_path, params: { transfer: { recipient_name: "Hena Patel", amount: 400 } }
 
       transfer = Transfer.last
       expect(transfer.status).to eq("pending_verification")
@@ -76,7 +77,7 @@ RSpec.describe "Transfers", type: :request do
     it "sends a student with an unverified number to their profile" do
       sender.update!(phone_verified_at: nil)
 
-      post transfers_path, params: { transfer: { recipient_name: "Hena Patel", amount: 750 } }
+      post transfers_path, params: { transfer: { recipient_name: "Hena Patel", amount: 400 } }
 
       expect(response).to redirect_to(profile_path)
       expect(flash[:alert]).to eq("Verify a phone number before sending large transfers.")
@@ -86,7 +87,7 @@ RSpec.describe "Transfers", type: :request do
     it "leaves the transfer pending when the SMS provider fails" do
       def sms_client.deliver(to:, body:) = raise(StandardError, "HTTP 503 from Twilio")
 
-      post transfers_path, params: { transfer: { recipient_name: "Hena Patel", amount: 750 } }
+      post transfers_path, params: { transfer: { recipient_name: "Hena Patel", amount: 400 } }
 
       expect(Transfer.last.status).to eq("pending_verification")
       expect(response.body).to include("We could not send your verification code. Please try again.")
