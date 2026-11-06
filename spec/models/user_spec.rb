@@ -169,7 +169,7 @@ RSpec.describe User, type: :model do
 
     before do
       User.create!(name: "Abhigam Shah", email: "as23662@nyu.edu", password: "password123", tenant: tenant)
-      User.create!(name: "Abhi Other School", email: "abhi@other.edu", password: "password123")
+      User.create!(name: "Abhi Other School", email: "abhi.other@nyu.edu", password: "password123")
     end
 
     it "finds users in the sender's tenant whose name contains the search, ignoring case" do
