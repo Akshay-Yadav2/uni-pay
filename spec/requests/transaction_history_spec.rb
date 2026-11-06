@@ -15,4 +15,40 @@ RSpec.describe "Transaction history", type: :request do
       expect(flash[:alert]).to eq("Please sign in to view your transaction history.")
     end
   end
+
+  context "when signed in" do
+    let!(:wallet) { Wallet.create!(user: user, balance: 600) }
+
+    before { sign_in(user) }
+
+    def add_entry(target_wallet, description, amount, type, at)
+      target_wallet.ledger_entries.create!(description: description, amount: amount, entry_type: type, created_at: at)
+    end
+
+    it "lists every entry newest first with the date and a signed amount" do
+      add_entry(wallet, "Event: HackNYU check-in", 50, "event_credit", Time.zone.local(2026, 10, 20, 12))
+      add_entry(wallet, "Received from Fiona Free", 30, "transfer_in", Time.zone.local(2026, 10, 25, 12))
+
+      get wallet_transactions_path
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("Oct 20, 2026", "+50", "+30")
+      expect(response.body.index("Received from Fiona Free")).to be < response.body.index("Event: HackNYU check-in")
+    end
+
+    it "does not show another student's entries" do
+      other = User.create!(email: "as23662@nyu.edu", password: "password123")
+      add_entry(Wallet.create!(user: other), "Event: Career Fair", 25, "event_credit", 1.day.ago)
+
+      get wallet_transactions_path
+
+      expect(response.body).not_to include("Event: Career Fair")
+    end
+
+    it "says so when the student has no entries" do
+      get wallet_transactions_path
+
+      expect(response.body).to include("No transactions yet.")
+    end
+  end
 end
