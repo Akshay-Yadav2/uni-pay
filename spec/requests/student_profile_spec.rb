@@ -66,4 +66,30 @@ RSpec.describe "Student profile management", type: :request do
       expect(response.parsed_body.text).to include("Name can't be blank")
     end
   end
+
+  describe "PATCH /profile/password" do
+    it "allows a student to change their password using the correct current password" do
+      student = User.create!(
+        name: "Test Student",
+        email: "student@nyu.edu",
+        password: "Password123!",
+        password_confirmation: "Password123!"
+      )
+
+      post "/login", params: {
+        email: "student@nyu.edu",
+        password: "Password123!"
+      }
+
+      patch "/profile/password", params: {
+        current_password: "Password123!",
+        password: "NewPassword456!",
+        password_confirmation: "NewPassword456!"
+      }
+
+      expect(response).to redirect_to("/profile")
+      expect(student.reload.authenticate("NewPassword456!")).to be_truthy
+      expect(student.authenticate("Password123!")).to be_falsey
+    end
+  end
 end
