@@ -25,14 +25,7 @@ class ProfilesController < ApplicationController
   def update_password
     @user = current_user
 
-    unless @user.authenticate(params[:current_password])
-      @user.errors.add(:base, "Current password is incorrect")
-      render :show, status: :unprocessable_content
-      return
-    end
-
-    if params[:password].blank?
-      @user.errors.add(:password, "can't be blank")
+    if invalid_password_change?
       render :show, status: :unprocessable_content
       return
     end
@@ -55,6 +48,20 @@ class ProfilesController < ApplicationController
 
   def invalid_display_name?
     profile_params[:name].blank?
+  end
+
+  def invalid_password_change?
+    unless @user.authenticate(params[:current_password])
+      @user.errors.add(:base, "Current password is incorrect")
+      return true
+    end
+
+    if params[:password].blank?
+      @user.errors.add(:password, "can't be blank")
+      return true
+    end
+
+    false
   end
 
   def profile_params
