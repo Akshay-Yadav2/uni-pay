@@ -2,6 +2,9 @@
 Rails.application.routes.draw do
   # Set the home page to target the Courses index view
   root "courses#index"
+  get "dashboard", to: "dashboards#show", as: :dashboard
+  get "signup", to: "registrations#new", as: :signup
+  post "signup", to: "registrations#create"
 
   # Standard full RESTful routes generated for the resources
   resources :courses
@@ -35,11 +38,9 @@ Rails.application.routes.draw do
 
   # Student wallet
   post "webhooks/sendgrid/events", to: "webhooks/sendgrid_events#create", as: :webhooks_sendgrid_events
-
   resource :wallet, only: [ :show ] do
     resources :transactions, only: [ :index ]
   end
-
   resources :transfers, only: [ :new, :create ] do
     member do
       get "verify", to: "sms_verifications#show", as: :verify
@@ -54,12 +55,10 @@ Rails.application.routes.draw do
   patch "profile", to: "profiles#update"
   get "profile/password", to: "profiles#password"
   patch "profile/password", to: "profiles#update_password"
-
   # VIP membership: see your plan and upgrade with credits
   resource :membership, only: [ :show ] do
     post "upgrade"
   end
-
   resources :receipts, only: [ :index ]
 
   resources :transactions, only: [] do
@@ -70,7 +69,13 @@ Rails.application.routes.draw do
     resource :redemption, only: [ :new, :create ]
   end
 
-  # PayDrop: send credits to a VIP's nearby users, confirmed with the recipient's code
+  # Marketplace catalog
+  resources :marketplace_items, only: [ :index ]
+  resources :marketplace_items, only: [] do
+  resource :redemption, only: [ :create ], controller: "marketplace_redemptions"
+end
+
+  # PayDrop
   resource :paydrop, only: [ :show ], controller: "paydrop" do
     patch "location", action: :update_location
   end
@@ -79,6 +84,6 @@ Rails.application.routes.draw do
     post "confirm", on: :member
   end
 
-  # Restrict routes for Instructor to specific targeted actions only
+  # Instructor routes
   resources :instructors, only: [ :index, :show ]
 end
