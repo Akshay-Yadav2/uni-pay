@@ -140,5 +140,30 @@ RSpec.describe "Student profile management", type: :request do
       expect(response.parsed_body.text).to include("Password can't be blank")
       expect(student.reload.authenticate("Password123!")).to be_truthy
     end
+
+    it "rejects mismatched password confirmation" do
+      student = User.create!(
+        name: "Test Student",
+        email: "student@nyu.edu",
+        password: "Password123!",
+        password_confirmation: "Password123!"
+      )
+
+      post "/login", params: {
+        email: "student@nyu.edu",
+        password: "Password123!"
+      }
+
+      patch "/profile/password", params: {
+        current_password: "Password123!",
+        password: "NewPassword456!",
+        password_confirmation: "DifferentPassword789!"
+      }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.parsed_body.text).to include("Password confirmation doesn't match Password")
+      expect(student.reload.authenticate("Password123!")).to be_truthy
+      expect(student.authenticate("NewPassword456!")).to be_falsey
+    end
   end
 end
