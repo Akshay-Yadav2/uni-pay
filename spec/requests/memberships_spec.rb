@@ -36,4 +36,34 @@ RSpec.describe "Membership", type: :request do
       expect(response.body).not_to include('value="Upgrade to VIP"')
     end
   end
+
+  describe "upgrading" do
+    it "upgrades a Free student with enough credits and welcomes them" do
+      Wallet.create!(user: student, balance: 300)
+      sign_in(student)
+
+      post upgrade_membership_path
+      follow_redirect!
+
+      expect(response.body).to include("Welcome to NYU Violet VIP")
+      expect(student.reload).to be_vip
+    end
+
+    it "tells a student without enough credits how many they need" do
+      Wallet.create!(user: student, balance: 150)
+      sign_in(student)
+
+      post upgrade_membership_path
+      follow_redirect!
+
+      expect(response.body).to include("You need 200 credits to upgrade to VIP")
+      expect(student.reload).not_to be_vip
+    end
+
+    it "does not let a visitor who is not signed in upgrade" do
+      post upgrade_membership_path
+
+      expect(response).to redirect_to(login_path)
+    end
+  end
 end
