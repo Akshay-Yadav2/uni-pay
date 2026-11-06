@@ -7,10 +7,17 @@ class ProfilesController < ApplicationController
   end
 
   def update
-    if current_user.update(profile_params)
+    @user = current_user
+
+    if profile_params[:name].blank?
+      @user.errors.add(:name, "can't be blank")
+      render :show, status: :unprocessable_content
+      return
+    end
+
+    if @user.update(profile_params)
       redirect_to profile_path, notice: "Profile updated successfully."
     else
-      @user = current_user
       render :show, status: :unprocessable_content
     end
   end
