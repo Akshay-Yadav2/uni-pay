@@ -22,6 +22,31 @@ class ProfilesController < ApplicationController
     end
   end
 
+  def update_password
+    @user = current_user
+
+    unless @user.authenticate(params[:current_password])
+      @user.errors.add(:base, "Current password is incorrect")
+      render :show, status: :unprocessable_content
+      return
+    end
+
+    if params[:password].blank?
+      @user.errors.add(:password, "can't be blank")
+      render :show, status: :unprocessable_content
+      return
+    end
+
+    if @user.update(
+      password: params[:password],
+      password_confirmation: params[:password_confirmation]
+    )
+      redirect_to profile_path, notice: "Password updated successfully."
+    else
+      render :show, status: :unprocessable_content
+    end
+  end
+
   private
 
   def require_profile_sign_in
