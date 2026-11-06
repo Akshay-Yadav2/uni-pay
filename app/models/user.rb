@@ -3,6 +3,8 @@ class User < ApplicationRecord
   TIERS = %w[free vip].freeze
   ROLES = %w[student organizer merchant admin].freeze
 
+  NYU_EMAIL_FORMAT = /\A[^@\s]+@nyu\.edu\z/i
+
   has_secure_password
 
   normalizes :email, with: ->(email) { email.strip.downcase }
@@ -20,7 +22,7 @@ class User < ApplicationRecord
 
   validates :email, presence: true, uniqueness: { case_sensitive: false }
   validates :email, format: {
-    with: /\A[^@\s]+@nyu\.edu\z/i,
+    with: NYU_EMAIL_FORMAT,
     message: "must be a valid NYU email address"
   }, allow_blank: true
 
