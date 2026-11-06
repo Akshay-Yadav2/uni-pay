@@ -91,4 +91,26 @@ RSpec.describe User, type: :model do
       expect(user).to be_phone_verified
     end
   end
+
+  describe ".recipients_for" do
+    let(:tenant) { Tenant.create!(name: "NYU Tandon") }
+    let(:sender) { User.create!(name: "Jayant Katiyar", email: "jk7425@nyu.edu", password: "password123", tenant: tenant) }
+
+    before do
+      User.create!(name: "Abhigam Shah", email: "as23662@nyu.edu", password: "password123", tenant: tenant)
+      User.create!(name: "Abhi Other School", email: "abhi@other.edu", password: "password123")
+    end
+
+    it "finds users in the sender's tenant whose name contains the search, ignoring case" do
+      expect(User.recipients_for(sender, "abhi").map(&:name)).to eq([ "Abhigam Shah" ])
+    end
+
+    it "never offers the sender as a recipient" do
+      expect(User.recipients_for(sender, "Jayant")).to be_empty
+    end
+
+    it "returns nobody for a blank search" do
+      expect(User.recipients_for(sender, " ")).to be_empty
+    end
+  end
 end
