@@ -93,4 +93,45 @@ RSpec.describe RedemptionToken, type: :model do
       expect(wallet.reload.balance).to eq(10)
     end
   end
+
+  describe "#redeem! on a token that was already redeemed" do
+    let(:merchant) { Merchant.create!(tenant: tenant, name: "Tandon Cafe") }
+    let!(:wallet) { Wallet.create!(user: student, balance: 200) }
+    let(:token) { build_token(code: "USED456", status: "redeemed", redeemed_at: 1.hour.ago).tap(&:save!) }
+
+    it "raises AlreadyRedeemed" do
+      expect { token.redeem!(merchant: merchant) }.to raise_error(RedemptionToken::AlreadyRedeemed)
+    end
+
+    it "never charges the student a second time" do
+      expect { token.redeem!(merchant: merchant) }.to raise_error(RedemptionToken::AlreadyRedeemed)
+
+      expect(wallet.reload.balance).to eq(200)
+      expect(Transaction.count).to eq(0)
+    end
+  end
+
+  describe ".well_formed?" do
+    it "accepts letters and digits" do
+      expect(RedemptionToken.well_formed?("VALID123")).to be(true)
+      expect(RedemptionToken.well_formed?("a1B2c3")).to be(true)
+    end
+
+    it "rejects blank input and special characters" do
+      [ nil, "", "   ", "!!!###", "AB CD", "A-B", "<script>" ].each do |code|
+        expect(RedemptionToken.well_formed?(code)).to be(false), "expected #{code.inspect} to be rejected"
+      end
+    end
+  end
+
+  describe ".for_tenant" do
+    it "returns only tokens held by students of that campus" do
+      other_tenant = Tenant.create!(name: "NYU Abu Dhabi")
+      abroad = User.create!(email: "ada@nyu.edu", password: "password123", tenant: other_tenant)
+      local_token = build_token(code: "LOCAL1").tap(&:save!)
+      RedemptionToken.create!(user: abroad, code: "ABROAD1", amount: 10)
+
+      expect(RedemptionToken.for_tenant(tenant)).to contain_exactly(local_token)
+    end
+  end
 end

@@ -84,6 +84,79 @@ RSpec.describe "Merchant checkout terminal", type: :request do
       end
     end
 
+    context "when the scan cannot be accepted" do
+      before { sign_in(cashier) }
+
+      it "rejects a token that was already redeemed" do
+        token.update!(status: "redeemed", redeemed_at: 1.hour.ago)
+
+        post merchant_checkout_path, params: { token_code: "VALID123" }
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.body).to include("Token already redeemed.")
+        expect(wallet.reload.balance).to eq(200)
+        expect(Transaction.count).to eq(0)
+      end
+
+      it "does not accept the same token twice" do
+        post merchant_checkout_path, params: { token_code: "VALID123" }
+        post merchant_checkout_path, params: { token_code: "VALID123" }
+
+        expect(response.body).to include("Token already redeemed.")
+        expect(wallet.reload.balance).to eq(150)
+        expect(Transaction.count).to eq(1)
+      end
+
+      it "rejects an empty submission instead of crashing" do
+        post merchant_checkout_path, params: { token_code: "" }
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.body).to include("Invalid QR format.")
+      end
+
+      it "rejects a code made only of special characters" do
+        post merchant_checkout_path, params: { token_code: "!!!###" }
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.body).to include("Invalid QR format.")
+      end
+
+      it "rejects a well-formed code that matches no token" do
+        post merchant_checkout_path, params: { token_code: "NOSUCH999" }
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.body).to include("Token not found.")
+      end
+
+      it "does not accept a token held by a student of another campus" do
+        abroad = User.create!(email: "ada@nyu.edu", password: "password123",
+                              tenant: Tenant.create!(name: "NYU Abu Dhabi"))
+        Wallet.create!(user: abroad, balance: 200)
+        RedemptionToken.create!(user: abroad, code: "ABROAD1", amount: 50)
+
+        post merchant_checkout_path, params: { token_code: "ABROAD1" }
+
+        expect(response.body).to include("Token not found.")
+        expect(abroad.wallet.reload.balance).to eq(200)
+      end
+
+      it "explains when the student cannot cover the token and leaves it unused" do
+        wallet.update!(balance: 10)
+
+        post merchant_checkout_path, params: { token_code: "VALID123" }
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.body).to include("Student does not have enough credits.")
+        expect(token.reload).not_to be_redeemed
+      end
+
+      it "ignores spaces around the scanned code" do
+        post merchant_checkout_path, params: { token_code: "  VALID123 " }
+
+        expect(response).to redirect_to(new_merchant_checkout_path)
+      end
+    end
+
     it "does not let guests process tokens" do
       post merchant_checkout_path, params: { token_code: "VALID123" }
 
