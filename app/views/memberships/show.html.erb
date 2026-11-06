@@ -1,0 +1,20 @@
+<% content_for :title, "Membership" %>
+
+<h1>Membership</h1>
+
+<p>Your plan: <%= current_user.vip? ? "NYU Violet VIP" : "Free" %></p>
+
+<% unless current_user.vip? %>
+  <section id="vip-benefits">
+    <h2>NYU Violet VIP</h2>
+    <ul>
+      <li>Send up to 500 credits a day</li>
+      <li>No platform fee on sends</li>
+    </ul>
+    <p>Price: 200 credits, paid from your wallet</p>
+
+    <%= form_with url: upgrade_membership_path do |form| %>
+      <%= form.submit "Upgrade to VIP" %>
+    <% end %>
+  </section>
+<% end %>
