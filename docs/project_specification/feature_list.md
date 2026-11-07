@@ -11,4 +11,5 @@ Following table details the primary functional capabilities of the NYU Pay platf
 | Merchant Checkout Terminal | Merchant | Digital point-of-sale interface for campus vendors to scan student redemption barcodes and collect credit payments. | Available on All Tiers |
 | Tenant Data Isolation | System Admin | Multi-tenant organization scoping that strictly segregates user balances, transactions, and catalogs across NYU campuses. | Enterprise / Admin |
 | Twilio 2FA Transfer Protection | Student User | Triggers an automated SMS 2-Factor authentication payload for transfers exceeding security threshold limits. | Available on All Tiers |
+| ID Card and Platform-Authenticator Sign-In | Student User | Optional passwordless sign-in that verifies an approved NYU ID-card scan and then requires Face ID, Windows Hello, or an equivalent WebAuthn platform authenticator. | Available on All Tiers |
 | Auditing & Dispute Resolution | System Admin | Searchable ledger history console allowing administrators to inspect raw PaperTrail audit logs and resolve transfer disputes. | Admin Only |
