@@ -1,0 +1,12 @@
+<%= form_with url: metrics_path, method: :get do |form| %>
+  <div>
+    <%= form.label :start_date, "Start Date" %>
+    <%= form.date_field :start_date, value: report.start_date %>
+  </div>
+  <div>
+    <%= form.label :end_date, "End Date" %>
+    <%= form.date_field :end_date, value: report.end_date %>
+  </div>
+
+  <%= form.submit "Filter", name: nil %>
+<% end %>

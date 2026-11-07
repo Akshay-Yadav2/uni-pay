@@ -1,0 +1,17 @@
+<h2>Income by day</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Day</th>
+      <th>Income</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% report.daily_totals.each do |day, total| %>
+      <tr>
+        <td><%= day %></td>
+        <td><%= number_to_currency(total) %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

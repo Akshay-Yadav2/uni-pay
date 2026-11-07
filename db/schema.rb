@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_06_212034) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_06_220100) do
   create_table "audit_logs", force: :cascade do |t|
     t.integer "user_id"
     t.string "event", null: false
@@ -194,6 +194,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_06_212034) do
     t.index ["transaction_id"], name: "index_receipts_on_transaction_id"
   end
 
+  create_table "redemption_tokens", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.integer "merchant_id"
+    t.string "code", null: false
+    t.integer "amount", null: false
+    t.string "status", default: "unused", null: false
+    t.datetime "redeemed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["code"], name: "index_redemption_tokens_on_code", unique: true
+    t.index ["merchant_id"], name: "index_redemption_tokens_on_merchant_id"
+    t.index ["user_id"], name: "index_redemption_tokens_on_user_id"
+  end
+
   create_table "sms_verifications", force: :cascade do |t|
     t.integer "transfer_id", null: false
     t.string "code_digest", null: false
@@ -292,7 +306,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_06_212034) do
     t.string "phone_number"
     t.datetime "phone_verified_at"
     t.datetime "email_confirmed_at"
+    t.integer "merchant_id"
     t.index ["email"], name: "index_users_on_email", unique: true
+    t.index ["merchant_id"], name: "index_users_on_merchant_id"
     t.index ["tenant_id"], name: "index_users_on_tenant_id"
   end
 
@@ -324,10 +340,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_06_212034) do
   add_foreign_key "paydrop_requests", "users", column: "recipient_id"
   add_foreign_key "paydrop_requests", "users", column: "sender_id"
   add_foreign_key "receipts", "transactions"
+  add_foreign_key "redemption_tokens", "merchants"
+  add_foreign_key "redemption_tokens", "users"
   add_foreign_key "sms_verifications", "transfers"
   add_foreign_key "transactions", "merchants"
   add_foreign_key "transactions", "users"
   add_foreign_key "transfers", "users", column: "recipient_id"
   add_foreign_key "transfers", "users", column: "sender_id"
+  add_foreign_key "users", "merchants"
   add_foreign_key "users", "tenants"
 end

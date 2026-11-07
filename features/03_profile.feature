@@ -1,5 +1,4 @@
 
-@wip
 Feature: Manage personal profile
   As a registered NYU student
   I want to view and update my personal profile

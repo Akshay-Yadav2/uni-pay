@@ -1,5 +1,4 @@
 
-@wip
 Feature: Payment receipt confirmation
 
   Scenario: Receiver sees a successful payment

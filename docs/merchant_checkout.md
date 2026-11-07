@@ -1,25 +1,40 @@
+# Merchant Checkout Terminal (Scan Redemption Token)
 
-1. Design Document
+## 1. Design Document
 
-User Story 1: As a merchant, I want to scan a student's redemption token so that I can quickly validate their purchase.
+**User Story 1:** As a merchant, I want to scan a student's redemption token so that I can quickly validate their purchase.
 
-User Story 2: As a merchant, I want to see a clear error if a token is already used so that I do not accidentally accept duplicate tokens.
+**User Story 2:** As a merchant, I want to see a clear error if a token is already used so that I do not accidentally accept duplicate tokens.
 
-User Story 3: As a merchant, I want the system to automatically mark the token as redeemed upon a successful scan so that the transaction is finalized securely.
+**User Story 3:** As a merchant, I want the system to automatically mark the token as redeemed upon a successful scan so that the transaction is finalized securely.
 
-Acceptance Criteria:
+### Acceptance Criteria
 
-(Happy Path) Given a valid, unused token string, when the merchant submits it, the system displays a "Success" message and updates the token status to redeemed.
+- **(Happy Path)** Given a valid, unused token string, when the merchant submits it, the system displays "Token successfully redeemed.", marks the token as redeemed, and charges the student's wallet.
+- **(Sad Path)** Given a token string that was previously redeemed, when the merchant submits it, the system displays a "Token already redeemed." error and charges nobody.
+- **(Edge Case)** Given an empty or malformed token string (e.g., special characters only), when submitted, the system displays an "Invalid QR format." error rather than crashing.
+- **(Edge Case)** Given a well-formed code that matches no token (or a token held by a student of another campus), the system displays "Token not found."
+- **(Edge Case)** Given a token worth more than the student's balance, the system displays "Student does not have enough credits." and leaves the token unused.
 
-(Sad Path) Given a token string that was previously redeemed, when the merchant submits it, the system displays a "Token already redeemed" error.
+## 2. MVC Outline
 
-(Edge Case) Given an empty or malformed token string (e.g., special characters only), when submitted, the system displays an "Invalid QR format" error rather than crashing.
+**Model**
+- `RedemptionToken` (`code:string` unique and generated with `has_secure_token`, `amount:integer`, `status:string` = `unused`/`redeemed`, `redeemed_at:datetime`, `user_id` = the student holding it, `merchant_id` = the merchant that redeemed it).
+- `RedemptionToken#redeem!(merchant:)` locks the row, refuses a second redemption (`AlreadyRedeemed`), debits the wallet through the existing `Transaction.redeem!` and marks the token redeemed in one database transaction.
+- `User#merchant` / `Merchant#staff`: merchant-role users are linked to the merchant they work for (`users.merchant_id`), so a merchant can only ever act for its own business.
 
+**View**
+- `merchant_checkouts/new.html.erb`: a "Token Code" text input (simulating the QR scanner) and a "Process Token" button. Success and error messages appear in the layout's flash area.
 
-2. MVC Outline
-   
-Model: A Token model with code:string, is_redeemed:boolean, and user_id:integer attributes.
+**Controller / Service**
+- `MerchantCheckoutsController` (`new`, `create`) includes the `MerchantOnly` concern, which sends guests to the login page and turns away anyone who is not merchant staff.
+- `TokenCheckout` (service) validates the format, finds the token inside the merchant's own campus (tenant), redeems it and returns a result with a message for the controller to render.
 
-View: A checkout/scanner.html.erb view containing a text input (simulating the QR scanner input) and a submit button, plus a designated area for flash success/error messages.
+**Routes**
+- `GET /merchant_checkout/new`, `POST /merchant_checkout` (`resource :merchant_checkout, only: [:new, :create]`).
 
-Controller: A CheckoutController with new (to show the scanner) and process_token (to handle the submission logic and update the database) actions.
+## 3. Test Approach (TDD, Red-Green-Refactor)
+
+- **BDD (outer loop):** `features/merchant_checkout.feature`, one scenario written first per story, using Capybara through the shared steps and `features/step_definitions/merchant_checkout_steps.rb`.
+- **RSpec:** `spec/models/redemption_token_spec.rb`, `spec/models/user_merchant_spec.rb`, `spec/requests/merchant_checkouts_spec.rb`, `spec/services/token_checkout_spec.rb`.
+- Every sad path above has both a Cucumber scenario and a request spec.

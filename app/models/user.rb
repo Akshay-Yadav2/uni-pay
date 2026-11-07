@@ -11,6 +11,7 @@ class User < ApplicationRecord
   normalizes :email, with: ->(email) { email.strip.downcase }
 
   belongs_to :tenant, optional: true
+  belongs_to :merchant, optional: true
   has_one :wallet, dependent: :destroy
   has_one :paydrop_presence, dependent: :destroy
 
@@ -22,6 +23,7 @@ class User < ApplicationRecord
   has_many :received_transfers, class_name: "Transfer", foreign_key: :recipient_id, dependent: :destroy, inverse_of: :recipient
 
   has_many :transactions, dependent: :destroy
+  has_many :redemption_tokens, dependent: :destroy
   has_many :marketplace_redemptions, dependent: :destroy
 
   validates :email, presence: true, uniqueness: { case_sensitive: false }
@@ -60,6 +62,10 @@ class User < ApplicationRecord
 
   def event_organizer?
     role.in?(%w[organizer admin])
+  end
+
+  def merchant_staff?
+    role == "merchant" && merchant.present?
   end
 
   def display_name

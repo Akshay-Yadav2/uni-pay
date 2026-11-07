@@ -1,0 +1,7 @@
+<% content_for :title, "Income metrics" %>
+
+<h1>Income metrics for <%= current_merchant.name %></h1>
+
+<%= render "filter_form", report: @report %>
+
+<%= render "results", report: @report if @report.valid? %>
