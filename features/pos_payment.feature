@@ -1,5 +1,4 @@
 
-@wip
 Feature: Proximity-based POS payments
 
   Scenario: Customer pays a nearby verified POS terminal

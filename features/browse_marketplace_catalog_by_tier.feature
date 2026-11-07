@@ -1,5 +1,4 @@
 
-@wip
 Feature: Browse marketplace catalog by tier
   As a signed-in marketplace member
   I want to browse marketplace items by membership tier

@@ -1,5 +1,4 @@
 
-@wip
 Feature: Redeem a marketplace reward
   As a registered user
   I want to redeem an available marketplace reward using my credits
