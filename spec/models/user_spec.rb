@@ -170,7 +170,6 @@ RSpec.describe User, type: :model do
 
     before do
       User.create!(name: "Abhigam Shah", email: "as23662@nyu.edu", password: "password123", tenant: tenant)
-
       other_tenant = Tenant.create!(name: "Other School")
       User.create!(
         name: "Abhi Other School",

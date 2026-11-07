@@ -10,6 +10,8 @@ class Transaction < ApplicationRecord
 
   before_validation :assign_reference, on: :create
 
+  scope :completed, -> { where(status: "completed") }
+
   validates :kind, inclusion: { in: KINDS }
   validates :status, inclusion: { in: STATUSES }
   validates :amount, numericality: { only_integer: true, greater_than: 0 }

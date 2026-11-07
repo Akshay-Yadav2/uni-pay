@@ -1,0 +1,13 @@
+<% content_for :title, "Checkout terminal" %>
+
+<h1>Checkout terminal</h1>
+<p>Scan or type a student's redemption token for <%= current_merchant.name %>.</p>
+
+<%= form_with url: merchant_checkout_path, method: :post do |form| %>
+  <div>
+    <%= form.label :token_code, "Token Code" %>
+    <%= form.text_field :token_code, autocomplete: "off", autofocus: true %>
+  </div>
+
+  <%= form.submit "Process Token" %>
+<% end %>

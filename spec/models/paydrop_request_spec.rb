@@ -67,6 +67,17 @@ RSpec.describe PaydropRequest, type: :model do
       expect(paydrop.errors.full_messages).to include("Daily transfer limit of 500 credits reached")
     end
 
+    it "uses the configured VIP daily limit" do
+      SystemParameter.create!(key: "vip_daily_transfer_limit", value: 100)
+      akshay.wallet.update!(balance: 1000)
+      Transfer.create!(sender: akshay, recipient: maya, amount: 80, status: "completed")
+
+      paydrop = request_for(30)
+
+      expect(paydrop).not_to be_valid
+      expect(paydrop.errors.full_messages).to include("Daily transfer limit of 100 credits reached")
+    end
+
     it "ignores transfers sent before today for the daily limit" do
       akshay.wallet.update!(balance: 1000)
       Transfer.create!(sender: akshay, recipient: maya, amount: 480, status: "completed", created_at: 1.day.ago)
