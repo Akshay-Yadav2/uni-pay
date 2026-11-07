@@ -9,9 +9,12 @@ class EventsController < ApplicationController
   # POST /events
   def create
     @event = Event.new(event_params.merge(tenant: current_user.tenant))
-    @event.save(context: :organizer)
 
-    redirect_to event_path(@event), notice: "Event created."
+    if @event.save(context: :organizer)
+      redirect_to event_path(@event), notice: "Event created."
+    else
+      render :new, status: :unprocessable_content
+    end
   end
 
   # GET /events/:id

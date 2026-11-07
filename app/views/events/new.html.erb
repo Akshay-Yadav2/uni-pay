@@ -3,6 +3,14 @@
 <h1>Create a campus event</h1>
 
 <%= form_with model: @event do |form| %>
+  <% if @event.errors.any? %>
+    <ul class="errors">
+      <% @event.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  <% end %>
+
   <div>
     <%= form.label :title, "Title" %>
     <%= form.text_field :title %>
