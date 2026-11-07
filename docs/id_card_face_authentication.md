@@ -44,6 +44,17 @@ These scenarios are the acceptance-test contract for the future provider and
 WebAuthn integration. They should become automated request/system tests once
 the provider sandbox is available.
 
+The current branch includes an executable service-level simulation using
+injected card-provider, platform-authenticator, and audit-log doubles. Run it
+with:
+
+```sh
+bundle exec rspec spec/services/id_card_face_authentication_spec.rb
+```
+
+This simulation verifies the security boundaries now while keeping real
+provider and hardware integration out of the test environment.
+
 ### TC-01: Successful card and platform-authenticator sign-in
 
 **Given** a registered user has an active ID card and an enrolled platform
@@ -159,9 +170,10 @@ or biometric data is persisted.
 
 ## Implementation boundary
 
-The first implementation should integrate with the university's approved
-identity-card provider and WebAuthn. It should not accept client-submitted card
-numbers, uploaded ID images, or a boolean such as `face_verified` as proof of
-identity. Hardware/provider integration and enrollment should be implemented in
-a follow-up change once the provider contract and security review are
-available.
+The current service is deliberately not wired into the login controller. The
+first production implementation should integrate with the university's
+approved identity-card provider and WebAuthn. It should not accept
+client-submitted card numbers, uploaded ID images, or a boolean such as
+`face_verified` as proof of identity. Hardware/provider integration and
+enrollment should be implemented in a follow-up change once the provider
+contract and security review are available.
