@@ -23,6 +23,9 @@ Rails.application.routes.draw do
   get "checkin/:token", to: "checkins#show", as: :checkin
   post "checkin/:token", to: "checkins#create"
 
+  # Merchant checkout terminal: staff submit a student's redemption token code
+  resource :merchant_checkout, only: [ :new, :create ]
+
   # Campus admin pages
   namespace :admin do
     resources :tenants, only: [ :index, :new, :create ]
