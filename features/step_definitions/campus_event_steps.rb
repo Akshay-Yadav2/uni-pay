@@ -22,6 +22,14 @@ When("I fill in {string} with a date {int} days from now") do |field, days|
   fill_in field, with: event_time_field(days)
 end
 
+When("I fill in {string} with a date {int} days ago") do |field, days|
+  fill_in field, with: event_time_field(-days)
+end
+
+Then("no event should have been created") do
+  expect(Event.count).to eq(0)
+end
+
 When("I create an event titled {string} that starts {int} days from now") do |title, days|
   visit new_event_path
   fill_in "Title", with: title
