@@ -91,6 +91,38 @@ RSpec.describe "Merchant metrics dashboard", type: :request do
         expect(response.body).to include("Income by day")
       end
 
+      it "shows a zero total and a message when there are no sales" do
+        get metrics_path
+
+        expect(response.body).to include("Total income: $0.00")
+        expect(response.body).to include("No sales data available.")
+      end
+
+      it "does not show the no-sales message when there are sales" do
+        sale(30)
+
+        get metrics_path
+
+        expect(response.body).not_to include("No sales data available.")
+      end
+
+      it "rejects an end date earlier than the start date" do
+        sale(30)
+
+        get metrics_path, params: { start_date: Date.current.iso8601, end_date: 3.days.ago.to_date.iso8601 }
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.body).to include("Invalid date range.")
+        expect(response.body).not_to include("Total income")
+      end
+
+      it "rejects a date that cannot be read instead of crashing" do
+        get metrics_path, params: { start_date: "not-a-date", end_date: Date.current.iso8601 }
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.body).to include("Invalid date range.")
+      end
+
       it "never includes another merchant's sales" do
         sale(30)
         sale(70, merchant: Merchant.create!(tenant: tenant, name: "Campus Bookstore"))

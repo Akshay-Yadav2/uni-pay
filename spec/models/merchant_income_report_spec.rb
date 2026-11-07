@@ -100,4 +100,55 @@ RSpec.describe MerchantIncomeReport do
       expect(report(today - 3, today).daily_totals.keys).to eq([ today - 3, today - 1, today ])
     end
   end
+
+  describe "validity and emptiness" do
+    let(:today) { ActiveSupport::TimeZone["America/New_York"].today }
+
+    def report(start_date, end_date)
+      MerchantIncomeReport.new(merchant: merchant, start_date: start_date, end_date: end_date)
+    end
+
+    it "is empty, with a zero total, when there were no sales" do
+      report = report(nil, nil)
+
+      expect(report).to be_empty
+      expect(report.total_income).to eq(0)
+    end
+
+    it "is not empty once a sale exists in the range" do
+      sale(30)
+
+      expect(report(nil, nil)).not_to be_empty
+    end
+
+    it "is valid when the end date is the same as or after the start date" do
+      expect(report(today, today)).to be_valid
+      expect(report(today - 2, today)).to be_valid
+    end
+
+    it "is invalid when the end date is earlier than the start date" do
+      invalid = report(today, today - 3)
+
+      expect(invalid).not_to be_valid
+      expect(invalid.error_message).to eq("Invalid date range.")
+    end
+
+    it "is invalid when a date cannot be read" do
+      expect(report("not-a-date", nil)).not_to be_valid
+      expect(report(nil, "2026-13-45")).not_to be_valid
+    end
+
+    it "reports no income and no error for a valid range" do
+      expect(report(nil, nil).error_message).to be_nil
+    end
+
+    it "reports nothing at all for an invalid range, even when sales exist" do
+      sale(30)
+      invalid = report(today, today - 3)
+
+      expect(invalid.total_income).to eq(0)
+      expect(invalid.recent_sales).to be_empty
+    end
+  end
 end
+
