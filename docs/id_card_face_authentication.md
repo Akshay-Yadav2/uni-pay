@@ -38,6 +38,72 @@ PayDrop should receive only a signed assertion, never raw biometric data.
 - Failed attempts are rate-limited and recorded as authentication audit events.
 - The email/password login path remains available as a fallback.
 
+## Test cases
+
+These scenarios are the acceptance-test contract for the future provider and
+WebAuthn integration. They should become automated request/system tests once
+the provider sandbox is available.
+
+### TC-01: Successful card and platform-authenticator sign-in
+
+**Given** a registered user has an active ID card and an enrolled platform
+authenticator
+
+**When** the user scans the card and approves the Face ID/Windows Hello prompt
+
+**Then** PayDrop verifies both signed assertions, creates one authenticated
+session, and redirects the user to the dashboard.
+
+### TC-02: Unknown, expired, or revoked card
+
+**Given** the card provider reports that the scanned card is unknown, expired,
+or revoked
+
+**When** the user attempts ID-card sign-in
+
+**Then** PayDrop does not display the biometric prompt, does not create a
+session, applies the authentication rate limit, and shows a generic sign-in
+error.
+
+### TC-03: Card succeeds but biometric approval is cancelled
+
+**Given** the card provider has verified the card
+
+**When** the user cancels or dismisses the platform-authenticator prompt
+
+**Then** PayDrop does not create a session, records the failed attempt, and
+leaves email/password sign-in available.
+
+### TC-04: Platform authenticator is unavailable
+
+**Given** the device has no enrolled platform authenticator or the browser does
+not support WebAuthn
+
+**When** the user starts ID-card sign-in
+
+**Then** PayDrop explains that the device is unsupported and offers the normal
+email/password login without exposing provider or credential details.
+
+### TC-05: Replayed or mismatched assertions
+
+**Given** an ID-card assertion or WebAuthn assertion was already used, expired,
+or belongs to a different sign-in challenge
+
+**When** the client submits the assertion pair
+
+**Then** PayDrop rejects the request, does not create a session, and records a
+security audit event.
+
+### TC-06: Privacy and audit boundaries
+
+**Given** a successful or failed ID-card sign-in attempt
+
+**When** the authentication event is persisted
+
+**Then** the audit record contains the outcome, user/provider reference, and
+request metadata only; it does not contain raw card data, face images,
+biometric templates, or WebAuthn private-key material.
+
 ## Implementation boundary
 
 The first implementation should integrate with the university's approved
