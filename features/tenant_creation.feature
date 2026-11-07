@@ -17,4 +17,4 @@ Feature: Tenant creation
 
   Scenario: A signed-out visitor cannot create a campus tenant
     When I visit "/admin/tenants/new"
-    Then I should be on the login page
+    Then I should be on the sign in page
