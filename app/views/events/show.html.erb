@@ -5,6 +5,5 @@
 <%= simple_format(@event.description) %>
 <p>Worth <%= @event.credit_amount %> credits</p>
 
-<%= image_tag EventQrCode.new(checkin_url(@event.checkin_token)).data_url,
-              class: "qr-code", alt: "QR code for #{@event.title}", size: "#{EventQrCode::IMAGE_SIZE}x#{EventQrCode::IMAGE_SIZE}" %>
-<p>Check-in link: <%= checkin_url(@event.checkin_token) %></p>
+<%= event_qr_code_tag(@event) %>
+<p>Check-in link: <%= event_checkin_link(@event) %></p>
