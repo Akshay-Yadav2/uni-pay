@@ -2,34 +2,4 @@
 
 <h1>Create a campus event</h1>
 
-<%= form_with model: @event do |form| %>
-  <% if @event.errors.any? %>
-    <ul class="errors">
-      <% @event.errors.full_messages.each do |message| %>
-        <li><%= message %></li>
-      <% end %>
-    </ul>
-  <% end %>
-
-  <div>
-    <%= form.label :title, "Title" %>
-    <%= form.text_field :title %>
-  </div>
-
-  <div>
-    <%= form.label :description, "Description" %>
-    <%= form.text_area :description %>
-  </div>
-
-  <div>
-    <%= form.label :event_date, "Event Date" %>
-    <%= form.datetime_local_field :event_date %>
-  </div>
-
-  <div>
-    <%= form.label :credit_amount, "Credits for checking in" %>
-    <%= form.number_field :credit_amount %>
-  </div>
-
-  <%= form.submit "Create Event" %>
-<% end %>
+<%= render "form", event: @event %>

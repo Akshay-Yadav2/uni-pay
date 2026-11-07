@@ -4,17 +4,16 @@ class Event < ApplicationRecord
   belongs_to :tenant, optional: true
   has_many :event_checkins, dependent: :destroy
 
+  # Organizers do not pick a closing time: check-in stays open for a few hours after the start.
+  CHECKIN_WINDOW = 3.hours
+
   validates :title, presence: true
   validates :credit_amount, numericality: { only_integer: true, greater_than: 0 }
   validates :checkin_closes_at, presence: true
 
-  # Organizers do not pick a closing time: check-in stays open for a few hours after the start.
-  CHECKIN_WINDOW = 3.hours
-
+  # Rules for events made through the organizer form (validation context :organizer).
+  # Events created elsewhere, e.g. in tests, are not held to them.
   before_validation :default_checkin_window, on: :organizer
-
-  # Events made through the organizer form must say when they happen, and it must be
-  # ahead of us. (Events created elsewhere, e.g. in tests, are not held to this.)
   validates :event_date, presence: true, on: :organizer
   validate :event_date_in_the_future, on: :organizer
   after_validation :forget_derived_checkin_error, on: :organizer
