@@ -33,6 +33,10 @@
         <%= link_to "System parameters", edit_admin_system_parameters_path %>
         <%= link_to "Audit Log", admin_audit_logs_path %>
       <% end %>
+      <% if current_user&.merchant_staff? %>
+        <%= link_to "Checkout Terminal", new_merchant_checkout_path %>
+        <%= link_to "Metrics", metrics_path %>
+      <% end %>
 
       <% if current_user %>
         <%= button_to "Log out", logout_path, method: :delete, class: "logout-button", form: { class: "logout-form" } %>

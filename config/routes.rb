@@ -26,6 +26,9 @@ Rails.application.routes.draw do
   # Merchant checkout terminal: staff submit a student's redemption token code
   resource :merchant_checkout, only: [ :new, :create ]
 
+  # Merchant income metrics dashboard
+  resources :metrics, only: [ :index ]
+
   # Campus admin pages
   namespace :admin do
     resources :tenants, only: [ :index, :new, :create ]
