@@ -1,5 +1,4 @@
 
-@wip
 Feature: Log in and log out
   As a registered NYU student
   I want to log in and log out
