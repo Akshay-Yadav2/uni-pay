@@ -1,0 +1,18 @@
+<% content_for :title, "New tenant" %>
+
+<h1>New tenant</h1>
+
+<% if @tenant.errors.any? %>
+  <div class="alert">
+    <%= @tenant.errors.full_messages.to_sentence %>
+  </div>
+<% end %>
+
+<%= form_with model: [ :admin, @tenant ] do |form| %>
+  <div>
+    <%= form.label :name, "Campus name" %>
+    <%= form.text_field :name %>
+  </div>
+
+  <%= form.submit "Create Tenant" %>
+<% end %>

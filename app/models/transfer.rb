@@ -6,12 +6,41 @@ class Transfer < ApplicationRecord
   has_one :sms_verification, dependent: :destroy
   has_many :disputes, dependent: :destroy
 
-  before_validation :assign_reference, on: :create
+  PLATFORM_FEE_PERCENT = 2
+
+  before_validation :assign_reference, :assign_fee, on: :create
 
   validates :amount, numericality: { only_integer: true, greater_than: 0 }
   validates :status, inclusion: { in: STATUSES }
   validates :reference, uniqueness: true, allow_nil: true
   validate :recipient_differs_from_sender
+
+  # Statuses that use up the sender's daily allowance. Pending SMS transfers count
+  # too, so several of them can't be started and then confirmed past the limit.
+  COUNTED_TOWARD_LIMIT = %w[completed pending_verification].freeze
+
+  # Credits the user has sent (or started sending) since midnight. A transfer counts
+  # on the day it was started, even if the SMS code is confirmed after midnight.
+  def self.sent_today_by(user)
+    where(sender: user, status: COUNTED_TOWARD_LIMIT, created_at: Time.current.all_day).sum(:amount)
+  end
+
+  # True when sending this many more credits today would take the sender over their tier's limit.
+  def self.over_daily_limit?(sender, amount)
+    sent_today_by(sender) + amount.to_i > daily_limit_for(sender)
+  end
+
+  def self.daily_limit_message(sender)
+    "Daily transfer limit of #{daily_limit_for(sender)} credits reached"
+  end
+
+  def daily_limit
+    self.class.daily_limit_for(sender)
+  end
+
+  def exceeds_daily_limit?
+    self.class.over_daily_limit?(sender, amount)
+  end
 
   def complete!
     return false unless sender_can_cover?
@@ -26,7 +55,10 @@ class Transfer < ApplicationRecord
         description: "Transfer to #{recipient.display_name}",
         entry_type: "transfer_out"
       )
-      sender_wallet.update!(balance: sender_wallet.balance - amount)
+      if fee.positive?
+        sender_wallet.ledger_entries.create!(amount: -fee, description: "Platform fee", entry_type: "platform_fee")
+      end
+      sender_wallet.update!(balance: sender_wallet.balance - amount - fee)
 
       recipient_wallet.ledger_entries.create!(
         amount: amount,
@@ -42,7 +74,7 @@ class Transfer < ApplicationRecord
   end
 
   def sender_can_cover?
-    sender.wallet.present? && sender.wallet.balance >= amount.to_i
+    sender.wallet.present? && sender.wallet.balance >= amount.to_i + fee.to_i
   end
 
   def cancel!
@@ -68,11 +100,20 @@ class Transfer < ApplicationRecord
     self.reference ||= "T-#{SecureRandom.hex(4).upcase}"
   end
 
+  # Free students pay 2% (rounded up) on standard sends; VIPs and PayDrop never do.
+  def assign_fee
+    self.fee = channel == "standard" && sender && !sender.vip? ? (amount.to_i * PLATFORM_FEE_PERCENT / 100.0).ceil : 0
+  end
+
   def wallet_for(user)
     user.wallet || user.create_wallet!(balance: 0)
   end
 
   def recipient_differs_from_sender
     errors.add(:recipient, "cannot be the sender") if sender_id.present? && sender_id == recipient_id
+  end
+
+  def self.daily_limit_for(sender)
+    sender.wallet&.daily_transfer_limit || SystemParameter.daily_limit_for(sender.tier)
   end
 end

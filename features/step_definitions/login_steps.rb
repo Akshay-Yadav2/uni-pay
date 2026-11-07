@@ -4,7 +4,13 @@
 Given('a registered student exists') do
   @student_email = 'student@nyu.edu'
   @student_password = 'Password123!'
-  @student = Student.create!(email: @student_email)
+
+  @student = User.create!(
+    name: 'Test Student',
+    email: @student_email,
+    password: @student_password,
+    password_confirmation: @student_password
+  )
 end
 
 Given('I am on the login page') do
@@ -12,7 +18,7 @@ Given('I am on the login page') do
 end
 
 When('I enter {string} as my login email') do |email|
-  fill_in 'Email', with: email
+  fill_in 'NYU Email', with: email
 end
 
 When('I enter {string} as my login password') do |password|
@@ -36,15 +42,24 @@ Then('I should see a missing login field error') do
 end
 
 Given('I am logged in as a registered student') do
-  @student = Student.create!(email: 'student@nyu.edu')
+  @student_email = 'student@nyu.edu'
+  @student_password = 'Password123!'
+
+  @student = User.create!(
+    name: 'Test Student',
+    email: @student_email,
+    password: @student_password,
+    password_confirmation: @student_password
+  )
+
   visit '/login'
-  fill_in 'Email', with: 'student@nyu.edu'
-  fill_in 'Password', with: 'Password123!'
+  fill_in 'NYU Email', with: @student_email
+  fill_in 'Password', with: @student_password
   click_button 'Log in'
 end
 
 When('I click the logout option') do
-  click_link 'Log out'
+  click_button 'Log out'
 end
 
 Then('I should be redirected to the login page') do

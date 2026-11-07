@@ -1,0 +1,15 @@
+<% content_for :title, "Manage Tenants" %>
+
+<h1>Manage Tenants</h1>
+
+<p><%= link_to "New Tenant", new_admin_tenant_path %></p>
+
+<% if @tenants.empty? %>
+  <p>No tenants have been created yet.</p>
+<% else %>
+  <ul id="tenant-list">
+    <% @tenants.each do |tenant| %>
+      <li><%= tenant.name %></li>
+    <% end %>
+  </ul>
+<% end %>

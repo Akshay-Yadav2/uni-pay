@@ -1,4 +1,3 @@
-@wip
 Feature: View transaction history
   As a student
   I want to see every credit that came in or went out of my wallet
@@ -30,7 +29,7 @@ Feature: View transaction history
     Given I am logged in to NYU Pay as "ff1000@nyu.edu"
     When I send 50 credits to "Abhigam Shah"
     And I visit my transaction history page
-    Then the history should include "Sent to Abhigam Shah" for "-50"
+    Then the history should include "Transfer to Abhigam Shah" for "-50"
     And the history should include "Platform fee" for "-1"
 
   Scenario: Student does not see another student's entries

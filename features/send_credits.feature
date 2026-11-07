@@ -1,4 +1,3 @@
-@wip
 Feature: Send credits
   As a student
   I want to send credits to another NYU Pay user
@@ -20,7 +19,7 @@ Feature: Send credits
     And I search for "Abhigam"
     And I choose "Abhigam Shah" from the search results
     And I fill in the amount with "50"
-    And I press "Send credits"
+    And I press "Send Credits"
     Then I should see "Sent 50 credits to Abhigam"
     And the NYU Pay balance of "jk7425@nyu.edu" should be 150 credits
     And the NYU Pay balance of "as23662@nyu.edu" should be 100 credits
