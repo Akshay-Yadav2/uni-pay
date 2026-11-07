@@ -1,6 +1,5 @@
 class EventsController < ApplicationController
-  before_action -> { require_sign_in("Please sign in to manage events.") }
-  before_action :require_event_organizer
+  include OrganizerOnly
 
   # GET /events/new
   def new
@@ -24,11 +23,5 @@ class EventsController < ApplicationController
 
   def event_params
     params.require(:event).permit(:title, :description, :event_date, :credit_amount)
-  end
-
-  def require_event_organizer
-    return if current_user.event_organizer?
-
-    redirect_to root_path, alert: "You are not authorized to access this page"
   end
 end
