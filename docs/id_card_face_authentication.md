@@ -104,6 +104,59 @@ security audit event.
 request metadata only; it does not contain raw card data, face images,
 biometric templates, or WebAuthn private-key material.
 
+## TDD delivery plan
+
+The implementation should be delivered as a small vertical slice, with every
+step leaving the existing email/password login working.
+
+### RED: write the failing contract tests first
+
+Add request/system tests for TC-01 through TC-06 using test doubles for the
+campus card provider and WebAuthn service. The first run should fail because
+the ID-card sign-in route, challenge state, and assertion verifier do not yet
+exist. The tests must specifically assert that no `session[:user_id]` is set
+on every failure path.
+
+The initial RED set should cover:
+
+- successful two-assertion authentication and dashboard redirect;
+- invalid, expired, or revoked cards;
+- cancelled or unavailable platform authentication;
+- replayed or mismatched challenges; and
+- audit records that exclude raw card and biometric data.
+
+### REFACTOR: establish small, testable boundaries
+
+Keep the controller responsible only for the HTTP flow. Extract provider
+boundaries with narrow interfaces such as:
+
+- `IdCardProvider#verify(scan_request)`;
+- `PlatformAuthenticator#verify(challenge, assertion)`; and
+- `AuthenticationAuditLogger#record(result)`.
+
+The test suite should use dependency injection or adapters for these services,
+so provider failures and WebAuthn responses can be tested deterministically.
+Move challenge creation, expiration, and replay protection into a dedicated
+service rather than storing trust decisions in controller parameters.
+
+After each refactor, rerun the RED suite. The tests should still fail only for
+the missing production behavior, not because the test contract changed.
+
+### GREEN: implement the smallest secure behavior
+
+Implement the happy path behind a feature flag using the provider sandbox:
+
+1. create a short-lived, single-use authentication challenge;
+2. verify the ID-card provider response;
+3. request and verify the WebAuthn platform assertion;
+4. create the normal PayDrop session only after both checks pass; and
+5. return a generic failure plus the password fallback for every rejected
+   attempt.
+
+The GREEN milestone is complete when TC-01 through TC-06 pass, the existing
+login/logout suite remains green, and security checks confirm that no raw card
+or biometric data is persisted.
+
 ## Implementation boundary
 
 The first implementation should integrate with the university's approved
