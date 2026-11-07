@@ -48,3 +48,15 @@ Feature: Merchant Vendor Income Metrics
     And I filter the metrics from "yesterday" to "today"
     Then I should see "Income by day"
     And I should see "Total income: $50.00"
+
+  Scenario: Merchant with no sales sees a zero total and a friendly message
+    When I follow "Metrics"
+    Then I should see "Total income: $0.00"
+    And I should see "No sales data available."
+
+  Scenario: Merchant enters an invalid date range
+    Given "Tandon Cafe" has a completed sale of 30 credits to "maya@nyu.edu" on "today"
+    When I follow "Metrics"
+    And I filter the metrics from "today" to "3 days ago"
+    Then I should see "Invalid date range."
+    And I should not see "Total income"
