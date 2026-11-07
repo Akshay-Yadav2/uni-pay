@@ -18,3 +18,15 @@ Feature: Create Campus Event
     And I press "Create Event"
     Then I should see "Event created."
     And I should see "Fall Festival"
+
+  Scenario: The new event page shows a QR code that leads to the check-in page
+    Given I am logged in to NYU Pay as "olivia@nyu.edu"
+    When I create an event titled "Fall Festival" that starts 7 days from now
+    Then I should see the "Fall Festival" QR code
+    And I should see the check-in link for "Fall Festival"
+
+  Scenario: Every event gets its own unique QR code
+    Given I am logged in to NYU Pay as "olivia@nyu.edu"
+    When I create an event titled "Fall Festival" that starts 7 days from now
+    And I create an event titled "Career Fair" that starts 9 days from now
+    Then the events "Fall Festival" and "Career Fair" should have different check-in links
