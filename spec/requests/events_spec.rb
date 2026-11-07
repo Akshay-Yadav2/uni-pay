@@ -59,6 +59,58 @@ RSpec.describe "Campus events", type: :request do
       expect(flash[:notice]).to eq("Event created.")
     end
 
+    context "when details are missing or wrong" do
+      before { sign_in(organizer) }
+
+      def body_text
+        CGI.unescapeHTML(response.body)
+      end
+
+      it "rejects an event without a title and saves nothing" do
+        expect { post events_path, params: event_params(title: "") }.not_to change(Event, :count)
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(body_text).to include("Title can't be blank")
+      end
+
+      it "rejects an event without a date" do
+        expect { post events_path, params: event_params(event_date: "") }.not_to change(Event, :count)
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(body_text).to include("Event date can't be blank")
+        expect(body_text).not_to include("Checkin closes at")
+      end
+
+      it "rejects a date that cannot be read instead of crashing" do
+        expect { post events_path, params: event_params(event_date: "not a date") }.not_to change(Event, :count)
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(body_text).to include("Event date can't be blank")
+      end
+
+      it "rejects an event dated in the past" do
+        past = 3.days.ago.strftime("%Y-%m-%dT18:00")
+
+        expect { post events_path, params: event_params(event_date: past) }.not_to change(Event, :count)
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(body_text).to include("Event date must be in the future")
+      end
+
+      it "rejects a check-in reward that is not a positive number" do
+        expect { post events_path, params: event_params(credit_amount: "0") }.not_to change(Event, :count)
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(body_text).to include("Credit amount must be greater than 0")
+      end
+
+      it "keeps what the organizer typed so they can fix it" do
+        post events_path, params: event_params(title: "", description: "Food and music")
+
+        expect(body_text).to include("Food and music")
+      end
+    end
+
     it "does not let students create events" do
       sign_in(student)
 
