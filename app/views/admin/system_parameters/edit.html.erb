@@ -1,0 +1,19 @@
+<% content_for :title, "System parameters" %>
+
+<h1>System parameters</h1>
+
+<% if @errors.present? %>
+  <p class="alert"><%= @errors.to_sentence %></p>
+<% end %>
+
+<%= form_with scope: :system_parameters, url: admin_system_parameters_path, method: :patch do |form| %>
+  <div>
+    <%= form.label :free_daily_transfer_limit, "Free daily transfer limit" %>
+    <%= form.number_field :free_daily_transfer_limit, value: @parameters["free_daily_transfer_limit"] %>
+  </div>
+  <div>
+    <%= form.label :vip_daily_transfer_limit, "VIP daily transfer limit" %>
+    <%= form.number_field :vip_daily_transfer_limit, value: @parameters["vip_daily_transfer_limit"] %>
+  </div>
+  <%= form.submit "Save parameters" %>
+<% end %>
