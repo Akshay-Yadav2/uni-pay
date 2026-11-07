@@ -2,7 +2,28 @@
 
 <% if flash.now[:alert] %><p class="alert"><%= flash.now[:alert] %></p><% end %>
 
+<%= form_with url: new_transfer_path, method: :get do |form| %>
+  <%= form.label :query, "Search NYU Pay users" %>
+  <%= form.search_field :query, value: @query %>
+  <%= form.submit "Search", name: nil %>
+<% end %>
+
 <%= form_with url: transfers_path, scope: :transfer, method: :post do |form| %>
+  <% if @results %>
+    <div id="recipient-search-results">
+      <% if @results.empty? %>
+        <p>No NYU Pay users match "<%= @query %>".</p>
+      <% else %>
+        <% @results.each do |user| %>
+          <div>
+            <%= form.radio_button :recipient_id, user.id %>
+            <%= form.label :recipient_id, user.display_name, value: user.id %>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+
   <div>
     <%= form.label :recipient_name, "Recipient" %>
     <%= form.text_field :recipient_name %>

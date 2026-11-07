@@ -19,7 +19,7 @@ class Wallet < ApplicationRecord
   end
 
   def daily_transfer_limit
-    DAILY_TRANSFER_LIMITS.fetch(user.tier)
+    SystemParameter.daily_limit_for(user.tier)
   end
 
   def sent_today

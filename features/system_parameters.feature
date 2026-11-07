@@ -1,0 +1,18 @@
+Feature: Global transfer parameters
+  As a system administrator
+  I want to configure daily transfer limits
+  So that the platform can enforce current policy
+
+  Scenario: An administrator updates the free-user daily limit
+    Given an admin user exists with email "admin@nyu.edu"
+    And I am logged in to NYU Pay as "admin@nyu.edu"
+    When I follow "System parameters"
+    And I fill in "Free daily transfer limit" with "75"
+    And I press "Save parameters"
+    Then I should see "System parameters were successfully updated"
+
+  Scenario: A student cannot update global parameters
+    Given a student user exists with email "student@nyu.edu"
+    And I am logged in to NYU Pay as "student@nyu.edu"
+    When I visit "/admin/system_parameters/edit"
+    Then I should be redirected to the home page

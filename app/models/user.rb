@@ -1,6 +1,10 @@
+
 class User < ApplicationRecord
   TIERS = %w[free vip].freeze
+  VIP_UPGRADE_COST = 200
   ROLES = %w[student organizer merchant admin].freeze
+
+  NYU_EMAIL_FORMAT = /\A[^@\s]+@nyu\.edu\z/i
 
   has_secure_password
 
@@ -10,15 +14,24 @@ class User < ApplicationRecord
   belongs_to :merchant, optional: true
   has_one :wallet, dependent: :destroy
   has_one :paydrop_presence, dependent: :destroy
+
   # PayDrop requests point at transfers, so they are removed before the transfers are.
   has_many :sent_paydrop_requests, class_name: "PaydropRequest", foreign_key: :sender_id, dependent: :destroy, inverse_of: :sender
   has_many :received_paydrop_requests, class_name: "PaydropRequest", foreign_key: :recipient_id, dependent: :destroy, inverse_of: :recipient
+
   has_many :sent_transfers, class_name: "Transfer", foreign_key: :sender_id, dependent: :destroy, inverse_of: :sender
   has_many :received_transfers, class_name: "Transfer", foreign_key: :recipient_id, dependent: :destroy, inverse_of: :recipient
+
   has_many :transactions, dependent: :destroy
   has_many :redemption_tokens, dependent: :destroy
+  has_many :marketplace_redemptions, dependent: :destroy
 
   validates :email, presence: true, uniqueness: { case_sensitive: false }
+  validates :email, format: {
+    with: NYU_EMAIL_FORMAT,
+    message: "must be a valid NYU email address"
+  }, allow_blank: true
+
   validates :tier, inclusion: { in: TIERS }
   validates :role, inclusion: { in: ROLES }
 
@@ -27,6 +40,16 @@ class User < ApplicationRecord
     return nil if name.blank?
 
     where(tenant: tenant).find_by(name: name)
+  end
+
+  # Everyone the sender is allowed to send credits to: same tenant, never the sender.
+  scope :sendable_by, ->(sender) { where(tenant_id: sender.tenant_id).where.not(id: sender.id) }
+
+  # Sendable users whose name contains the search, ignoring case.
+  def self.recipients_for(sender, query)
+    return none if query.blank?
+
+    sendable_by(sender).where("LOWER(name) LIKE ?", "%#{sanitize_sql_like(query.strip.downcase)}%").order(:name)
   end
 
   def email_confirmed?
@@ -51,6 +74,27 @@ class User < ApplicationRecord
 
   def vip?
     tier == "vip"
+  end
+
+  # Pays for VIP from the wallet. Returns true on success, or false (changing nothing) for a VIP
+  # or a student without enough credits.
+  def upgrade_to_vip(ip_address:)
+    return false if vip? || wallet.nil? || wallet.balance < VIP_UPGRADE_COST
+
+    transaction do
+      wallet.lock!
+      wallet.ledger_entries.create!(amount: -VIP_UPGRADE_COST, description: "VIP upgrade", entry_type: "vip_upgrade")
+      wallet.update!(balance: wallet.balance - VIP_UPGRADE_COST)
+      update!(tier: "vip")
+      AuditLog.create!(user: self, event: "user.tier_change", record_type: "User", record_id: id,
+                       audited_changes: { "tier" => %w[free vip] }, ip_address: ip_address)
+    end
+
+    true
+  end
+
+  def plan_name
+    vip? ? "NYU Violet VIP" : "Free"
   end
 
   def tier_label
