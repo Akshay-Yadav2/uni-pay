@@ -1,0 +1,6 @@
+<% content_for :title, @event.title %>
+
+<h1><%= @event.title %></h1>
+<p><%= @event.event_date.strftime("%B %-d, %Y at %-l:%M %p") %></p>
+<%= simple_format(@event.description) %>
+<p>Worth <%= @event.credit_amount %> credits</p>
