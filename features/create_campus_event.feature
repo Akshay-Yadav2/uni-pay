@@ -8,7 +8,7 @@ Feature: Create Campus Event
       | name             | email          | role      | balance |
       | Olivia Organizer | olivia@nyu.edu | organizer | 0       |
       | Maya Student     | maya@nyu.edu   | student   | 0       |
-    And the NYU Pay users all belong to the campus "NYU Tandon"
+    And everyone in NYU Pay studies at the campus "NYU Tandon"
 
   Scenario: Organizer creates a new campus event with a title and date
     Given I am logged in to NYU Pay as "olivia@nyu.edu"

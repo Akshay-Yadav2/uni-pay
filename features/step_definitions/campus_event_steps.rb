@@ -9,6 +9,11 @@ def event_time_field(offset_days)
   (Time.current + offset_days.days).strftime("%Y-%m-%dT18:00")
 end
 
+Given("everyone in NYU Pay studies at the campus {string}") do |campus_name|
+  tenant = Tenant.find_or_create_by!(name: campus_name)
+  User.update_all(tenant_id: tenant.id)
+end
+
 When("I open the new event page") do
   visit new_event_path
 end
