@@ -4,9 +4,19 @@ class Event < ApplicationRecord
   belongs_to :tenant, optional: true
   has_many :event_checkins, dependent: :destroy
 
+  # Organizers do not pick a closing time: check-in stays open for a few hours after the start.
+  CHECKIN_WINDOW = 3.hours
+
   validates :title, presence: true
   validates :credit_amount, numericality: { only_integer: true, greater_than: 0 }
   validates :checkin_closes_at, presence: true
+
+  # Rules for events made through the organizer form (validation context :organizer).
+  # Events created elsewhere, e.g. in tests, are not held to them.
+  before_validation :default_checkin_window, on: :organizer
+  validates :event_date, presence: true, on: :organizer
+  validate :event_date_in_the_future, on: :organizer
+  after_validation :forget_derived_checkin_error, on: :organizer
 
   def checkin_open?
     checkin_closes_at.present? && Time.current < checkin_closes_at
@@ -33,5 +43,22 @@ class Event < ApplicationRecord
       wallet.credit!(credit_amount, description: "Event: #{title} check-in")
     end
     :checked_in
+  end
+
+  private
+
+  def event_date_in_the_future
+    return if event_date.blank?
+
+    errors.add(:event_date, "must be in the future") unless event_date.future?
+  end
+
+  # The closing time is worked out from the date, so a missing date is the only thing worth reporting.
+  def forget_derived_checkin_error
+    errors.delete(:checkin_closes_at) if event_date.blank?
+  end
+
+  def default_checkin_window
+    self.checkin_closes_at ||= event_date + CHECKIN_WINDOW if event_date.present?
   end
 end

@@ -60,6 +60,10 @@ class User < ApplicationRecord
     role == "admin"
   end
 
+  def event_organizer?
+    role.in?(%w[organizer admin])
+  end
+
   def merchant_staff?
     role == "merchant" && merchant.present?
   end

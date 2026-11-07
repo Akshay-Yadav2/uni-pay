@@ -1,0 +1,25 @@
+<%= form_with model: event do |form| %>
+  <%= render "errors", event: event %>
+
+  <div>
+    <%= form.label :title, "Title" %>
+    <%= form.text_field :title %>
+  </div>
+
+  <div>
+    <%= form.label :description, "Description" %>
+    <%= form.text_area :description %>
+  </div>
+
+  <div>
+    <%= form.label :event_date, "Event Date" %>
+    <%= form.datetime_local_field :event_date %>
+  </div>
+
+  <div>
+    <%= form.label :credit_amount, "Credits for checking in" %>
+    <%= form.number_field :credit_amount %>
+  </div>
+
+  <%= form.submit "Create Event" %>
+<% end %>
