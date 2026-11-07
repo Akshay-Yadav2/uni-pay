@@ -72,6 +72,21 @@ RSpec.describe "Campus events", type: :request do
     end
   end
 
+  describe "the check-in link in the QR code" do
+    it "opens the existing check-in page for students of that campus" do
+      sign_in(organizer)
+      post events_path, params: event_params
+      event = Event.last
+
+      delete logout_path
+      sign_in(student)
+      get checkin_path(event.checkin_token)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("Fall Festival")
+    end
+  end
+
   describe "GET /events/:id" do
     let!(:event) do
       Event.create!(title: "Fall Festival", event_date: 7.days.from_now, tenant: tenant,
@@ -86,6 +101,38 @@ RSpec.describe "Campus events", type: :request do
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("Fall Festival")
       expect(response.body).to include("Food and music")
+    end
+
+    it "shows a QR code image for the event" do
+      sign_in(organizer)
+
+      get event_path(event)
+
+      expect(response.body).to include('class="qr-code"')
+      expect(response.body).to include('src="data:image/png;base64,')
+      expect(response.body).to include("QR code for Fall Festival")
+    end
+
+    it "shows the check-in link the QR code points to" do
+      sign_in(organizer)
+
+      get event_path(event)
+
+      expect(response.body).to include(checkin_url(event.checkin_token))
+    end
+
+    it "gives every event a different QR code" do
+      other = Event.create!(title: "Career Fair", event_date: 9.days.from_now, tenant: tenant,
+                            checkin_closes_at: 10.days.from_now)
+      sign_in(organizer)
+
+      get event_path(event)
+      first_image = response.body[/src="(data:image\/png;base64,[^"]+)"/, 1]
+      get event_path(other)
+      second_image = response.body[/src="(data:image\/png;base64,[^"]+)"/, 1]
+
+      expect(first_image).to be_present
+      expect(first_image).not_to eq(second_image)
     end
 
     it "keeps the event page private from students" do
