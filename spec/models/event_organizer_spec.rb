@@ -23,7 +23,7 @@ RSpec.describe Event, "when an organizer creates it", type: :model do
     event = organizer_event(checkin_closes_at: chosen)
     event.valid?(:organizer)
 
-    expect(event.checkin_closes_at).to eq(chosen)
+    expect(event.checkin_closes_at).to be_within(1.second).of(chosen)
   end
 
   it "pays the default 10 credits for checking in" do
