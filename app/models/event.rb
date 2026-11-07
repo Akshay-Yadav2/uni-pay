@@ -8,6 +8,11 @@ class Event < ApplicationRecord
   validates :credit_amount, numericality: { only_integer: true, greater_than: 0 }
   validates :checkin_closes_at, presence: true
 
+  # Organizers do not pick a closing time: check-in stays open for a few hours after the start.
+  CHECKIN_WINDOW = 3.hours
+
+  before_validation :default_checkin_window, on: :organizer
+
   def checkin_open?
     checkin_closes_at.present? && Time.current < checkin_closes_at
   end
@@ -33,5 +38,11 @@ class Event < ApplicationRecord
       wallet.credit!(credit_amount, description: "Event: #{title} check-in")
     end
     :checked_in
+  end
+
+  private
+
+  def default_checkin_window
+    self.checkin_closes_at ||= event_date + CHECKIN_WINDOW if event_date.present?
   end
 end

@@ -19,6 +19,9 @@ Rails.application.routes.draw do
   # Older step definitions still call new_user_session_path
   get "users/sign_in", to: "sessions#new", as: :new_user_session
 
+  # Organizers create campus events and get a QR code for check-in
+  resources :events, only: [ :new, :create, :show ]
+
   # Event QR code check-in
   get "checkin/:token", to: "checkins#show", as: :checkin
   post "checkin/:token", to: "checkins#create"

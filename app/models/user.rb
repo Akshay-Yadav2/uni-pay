@@ -58,6 +58,10 @@ class User < ApplicationRecord
     role == "admin"
   end
 
+  def event_organizer?
+    role.in?(%w[organizer admin])
+  end
+
   def display_name
     name.presence || email
   end
