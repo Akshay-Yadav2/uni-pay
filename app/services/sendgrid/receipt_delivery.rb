@@ -31,12 +31,20 @@ module Sendgrid
       )
 
       @receipt.mark_sent!(response.message_id)
+      log("email.sent", "provider_message_id" => response.message_id)
       @receipt
     rescue StandardError => e
       # A receipt that cannot be delivered must never undo the transaction it
       # describes, so the failure is recorded and swallowed here.
       @receipt.mark_failed!(e)
+      log("email.failed", "error" => e.message)
       @receipt
+    end
+
+    private
+
+    def log(event, changes)
+      AuditLog.record!(event, user: @receipt.payment_transaction.user, record: @receipt, changes: changes)
     end
   end
 end

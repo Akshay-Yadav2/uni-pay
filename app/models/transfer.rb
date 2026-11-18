@@ -68,6 +68,9 @@ class Transfer < ApplicationRecord
       recipient_wallet.update!(balance: recipient_wallet.balance + amount)
 
       update!(status: "completed")
+      AuditLog.record!("transfer.sent", user: sender, record: self,
+                       changes: { "amount" => amount, "fee" => fee, "recipient_id" => recipient_id,
+                                  "channel" => channel })
     end
 
     true

@@ -7,6 +7,8 @@ class ApplicationController < ActionController::Base
 
   helper_method :current_user
 
+  before_action { Current.ip_address = request.remote_ip }
+
   private
 
   def current_user
