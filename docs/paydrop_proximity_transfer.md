@@ -46,10 +46,10 @@ Acceptance criteria:
 2. The signed-in student never appears in their own nearby list, even at 0 meters.
 3. A PayDrop request expires 2 minutes after it is started; confirming after 3 minutes shows "This PayDrop request has expired" and the recipient's balance does not change.
 4. Three wrong codes in a row cancel the request: the page shows "PayDrop request cancelled after too many attempts" and the request's status becomes "cancelled".
+5. A PayDrop over 100 credits (spec section 2.3) also needs an SMS code: after the recipient's code is right, the sender sees "Code sent to ***-***-1234", and the credits only move once the SMS code is verified. Without a verified phone number the PayDrop is refused with "Verify a phone number before sending PayDrops over 100 credits".
 
 ## Out of scope
 - Real device location and WebSocket push. In this version the browser reports its location to the server and the nearby list is built from the last reported positions; live updates over Action Cable come later.
-- Twilio SMS step-up for PayDrops over 100 credits (Riyansh's SMS verification feature covers that flow).
 - Free tier PayDrop. Free students are shown the upgrade message instead.
 
 ## MVC outline

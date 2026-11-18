@@ -5,6 +5,7 @@ class Transfer < ApplicationRecord
   belongs_to :recipient, class_name: "User"
   has_one :sms_verification, dependent: :destroy
   has_many :disputes, dependent: :destroy
+  has_one :paydrop_request, dependent: :nullify
 
   PLATFORM_FEE_PERCENT = 2
 
@@ -71,6 +72,7 @@ class Transfer < ApplicationRecord
       AuditLog.record!("transfer.sent", user: sender, record: self,
                        changes: { "amount" => amount, "fee" => fee, "recipient_id" => recipient_id,
                                   "channel" => channel })
+      paydrop_request&.update!(status: "completed")
     end
 
     true
@@ -82,6 +84,7 @@ class Transfer < ApplicationRecord
 
   def cancel!
     update!(status: "cancelled")
+    paydrop_request&.update!(status: "cancelled")
   end
 
   def reversed?
