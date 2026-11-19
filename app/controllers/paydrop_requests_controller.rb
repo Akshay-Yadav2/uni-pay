@@ -3,7 +3,9 @@ class PaydropRequestsController < ApplicationController
     incorrect: "Incorrect PayDrop code",
     expired: "This PayDrop request has expired",
     cancelled: "PayDrop request cancelled after too many attempts",
-    insufficient_balance: "Insufficient balance"
+    insufficient_balance: "Insufficient balance",
+    sms_failed: "We could not send your verification code. Please try again.",
+    verifying: "This PayDrop is waiting for the SMS code sent to your phone"
   }.freeze
 
   before_action { require_sign_in("Please sign in to use PayDrop.") }
@@ -31,6 +33,9 @@ class PaydropRequestsController < ApplicationController
 
     if result == :completed
       redirect_to @paydrop_request
+    elsif result == :sms_required
+      redirect_to verify_transfer_path(@paydrop_request.transfer),
+                  notice: "Code sent to #{@paydrop_request.transfer.sms_verification.masked_destination}"
     else
       flash.now[:alert] = CONFIRM_MESSAGES.fetch(result)
       render :show, status: :unprocessable_entity

@@ -74,6 +74,10 @@ Given("{string} is {int} meters away from {string} on PayDrop") do |other_email,
   )
 end
 
+Given("{string} has a verified phone number ending in {string}") do |email, last_four|
+  nyu_pay_user(email).update!(phone_number: "+1555000#{last_four}", phone_verified_at: Time.current)
+end
+
 # ---------- Navigation and the nearby list ----------
 
 When("I visit the PayDrop page") do

@@ -20,6 +20,9 @@
     </div>
     <%= form.submit "Confirm transfer" %>
   <% end %>
+<% when "verifying" %>
+  <p>Enter the SMS code we sent to your phone to finish this PayDrop.</p>
+  <%= link_to "Enter SMS code", verify_transfer_path(@paydrop_request.transfer) %>
 <% else %>
   <%= link_to "Start a new PayDrop", paydrop_path %>
 <% end %>

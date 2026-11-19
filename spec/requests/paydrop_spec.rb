@@ -130,4 +130,45 @@ RSpec.describe "PayDrop", type: :request do
       expect(maya.wallet.reload.balance).to eq(50)
     end
   end
+
+  describe "PayDrops over 100 credits" do
+    let(:sms_client) do
+      Class.new do
+        def deliver(to:, body:) = Struct.new(:sid).new("SM123")
+      end.new
+    end
+
+    before do
+      Twilio::VerificationSender.client = sms_client
+      akshay.update!(phone_number: "+15550001234", phone_verified_at: Time.current)
+      sign_in_as(akshay)
+    end
+
+    after { Twilio::VerificationSender.client = nil }
+
+    it "sends the sender to the SMS check after the recipient's code" do
+      paydrop = PaydropRequest.create!(sender: akshay, recipient: maya, amount: 150)
+      post confirm_paydrop_request_path(paydrop), params: { code: paydrop.code }
+
+      expect(response).to redirect_to(verify_transfer_path(paydrop.reload.transfer))
+      expect(flash[:notice]).to eq("Code sent to ***-***-1234")
+    end
+
+    it "points back to the SMS step if the recipient's code is sent again" do
+      paydrop = PaydropRequest.create!(sender: akshay, recipient: maya, amount: 150)
+      2.times { post confirm_paydrop_request_path(paydrop), params: { code: paydrop.code } }
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.body).to include("This PayDrop is waiting for the SMS code sent to your phone", "Enter SMS code")
+    end
+
+    it "explains when the SMS could not be sent" do
+      def sms_client.deliver(**) = raise(StandardError, "HTTP 503 from Twilio")
+      paydrop = PaydropRequest.create!(sender: akshay, recipient: maya, amount: 150)
+      post confirm_paydrop_request_path(paydrop), params: { code: paydrop.code }
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.body).to include("We could not send your verification code. Please try again.")
+    end
+  end
 end

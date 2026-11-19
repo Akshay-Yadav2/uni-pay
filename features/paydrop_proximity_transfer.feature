@@ -133,3 +133,32 @@ Feature: PayDrop proximity transfer (VIP only)
     When I enter the wrong PayDrop code 3 times
     Then I should see "PayDrop request cancelled after too many attempts"
     And the latest PayDrop transfer should have status "cancelled"
+
+  # ---------- SMS check for large PayDrops (spec 2.3) ----------
+
+  Scenario: A PayDrop over 100 credits also needs an SMS code
+    Given I am logged in to NYU Pay as "ay3417@nyu.edu"
+    And "ay3417@nyu.edu" has a verified phone number ending in "1234"
+    And "mr1234@nyu.edu" is 10 meters away from "ay3417@nyu.edu" on PayDrop
+    And I have started a PayDrop of 150 credits to "Maya Rao"
+    When I enter the PayDrop code shown to "mr1234@nyu.edu"
+    And I press "Confirm transfer"
+    Then I should see "Code sent to ***-***-1234"
+    And the NYU Pay balance of "ay3417@nyu.edu" should be 200 credits
+    When I fill in "Verification code" with the code from the SMS
+    And I press "Verify"
+    Then I should see "Transfer completed"
+    And the NYU Pay balance of "ay3417@nyu.edu" should be 50 credits
+    And the NYU Pay balance of "mr1234@nyu.edu" should be 200 credits
+    And the latest PayDrop transfer should have status "completed"
+
+  Scenario: A PayDrop over 100 credits needs a verified phone number
+    Given I am logged in to NYU Pay as "ay3417@nyu.edu"
+    And "mr1234@nyu.edu" is 10 meters away from "ay3417@nyu.edu" on PayDrop
+    When I visit the PayDrop page
+    And I choose "Maya Rao" from the PayDrop nearby list
+    And I fill in the PayDrop amount with "150"
+    And I press "Send with PayDrop"
+    Then I should see "Verify a phone number before sending PayDrops over 100 credits"
+    And there should be no pending PayDrop transfers
+
