@@ -3,7 +3,6 @@ module Twilio
   #
   # Still a work in progress:
   #   - resend rate limiting (60s) is not written yet
-  #   - audit log entry on failure is not written yet
   class VerificationSender
     Result = Struct.new(:ok?, :error)
 
@@ -25,10 +24,13 @@ module Twilio
         body: "Your NYU Credits verification code is #{code}. It expires in 10 minutes."
       )
       verification.update!(provider_sid: message.sid)
+      AuditLog.record!("sms.sent", user: @transfer.sender, record: @transfer,
+                       changes: { "provider_sid" => message.sid })
 
       Result.new(true, nil)
     rescue StandardError => e
-      # TODO: write the provider error code to the audit log (never the full number)
+      # Only the provider's error goes in the log, never the phone number.
+      AuditLog.record!("sms.failed", user: @transfer.sender, record: @transfer, changes: { "error" => e.message })
       Result.new(false, e.message)
     end
 

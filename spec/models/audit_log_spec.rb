@@ -76,4 +76,24 @@ RSpec.describe AuditLog, type: :model do
       expect(AuditLog.between(from, to)).to contain_exactly(old_login, upgrade)
     end
   end
+
+  describe ".record!" do
+    after { Current.reset }
+
+    it "uses the IP of the current request" do
+      Current.ip_address = "10.1.2.3"
+      entry = AuditLog.record!("auth.login", user: ana)
+      expect(entry).to have_attributes(event: "auth.login", user: ana, ip_address: "10.1.2.3")
+    end
+
+    it "marks entries written outside a web request as coming from the system" do
+      expect(AuditLog.record!("sms.sent").ip_address).to eq("system")
+    end
+
+    it "points the entry at the record it is about" do
+      entry = AuditLog.record!("user.updated", user: ana, record: ben, changes: { "tier" => %w[free vip] })
+      expect(entry).to have_attributes(record_type: "User", record_id: ben.id,
+                                        audited_changes: { "tier" => %w[free vip] })
+    end
+  end
 end
