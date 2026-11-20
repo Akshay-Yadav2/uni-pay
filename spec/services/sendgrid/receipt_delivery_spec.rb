@@ -91,4 +91,22 @@ RSpec.describe Sendgrid::ReceiptDelivery do
       expect(receipt.error_message).to include("address suppressed")
     end
   end
+
+  describe "audit trail" do
+    it "logs each receipt email SendGrid accepts" do
+      described_class.new(receipt).call
+
+      entry = AuditLog.find_by!(event: "email.sent")
+      expect(entry).to have_attributes(user: student, record_type: "Receipt", record_id: receipt.id)
+      expect(entry.audited_changes).to eq("provider_message_id" => "sg-msg-1")
+    end
+
+    it "logs a receipt email that could not be sent, with the reason" do
+      def client.send_mail(**) = raise(StandardError, "HTTP 500 from SendGrid")
+      described_class.new(receipt).call
+
+      entry = AuditLog.find_by!(event: "email.failed")
+      expect(entry.audited_changes).to eq("error" => "HTTP 500 from SendGrid")
+    end
+  end
 end

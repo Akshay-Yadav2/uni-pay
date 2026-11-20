@@ -239,4 +239,23 @@ RSpec.describe Transfer, type: :model do
       end
     end
   end
+
+  describe "audit trail" do
+    let!(:sender_wallet) { Wallet.create!(user: sender, balance: 2_000) }
+
+    it "logs every completed send" do
+      transfer = build_transfer(amount: 750).tap(&:save!)
+      transfer.complete!
+
+      entry = AuditLog.find_by!(event: "transfer.sent")
+      expect(entry).to have_attributes(user: sender, record_type: "Transfer", record_id: transfer.id)
+      expect(entry.audited_changes).to include("amount" => 750, "recipient_id" => recipient.id,
+                                               "channel" => "standard")
+    end
+
+    it "logs nothing when the sender cannot cover the send" do
+      build_transfer(amount: 5_000).tap(&:save!).complete!
+      expect(AuditLog.where(event: "transfer.sent")).to be_empty
+    end
+  end
 end

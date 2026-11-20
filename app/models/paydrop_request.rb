@@ -1,7 +1,9 @@
 # A PayDrop the sender has started but the recipient has not confirmed yet.
 # Credits only move once the sender types in the code shown on the recipient's phone.
+# Above SMS_THRESHOLD the sender must also confirm a Twilio SMS code (spec section 2.3).
 class PaydropRequest < ApplicationRecord
-  STATUSES = %w[pending completed expired cancelled].freeze
+  STATUSES = %w[pending verifying completed expired cancelled].freeze
+  SMS_THRESHOLD = 100
   EXPIRES_IN = 2.minutes
   MAX_ATTEMPTS = 3
   VIP_ONLY_MESSAGE = "PayDrop is available to NYU Violet VIP members only".freeze
@@ -12,7 +14,7 @@ class PaydropRequest < ApplicationRecord
 
   validates :amount, numericality: { only_integer: true, greater_than: 0 }
   validates :status, inclusion: { in: STATUSES }
-  validate :sender_is_vip, :recipient_differs_from_sender, on: :create
+  validate :sender_is_vip, :recipient_differs_from_sender, :phone_verified_for_large_amounts, on: :create
   validate :sender_can_cover_amount, :within_daily_limit, on: :create, if: :amount_valid?
 
   before_validation :assign_code_and_expiry, on: :create
@@ -23,13 +25,18 @@ class PaydropRequest < ApplicationRecord
     pending.where(recipient: user).order(created_at: :desc).first
   end
 
-  # Returns :completed, :incorrect, :cancelled, :expired or :insufficient_balance.
+  # Returns :completed, :sms_required, :sms_failed, :incorrect, :cancelled, :expired
+  # or :insufficient_balance.
   def confirm!(entered_code)
     return status.to_sym unless status == "pending"
     return expire! if expired?
     return wrong_code! unless ActiveSupport::SecurityUtils.secure_compare(code, entered_code.to_s.strip)
 
-    complete_transfer!
+    requires_sms_verification? ? start_sms_verification! : complete_transfer!
+  end
+
+  def requires_sms_verification?
+    amount.to_i > SMS_THRESHOLD
   end
 
   def expired?
@@ -70,6 +77,21 @@ class PaydropRequest < ApplicationRecord
     completed? ? :completed : :insufficient_balance
   end
 
+  # The recipient's code was right; now the sender confirms an SMS code. The transfer is
+  # completed (or cancelled) by the shared SMS verification flow, which updates this request.
+  def start_sms_verification!
+    pending_transfer = Transfer.create!(sender: sender, recipient: recipient, amount: amount,
+                                        channel: "paydrop", fee: fee)
+
+    if Twilio::VerificationSender.new(pending_transfer).call.ok?
+      update!(status: "verifying", transfer: pending_transfer)
+      :sms_required
+    else
+      pending_transfer.destroy!
+      :sms_failed
+    end
+  end
+
   def completed?
     status == "completed"
   end
@@ -80,6 +102,12 @@ class PaydropRequest < ApplicationRecord
 
   def sender_is_vip
     errors.add(:base, VIP_ONLY_MESSAGE) unless sender&.vip?
+  end
+
+  def phone_verified_for_large_amounts
+    return unless requires_sms_verification? && sender && !sender.phone_verified?
+
+    errors.add(:base, "Verify a phone number before sending PayDrops over #{SMS_THRESHOLD} credits")
   end
 
   def recipient_differs_from_sender

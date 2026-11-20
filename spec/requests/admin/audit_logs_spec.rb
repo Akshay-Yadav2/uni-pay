@@ -28,7 +28,8 @@ RSpec.describe "Admin audit log", type: :request do
         get admin_audit_logs_path
         expect(response).to have_http_status(:ok)
         table = response.body[/<table id="audit-log-table">.*<\/table>/m]
-        expect(table.index("tier.upgrade")).to be < table.index("auth.login")
+        # The admin's own sign-in is now logged too, so compare the two seeded entries by time.
+        expect(table.index("2026-10-21 10:15")).to be < table.index("2026-10-20 09:00")
       end
 
       it "filters by event type" do
@@ -60,8 +61,9 @@ RSpec.describe "Admin audit log", type: :request do
         expect(response.body.scan("<tr class=\"audit-entry\"").size).to eq(50)
         expect(response.body).to include(">Next<")
 
+        # 55 new + 2 seeded + the admin's own sign-in = 58, so page 2 has 8.
         get admin_audit_logs_path, params: { page: 2 }
-        expect(response.body.scan("<tr class=\"audit-entry\"").size).to eq(7)
+        expect(response.body.scan("<tr class=\"audit-entry\"").size).to eq(8)
         expect(response.body).to include(">Previous<")
       end
 
