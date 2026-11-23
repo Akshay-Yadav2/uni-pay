@@ -65,6 +65,16 @@ RSpec.describe User, type: :model do
     end
   end
 
+  describe "#dispute_staff?" do
+    it "is true for admins and moderators only" do
+      staff = %w[admin moderator].map { |role| User.new(role: role) }
+      others = %w[student organizer merchant].map { |role| User.new(role: role) }
+
+      expect(staff).to all(be_dispute_staff)
+      expect(others).to all(satisfy { |user| !user.dispute_staff? })
+    end
+  end
+
   describe "#display_name" do
     it "uses the name and falls back to the email" do
       expect(build_user.display_name).to eq("Hena")
