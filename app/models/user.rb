@@ -2,7 +2,7 @@
 class User < ApplicationRecord
   TIERS = %w[free vip].freeze
   VIP_UPGRADE_COST = 200
-  ROLES = %w[student organizer merchant admin].freeze
+  ROLES = %w[student organizer merchant moderator admin].freeze
 
   NYU_EMAIL_FORMAT = /\A[^@\s]+@nyu\.edu\z/i
 
@@ -58,6 +58,11 @@ class User < ApplicationRecord
 
   def admin?
     role == "admin"
+  end
+
+  # Moderators help admins by handling disputes, without the rest of the admin pages.
+  def dispute_staff?
+    role.in?(%w[moderator admin])
   end
 
   def event_organizer?

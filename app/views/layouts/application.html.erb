@@ -33,6 +33,9 @@
         <%= link_to "System parameters", edit_admin_system_parameters_path %>
         <%= link_to "Audit Log", admin_audit_logs_path %>
       <% end %>
+      <% if current_user&.dispute_staff? %>
+        <%= link_to "Disputes", admin_disputes_path %>
+      <% end %>
       <% if current_user&.merchant_staff? %>
         <%= link_to "Checkout Terminal", new_merchant_checkout_path %>
         <%= link_to "Metrics", metrics_path %>
