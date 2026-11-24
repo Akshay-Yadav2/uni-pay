@@ -178,6 +178,9 @@ GEM
       actionview (>= 7.0.0)
       activesupport (>= 7.0.0)
     json (3.0.2)
+    json-schema (6.2.1)
+      addressable (~> 2.8)
+      bigdecimal (>= 3.1, < 5)
     kamal (2.12.0)
       activesupport (>= 7.0)
       base64 (~> 0.2)
@@ -223,7 +226,7 @@ GEM
       net-ssh (>= 5.0.0, < 8.0.0)
     net-smtp (0.5.2)
       net-protocol
-    net-ssh (7.3.8)
+    net-ssh (7.3.10)
       logger
     nio4r (2.7.5)
     nokogiri (1.19.7-aarch64-linux-gnu)
@@ -331,6 +334,17 @@ GEM
       rspec-mocks (>= 3.13.0, < 5.0.0)
       rspec-support (>= 3.13.0, < 5.0.0)
     rspec-support (3.13.7)
+    rswag-api (2.17.0)
+      activesupport (>= 5.2, < 8.2)
+      railties (>= 5.2, < 8.2)
+    rswag-specs (2.17.0)
+      activesupport (>= 5.2, < 8.2)
+      json-schema (>= 2.2, < 7.0)
+      railties (>= 5.2, < 8.2)
+      rspec-core (>= 2.14)
+    rswag-ui (2.17.0)
+      actionpack (>= 5.2, < 8.2)
+      railties (>= 5.2, < 8.2)
     rubocop (1.91.0)
       json (>= 2.3)
       language_server-protocol (~> 3.17.0.2)
@@ -439,6 +453,7 @@ PLATFORMS
   arm-linux-gnu
   arm-linux-musl
   arm64-darwin-27
+  x86_64-linux
   x86_64-linux-gnu
   x86_64-linux-musl
 
@@ -455,11 +470,15 @@ DEPENDENCIES
   importmap-rails
   jbuilder
   kamal
+  net-ssh (>= 7.3.10, < 8.0)
   propshaft
   puma (>= 5.0)
   rails (~> 8.1.4)
   rqrcode (~> 2.2)
   rspec-rails (~> 8.0)
+  rswag-api (~> 2.17)
+  rswag-specs (~> 2.17)
+  rswag-ui (~> 2.17)
   rubocop-rails-omakase
   selenium-webdriver
   solid_cable

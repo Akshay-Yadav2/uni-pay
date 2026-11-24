@@ -1,0 +1,219 @@
+openapi: 3.0.1
+info:
+  title: PayDrop API
+  version: v1
+  description: Session-authenticated JSON API used by the PayDrop React client.
+servers:
+  - url: http://localhost:3000
+tags:
+  - name: Authentication
+    description: Create, inspect, and destroy the browser session.
+  - name: PayDrop
+    description: Load the wallet snapshot and update device location.
+  - name: Transfers
+    description: Send credits to another user.
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: _paydrop_session
+  schemas:
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              example: unauthorized
+            message:
+              type: string
+              example: Sign in required
+            details:
+              type: array
+              items:
+                type: string
+    User:
+      type: object
+      required: [id, name, email, tier, plan_name, payment_id]
+      properties:
+        id: { type: integer, example: 42 }
+        name: { type: string, example: Abhigam Shah }
+        email: { type: string, format: email, example: as1234@nyu.edu }
+        tier: { type: string, enum: [free, vip], example: vip }
+        plan_name: { type: string, example: NYU Violet VIP }
+        payment_id: { type: string, example: NXXXXXX42 }
+    Wallet:
+      type: object
+      required: [balance, daily_limit, remaining_daily_allowance]
+      properties:
+        balance: { type: integer, example: 48250 }
+        daily_limit: { type: integer, example: 500 }
+        remaining_daily_allowance: { type: integer, example: 500 }
+    Transaction:
+      type: object
+      required: [id, title, amount, entry_type, created_at]
+      properties:
+        id: { type: integer, example: 100 }
+        title: { type: string, example: Transfer from Hena Patel }
+        amount: { type: integer, example: -250 }
+        entry_type: { type: string, example: transfer_out }
+        created_at: { type: string, format: date-time }
+    Recipient:
+      type: object
+      required: [id, name, payment_id, verified]
+      properties:
+        id: { type: integer, example: 7 }
+        name: { type: string, example: Hena Patel }
+        payment_id: { type: string, example: NXXXXXX7 }
+        verified: { type: boolean, example: true }
+    PaydropSnapshot:
+      type: object
+      required: [user, wallet, transactions, recipients]
+      properties:
+        user: { $ref: '#/components/schemas/User' }
+        wallet: { $ref: '#/components/schemas/Wallet' }
+        transactions:
+          type: array
+          items: { $ref: '#/components/schemas/Transaction' }
+        recipients:
+          type: array
+          items: { $ref: '#/components/schemas/Recipient' }
+paths:
+  /api/v1/session:
+    get:
+      tags: [Authentication]
+      summary: Inspect the current session
+      responses:
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+    post:
+      tags: [Authentication]
+      summary: Sign in
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [netid, password]
+              properties:
+                netid: { type: string, example: as1234 }
+                password: { type: string, format: password, example: password123 }
+      responses:
+        '200':
+          description: Signed in
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [user]
+                properties:
+                  user: { $ref: '#/components/schemas/User' }
+        '401':
+          description: Invalid credentials
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+    delete:
+      tags: [Authentication]
+      summary: Sign out
+      responses:
+        '204': { description: Signed out }
+  /api/v1/paydrop:
+    get:
+      tags: [PayDrop]
+      summary: Load the PayDrop wallet snapshot
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Snapshot loaded
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaydropSnapshot' }
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+  /api/v1/paydrop/location:
+    patch:
+      tags: [PayDrop]
+      summary: Update the current device location
+      security:
+        - sessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [latitude, longitude]
+              properties:
+                latitude: { type: number, format: double, example: 40.729513 }
+                longitude: { type: number, format: double, example: -73.996461 }
+      responses:
+        '204': { description: Location updated }
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '422':
+          description: Invalid coordinates
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+  /api/v1/transfers:
+    post:
+      tags: [Transfers]
+      summary: Send credits
+      security:
+        - sessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [recipient_name, amount]
+              properties:
+                recipient_name: { type: string, example: Hena Patel }
+                amount: { type: integer, minimum: 1, example: 25 }
+      responses:
+        '201':
+          description: Transfer created
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [transfer, wallet]
+                properties:
+                  transfer:
+                    type: object
+                    required: [id, reference, amount, recipient, status]
+                    properties:
+                      id: { type: integer }
+                      reference: { type: string }
+                      amount: { type: integer }
+                      recipient: { type: string }
+                      status: { type: string }
+                  wallet: { $ref: '#/components/schemas/Wallet' }
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '422':
+          description: Transfer validation failed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }

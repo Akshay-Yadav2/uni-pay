@@ -1,5 +1,21 @@
 
 Rails.application.routes.draw do
+  # The API contract is generated from request specs and served through the
+  # Rswag engines. Both engines use the same /api-docs prefix so the UI can
+  # load the generated OpenAPI document without a second host.
+  mount Rswag::Api::Engine => "/api-docs"
+  mount Rswag::Ui::Engine => "/api-docs"
+
+  namespace :api do
+    namespace :v1 do
+      resource :session, only: [ :show, :create, :destroy ], controller: "sessions"
+      resource :paydrop, only: [ :show ], controller: "paydrop" do
+        patch "location", action: :update_location, on: :member
+      end
+      resources :transfers, only: [ :create ]
+    end
+  end
+
   # Set the home page to target the Courses index view
   root "courses#index"
   get "dashboard", to: "dashboards#show", as: :dashboard

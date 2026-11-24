@@ -16,6 +16,9 @@ gem "turbo-rails"
 gem "stimulus-rails"
 # Build JSON APIs with ease [https://github.com/rails/jbuilder]
 gem "jbuilder"
+# Serve and generate the versioned OpenAPI contract for the JSON API.
+gem "rswag-api", "~> 2.17"
+gem "rswag-ui", "~> 2.17"
 
 # Use Active Model has_secure_password [https://guides.rubyonrails.org/active_model_basics.html#securepassword]
 gem "bcrypt", "~> 3.1.7"
@@ -33,6 +36,7 @@ gem "bootsnap", require: false
 
 # Deploy this application anywhere as a Docker container [https://kamal-deploy.org]
 gem "kamal", require: false
+gem "net-ssh", ">= 7.3.10", "< 8.0"
 
 # Add HTTP asset caching/compression and X-Sendfile acceleration to Puma [https://github.com/basecamp/thruster/]
 gem "thruster", require: false
@@ -58,6 +62,7 @@ group :development, :test do
 
   # Unit and request specs for TDD [https://github.com/rspec/rspec-rails]
   gem "rspec-rails", "~> 8.0"
+  gem "rswag-specs", "~> 2.17"
 end
 
 group :development do
