@@ -1,5 +1,3 @@
-
-@wip
 Feature: Create a marketplace item
   As an authorized marketplace creator
   I want to create a marketplace item

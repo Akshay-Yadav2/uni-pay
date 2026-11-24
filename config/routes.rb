@@ -13,6 +13,9 @@ Rails.application.routes.draw do
         patch "location", action: :update_location, on: :member
       end
       resources :transfers, only: [ :create ]
+      resources :marketplace_items, only: [ :index, :create ] do
+        resource :redemption, only: [ :create ], controller: "marketplace_redemptions"
+      end
     end
   end
 
