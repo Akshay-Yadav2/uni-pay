@@ -19,7 +19,8 @@ RSpec.configure do |config|
       tags: [
         { name: "Authentication", description: "Create, inspect, and destroy the browser session." },
         { name: "PayDrop", description: "Load the wallet snapshot and update device location." },
-        { name: "Transfers", description: "Send credits to another user." }
+        { name: "Transfers", description: "Send credits to another user." },
+        { name: "Transactions", description: "Wallet history and sending credits, as in spec section 2.6." }
       ],
       components: {
         securitySchemes: {

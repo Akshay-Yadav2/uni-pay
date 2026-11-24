@@ -13,6 +13,7 @@ Rails.application.routes.draw do
         patch "location", action: :update_location, on: :member
       end
       resources :transfers, only: [ :create ]
+      resources :transactions, only: [ :index ]
     end
   end
 
