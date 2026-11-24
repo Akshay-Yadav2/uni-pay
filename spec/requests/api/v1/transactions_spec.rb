@@ -98,4 +98,118 @@ RSpec.describe "Transactions API", type: :request do
       expect(response.body).not_to include("Someone else")
     end
   end
+
+  describe "POST /api/v1/transactions" do
+    let!(:recipient) { User.create!(name: "Abhigam Shah", email: "as23662@nyu.edu", password: "password123", tenant: tenant) }
+
+    def send_credits(amount, to: recipient.id)
+      post "/api/v1/transactions", params: { recipient_id: to, amount: amount }
+    end
+
+    def error_code
+      JSON.parse(response.body).dig("error", "code")
+    end
+
+    it "sends credits and returns 201 with the transaction and the new wallet" do
+      sign_in
+      send_credits(50)
+
+      expect(response).to have_http_status(:created)
+      body = JSON.parse(response.body)
+      expect(body["transaction"]).to include("amount" => 50, "recipient" => "Abhigam Shah", "status" => "completed")
+      expect(body["wallet"]["balance"]).to eq(550)
+      expect(recipient.reload.wallet.balance).to eq(50)
+    end
+
+    it "returns 401 when nobody is signed in" do
+      send_credits(50)
+
+      expect(response).to have_http_status(:unauthorized)
+    end
+
+    it "returns 403 when the send would pass the daily limit" do
+      student.update!(tier: "free")
+      Transfer.create!(sender: student, recipient: recipient, amount: 40, status: "completed")
+      sign_in
+
+      send_credits(20)
+
+      expect(response).to have_http_status(:forbidden)
+      expect(error_code).to eq("daily_limit_reached")
+    end
+
+    it "returns 404 when the recipient does not exist or is on another campus" do
+      outsider = User.create!(email: "abhi.other@nyu.edu", password: "password123", tenant: Tenant.create!(name: "NYU Stern"))
+      sign_in
+
+      send_credits(10, to: outsider.id)
+
+      expect(response).to have_http_status(:not_found)
+      expect(error_code).to eq("recipient_not_found")
+    end
+
+    it "returns 422 when the balance is too low and moves nothing" do
+      student.wallet.update!(balance: 10)
+      sign_in
+
+      send_credits(20)
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(error_code).to eq("insufficient_credits")
+      expect(student.wallet.reload.balance).to eq(10)
+      expect(Transfer.count).to eq(0)
+    end
+
+    it "returns 422 for an amount that is not a positive whole number" do
+      sign_in
+
+      send_credits(0)
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(error_code).to eq("validation_failed")
+    end
+
+    context "when the amount reaches the campus SMS threshold" do
+      let(:sms_client) do
+        Class.new do
+          attr_reader :messages
+
+          def initialize = @messages = []
+
+          def deliver(to:, body:)
+            @messages << { to: to, body: body }
+            Struct.new(:sid).new("SM123")
+          end
+        end.new
+      end
+
+      before do
+        tenant.update!(sms_verification_threshold: 300)
+        Twilio::VerificationSender.client = sms_client
+      end
+
+      after { Twilio::VerificationSender.client = nil }
+
+      it "texts a code and returns 202 with the transfer waiting for verification" do
+        student.update!(phone_number: "+15550001234", phone_verified_at: Time.current)
+        sign_in
+
+        send_credits(400)
+
+        expect(response).to have_http_status(:accepted)
+        expect(JSON.parse(response.body)["transaction"]["status"]).to eq("pending_verification")
+        expect(sms_client.messages.size).to eq(1)
+        expect(student.wallet.reload.balance).to eq(600)
+      end
+
+      it "returns 403 when the sender has no verified phone" do
+        sign_in
+
+        send_credits(400)
+
+        expect(response).to have_http_status(:forbidden)
+        expect(error_code).to eq("phone_verification_required")
+      end
+    end
+  end
 end
