@@ -1,0 +1,83 @@
+module Api
+  module V1
+    class BaseController < ApplicationController
+      rescue_from ActionController::ParameterMissing, with: :render_parameter_missing
+      rescue_from ActiveRecord::RecordInvalid, with: :render_record_invalid
+      rescue_from ActiveRecord::RecordNotFound, with: :render_record_not_found
+
+      skip_forgery_protection
+      before_action :require_api_sign_in
+
+      protected
+
+      def render_api_error(message, status:, code: nil, details: nil)
+        error = {
+          code: code || status.to_s,
+          message: message
+        }
+        error[:details] = details if details.present?
+
+        render json: { error: error }, status: status
+      end
+
+      private
+
+      def require_api_sign_in
+        return if current_user
+
+        render_api_error("Sign in required", status: :unauthorized, code: "unauthorized")
+      end
+
+      def render_parameter_missing(exception)
+        render_api_error(
+          "Missing required parameter: #{exception.param}",
+          status: :bad_request,
+          code: "invalid_request"
+        )
+      end
+
+      def render_record_invalid(exception)
+        render_api_error(
+          "The request could not be saved",
+          status: :unprocessable_entity,
+          code: "validation_failed",
+          details: exception.record.errors.full_messages
+        )
+      end
+
+      def render_record_not_found(_exception)
+        render_api_error("Resource not found", status: :not_found, code: "not_found")
+      end
+
+      def user_payload(user)
+        {
+          id: user.id,
+          name: user.display_name,
+          email: user.email,
+          tier: user.tier,
+          plan_name: user.plan_name,
+          payment_id: "NXXXXXX#{user.id}"
+        }
+      end
+
+      def wallet_payload(user)
+        wallet = user.wallet || user.create_wallet!(balance: 0)
+        {
+          balance: wallet.balance,
+          daily_limit: wallet.daily_transfer_limit,
+          remaining_daily_allowance: wallet.remaining_daily_allowance
+        }
+      end
+
+      def ledger_entry_payload(entry)
+        {
+          id: entry.id,
+          title: entry.description,
+          amount: entry.amount,
+          entry_type: entry.entry_type,
+          created_at: entry.created_at.iso8601
+        }
+      end
+    end
+  end
+end
