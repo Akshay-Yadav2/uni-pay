@@ -21,6 +21,59 @@ RSpec.describe "Users API", type: :request do
     JSON.parse(response.body).dig("error", "code")
   end
 
+  path "/api/v1/users/{id}" do
+    patch "Upgrade the signed-in student to NYU Violet VIP for 200 credits" do
+      tags "Users"
+      consumes "application/json"
+      produces "application/json"
+      security [ { sessionCookie: [] } ]
+      parameter name: :id, in: :path, type: :integer, required: true
+      parameter name: :body, in: :body, required: true, schema: {
+        type: :object, required: %w[user],
+        properties: { user: { type: :object, required: %w[tier], properties: { tier: { type: :string, enum: %w[vip] } } } }
+      }
+      let(:id) { student.id }
+      let(:body) { { user: { tier: "vip" } } }
+
+      response "200", "upgraded to VIP" do
+        before { sign_in }
+        schema type: :object, required: %w[user wallet], properties: {
+          user: { "$ref" => "#/components/schemas/User" },
+          wallet: { "$ref" => "#/components/schemas/Wallet" }
+        }
+        run_test!
+      end
+
+      response "401", "not signed in" do
+        schema "$ref" => "#/components/schemas/ErrorResponse"
+        run_test!
+      end
+
+      response "403", "changing another student's tier" do
+        let(:id) { User.create!(email: "as23662@nyu.edu", password: "password123", tenant: tenant).id }
+        before { sign_in }
+        schema "$ref" => "#/components/schemas/ErrorResponse"
+        run_test!
+      end
+
+      response "404", "user not found" do
+        let(:id) { 999_999 }
+        before { sign_in }
+        schema "$ref" => "#/components/schemas/ErrorResponse"
+        run_test!
+      end
+
+      response "422", "not enough credits, already VIP, or an unsupported tier" do
+        before do
+          student.wallet.update!(balance: 150)
+          sign_in
+        end
+        schema "$ref" => "#/components/schemas/ErrorResponse"
+        run_test!
+      end
+    end
+  end
+
   describe "PATCH /api/v1/users/:id (upgrade to VIP)" do
     it "upgrades the student, takes 200 credits and returns 200 with the user and wallet" do
       sign_in

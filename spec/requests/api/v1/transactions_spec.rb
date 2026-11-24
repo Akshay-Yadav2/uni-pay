@@ -65,6 +65,84 @@ RSpec.describe "Transactions API", type: :request do
     end
   end
 
+  path "/api/v1/transactions" do
+    post "Send credits to another student on the same campus" do
+      tags "Transactions"
+      consumes "application/json"
+      produces "application/json"
+      security [ { sessionCookie: [] } ]
+      parameter name: :body, in: :body, required: true, schema: {
+        type: :object,
+        required: %w[amount],
+        properties: {
+          recipient_id: { type: :integer, example: 7 },
+          recipient_name: { type: :string, example: "Abhigam Shah" },
+          amount: { type: :integer, minimum: 1, example: 50 }
+        }
+      }
+      let!(:recipient) { User.create!(name: "Abhigam Shah", email: "as23662@nyu.edu", password: "password123", tenant: tenant) }
+      let(:body) { { recipient_id: recipient.id, amount: 50 } }
+      let(:sent) do
+        { type: :object, required: %w[transaction wallet], properties: {
+          transaction: { type: :object, required: %w[id reference amount fee recipient status], properties: {
+            id: { type: :integer }, reference: { type: :string }, amount: { type: :integer },
+            fee: { type: :integer }, recipient: { type: :string }, status: { type: :string }
+          } },
+          wallet: { "$ref" => "#/components/schemas/Wallet" }
+        } }
+      end
+
+      response "201", "credits sent" do
+        before { sign_in }
+        schema type: :object, required: %w[transaction wallet]
+        run_test!
+      end
+
+      response "202", "waiting for the SMS code (amount at or above the campus threshold)" do
+        before do
+          tenant.update!(sms_verification_threshold: 30)
+          student.update!(phone_number: "+15550001234", phone_verified_at: Time.current)
+          Twilio::VerificationSender.client = Class.new { def deliver(**) = Struct.new(:sid).new("SM1") }.new
+          sign_in
+        end
+        after { Twilio::VerificationSender.client = nil }
+        schema type: :object, required: %w[transaction wallet]
+        run_test!
+      end
+
+      response "401", "not signed in" do
+        schema "$ref" => "#/components/schemas/ErrorResponse"
+        run_test!
+      end
+
+      response "403", "over the daily limit, or a big send without a verified phone" do
+        before do
+          student.update!(tier: "free")
+          Transfer.create!(sender: student, recipient: recipient, amount: 40, status: "completed")
+          sign_in
+        end
+        schema "$ref" => "#/components/schemas/ErrorResponse"
+        run_test!
+      end
+
+      response "404", "recipient not found on this campus" do
+        let(:body) { { recipient_id: 999_999, amount: 50 } }
+        before { sign_in }
+        schema "$ref" => "#/components/schemas/ErrorResponse"
+        run_test!
+      end
+
+      response "422", "balance too low or invalid amount" do
+        before do
+          student.wallet.update!(balance: 10)
+          sign_in
+        end
+        schema "$ref" => "#/components/schemas/ErrorResponse"
+        run_test!
+      end
+    end
+  end
+
   describe "GET /api/v1/transactions filters and pages" do
     before { sign_in }
 
