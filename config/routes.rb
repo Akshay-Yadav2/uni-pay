@@ -14,6 +14,7 @@ Rails.application.routes.draw do
       end
       resources :transfers, only: [ :create ]
       resources :transactions, only: [ :index, :create ]
+      resources :users, only: [ :update ]
     end
   end
 
