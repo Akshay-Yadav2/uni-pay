@@ -551,6 +551,113 @@ paths:
           description: signed out
         '401':
           description: not signed in
+  "/api/v1/admin/wallets":
+    get:
+      summary: List student wallets on the admin's campus
+      tags:
+      - Admin
+      security:
+      - bearerAuth: []
+      description: Only wallets of students in the signed-in admin's tenant are returned.
+      responses:
+        '200':
+          description: wallets listed
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - campus
+                - wallets
+                properties:
+                  campus:
+                    type: string
+                    nullable: true
+                    example: NYU Tandon
+                  wallets:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                      - id
+                      - name
+                      - email
+                      - balance
+                      properties:
+                        id:
+                          type: integer
+                          example: 3
+                        name:
+                          type: string
+                          example: Ana Lopez
+                        email:
+                          type: string
+                          format: email
+                          example: ana@nyu.edu
+                        balance:
+                          type: integer
+                          example: 120
+        '403':
+          description: not an admin
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+  "/api/v1/admin/wallets/{id}":
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    get:
+      summary: Show one student wallet on the admin's campus
+      tags:
+      - Admin
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: wallet found
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - wallet
+                properties:
+                  wallet:
+                    type: object
+                    required:
+                    - id
+                    - name
+                    - email
+                    - balance
+                    - recent_transactions
+                    properties:
+                      id:
+                        type: integer
+                        example: 3
+                      name:
+                        type: string
+                        example: Ana Lopez
+                      email:
+                        type: string
+                        format: email
+                        example: ana@nyu.edu
+                      balance:
+                        type: integer
+                        example: 120
+                      recent_transactions:
+                        type: array
+                        items:
+                          type: object
+        '404':
+          description: wallet is on another campus or does not exist
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
   "/api/v1/paydrop":
     get:
       summary: Load the PayDrop wallet snapshot
