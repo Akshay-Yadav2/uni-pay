@@ -13,19 +13,18 @@ module Api
       # POST /api/v1/receipts
       def create
         payment = current_user.transactions.find(params.require(:transaction_id))
+        result = ReceiptResend.new(payment).call
 
-        unless Receipt.resend_allowed_for?(payment)
-          return render_api_error("You have re-sent this receipt too many times today.",
-                                  status: :too_many_requests, code: "resend_limit_reached")
+        case result.outcome
+        when :queued
+          render json: { receipt: receipt_payload(payment.reload) }, status: :accepted
+        when :limit_reached
+          render_api_error(ReceiptResend::MESSAGES[:limit_reached], status: :too_many_requests,
+                                                                   code: "resend_limit_reached")
+        when :email_unconfirmed
+          render_api_error(ReceiptResend::MESSAGES[:email_unconfirmed], status: :unprocessable_entity,
+                                                                       code: "email_unconfirmed")
         end
-
-        receipt = ReceiptIssuer.new(payment, resend: true).call
-        unless receipt
-          return render_api_error("Confirm your email address before asking for receipts.",
-                                  status: :unprocessable_entity, code: "email_unconfirmed")
-        end
-
-        render json: { receipt: receipt_payload(payment.reload) }, status: :accepted
       end
 
       private

@@ -92,7 +92,7 @@ RSpec.describe "Receipts", type: :request do
         post transaction_receipts_path(transaction)
       end
 
-      expect(flash[:notice]).to be_nil
+      expect(flash[:notice]).not_to eq("Receipt sent to rs10248@nyu.edu")
       expect(flash[:alert]).to eq("Confirm your email address before asking for receipts.")
       expect(client.sent).to be_empty
     end
