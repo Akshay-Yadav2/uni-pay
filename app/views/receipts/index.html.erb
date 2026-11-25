@@ -19,7 +19,7 @@
       <% if transaction.receipt_failed? %>
         <span class="receipt-failed">Receipt not sent</span>
       <% elsif transaction.receipt_sent? %>
-        <span>Receipt sent</span>
+        <span class="receipt-delivery"><%= transaction.latest_receipt.delivery_label(transaction.tenant&.time_zone || "UTC") %></span>
       <% end %>
 
       <%= button_to "Email receipt", transaction_receipts_path(transaction), method: :post %>
