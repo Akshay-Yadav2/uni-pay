@@ -63,6 +63,31 @@ RSpec.describe "SMS verification", type: :request do
     end
   end
 
+  context "when Twilio Verify checks the code and is down" do
+    let!(:verification) { SmsVerification.issue_for_provider(transfer, "VE123") }
+    let(:down_client) do
+      Class.new do
+        def check_code(**) = raise(Twilio::VerifyClient::DeliveryError, "HTTP 503")
+      end.new
+    end
+
+    before do
+      Twilio::VerificationSender.client = down_client
+      sign_in(sender)
+    end
+
+    after { Twilio::VerificationSender.client = nil }
+
+    it "asks the student to try again without spending an attempt or completing the transfer" do
+      patch verify_transfer_path(transfer), params: { code: "123456" }
+
+      expect(response).to have_http_status(:service_unavailable)
+      expect(response.body).to include("We could not check your code right now. Please try again.")
+      expect(transfer.reload.status).to eq("pending_verification")
+      expect(verification.reload.attempts).to eq(0)
+    end
+  end
+
   context "as a different student" do
     let(:intruder) { User.create!(email: "intruder@nyu.edu", password: "password123", tenant: tenant) }
 

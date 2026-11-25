@@ -11,6 +11,11 @@ RSpec.describe MessagingClients do
   end
 
   describe ".sms" do
+    it "prefers Twilio Verify when a Verify service is configured" do
+      expect(described_class.sms(configured.merge("TWILIO_VERIFY_SERVICE_SID" => "VA_test")))
+        .to be_a(Twilio::VerifyClient)
+    end
+
     it "uses the real Twilio client when every SMS key is set" do
       expect(described_class.sms(configured)).to be_a(Twilio::SmsClient)
     end
@@ -25,6 +30,17 @@ RSpec.describe MessagingClients do
   end
 
   describe ".email" do
+    let(:sendgrid) { { "SENDGRID_API_KEY" => "SG.test", "SENDGRID_FROM_EMAIL" => "receipts@example.com" } }
+
+    it "prefers SendGrid when its key and sender are set" do
+      expect(described_class.email(configured.merge(sendgrid))).to be_a(Sendgrid::MailClient)
+    end
+
+    it "does not use SendGrid without a verified sender address" do
+      expect(described_class.email(configured.merge(sendgrid.except("SENDGRID_FROM_EMAIL"))))
+        .to be_a(Twilio::EmailClient)
+    end
+
     it "uses the real Twilio email client when every email key is set" do
       expect(described_class.email(configured)).to be_a(Twilio::EmailClient)
     end
