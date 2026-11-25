@@ -7,8 +7,11 @@ class Event < ApplicationRecord
   # Organizers do not pick a closing time: check-in stays open for a few hours after the start.
   CHECKIN_WINDOW = 3.hours
 
+  # The most credits one check-in can pay, so an organizer cannot print money.
+  MAX_CREDIT_AMOUNT = 500
+
   validates :title, presence: true
-  validates :credit_amount, numericality: { only_integer: true, greater_than: 0 }
+  validates :credit_amount, numericality: { only_integer: true, greater_than: 0, less_than_or_equal_to: MAX_CREDIT_AMOUNT }
   validates :checkin_closes_at, presence: true
 
   # Rules for events made through the organizer form (validation context :organizer).

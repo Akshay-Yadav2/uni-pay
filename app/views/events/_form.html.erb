@@ -18,7 +18,7 @@
 
   <div>
     <%= form.label :credit_amount, "Credits for checking in" %>
-    <%= form.number_field :credit_amount %>
+    <%= form.number_field :credit_amount, min: 1, max: Event::MAX_CREDIT_AMOUNT %>
   </div>
 
   <%= form.submit "Create Event" %>
