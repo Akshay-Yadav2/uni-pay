@@ -26,6 +26,9 @@ class SmsVerificationsController < ApplicationController
     when :locked
       @transfer.cancel!
       redirect_to wallet_path, alert: "This transfer has been cancelled for your security."
+    when :unavailable
+      flash.now[:alert] = "We could not check your code right now. Please try again."
+      render :show, status: :service_unavailable
     end
   end
 
