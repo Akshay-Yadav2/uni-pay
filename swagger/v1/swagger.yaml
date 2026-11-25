@@ -775,6 +775,98 @@ paths:
           description: signed out
         '401':
           description: not signed in
+  "/api/v1/wallet":
+    get:
+      summary: Load the signed-in student's wallet
+      tags:
+      - Wallet
+      security:
+      - bearerAuth: []
+      description: Returns the balance, tier, today's transfer allowance and the 10
+        most recent transactions. A wallet with 0 credits is created the first time
+        it is requested.
+      responses:
+        '200':
+          description: wallet loaded
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - wallet
+                properties:
+                  wallet:
+                    type: object
+                    required:
+                    - balance
+                    - formatted_balance
+                    - tier
+                    - tier_label
+                    - daily_limit
+                    - remaining_daily_allowance
+                    - daily_limit_reached
+                    - recent_transactions
+                    - more_transactions
+                    properties:
+                      balance:
+                        type: integer
+                        example: 1250
+                      formatted_balance:
+                        type: string
+                        example: 1,250 credits
+                      tier:
+                        type: string
+                        enum:
+                        - free
+                        - vip
+                        example: free
+                      tier_label:
+                        type: string
+                        example: Free
+                      daily_limit:
+                        type: integer
+                        example: 50
+                      remaining_daily_allowance:
+                        type: integer
+                        example: 30
+                      daily_limit_reached:
+                        type: boolean
+                        example: false
+                      recent_transactions:
+                        type: array
+                        items:
+                          type: object
+                          required:
+                          - id
+                          - title
+                          - amount
+                          - entry_type
+                          - created_at
+                          properties:
+                            id:
+                              type: integer
+                              example: 7
+                            title:
+                              type: string
+                              example: 'Event: HackNYU check-in'
+                            amount:
+                              type: integer
+                              example: 25
+                            entry_type:
+                              type: string
+                              example: event_credit
+                            created_at:
+                              type: string
+                              format: date-time
+                      more_transactions:
+                        type: boolean
+                        example: false
+        '401':
+          description: not signed in
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
   "/api/v1/paydrop":
     get:
       summary: Load the PayDrop wallet snapshot

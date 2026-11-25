@@ -37,7 +37,7 @@ class Event < ApplicationRecord
     return :already_checked_in if checked_in?(user)
     return :closed unless checkin_open?
 
-    wallet = user.wallet || user.create_wallet!(balance: 0)
+    wallet = user.wallet!
     transaction do
       event_checkins.create!(user: user)
       wallet.credit!(credit_amount, description: "Event: #{title} check-in")

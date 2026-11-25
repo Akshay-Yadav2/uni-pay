@@ -76,7 +76,7 @@ module Api
       end
 
       def wallet_payload(user)
-        wallet = user.wallet || user.create_wallet!(balance: 0)
+        wallet = user.wallet!
         {
           balance: wallet.balance,
           daily_limit: wallet.daily_transfer_limit,

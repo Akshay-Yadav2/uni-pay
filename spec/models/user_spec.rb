@@ -82,6 +82,20 @@ RSpec.describe User, type: :model do
     end
   end
 
+  describe "#wallet!" do
+    it "returns the existing wallet" do
+      user = build_user.tap(&:save!)
+      wallet = Wallet.create!(user: user, balance: 40)
+      expect(user.wallet!).to eq(wallet)
+    end
+
+    it "creates an empty wallet when there is none yet" do
+      user = build_user.tap(&:save!)
+      expect { user.wallet! }.to change(Wallet, :count).by(1)
+      expect(user.wallet.balance).to eq(0)
+    end
+  end
+
   describe "associations" do
     it "has one wallet" do
       user = build_user.tap(&:save!)
