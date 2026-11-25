@@ -19,21 +19,13 @@ module Twilio
         password: @auth_token,
         form: { "To" => to, "From" => @from, "Body" => body }
       )
-      data = parse(response.body)
+      data = response.json
 
-      unless (200..299).cover?(response.code)
+      unless response.success?
         raise DeliveryError, "Twilio HTTP #{response.code}: #{data['message'] || 'no error message'} (code #{data['code']})"
       end
 
       Message.new(data.fetch("sid"))
-    end
-
-    private
-
-    def parse(body)
-      JSON.parse(body)
-    rescue JSON::ParserError
-      {}
     end
   end
 end

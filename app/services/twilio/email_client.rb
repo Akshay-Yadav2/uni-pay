@@ -23,21 +23,13 @@ module Twilio
         password: @auth_token,
         json: { from: @from, to: [ { address: to } ], content: { subject: subject, html: body } }
       )
-      data = parse(response.body)
+      data = response.json
 
-      unless (200..299).cover?(response.code)
+      unless response.success?
         raise DeliveryError, "Twilio Email HTTP #{response.code}: #{data['message'] || 'no error message'}"
       end
 
       Sent.new(data["operationId"])
-    end
-
-    private
-
-    def parse(body)
-      JSON.parse(body)
-    rescue JSON::ParserError
-      {}
     end
   end
 end

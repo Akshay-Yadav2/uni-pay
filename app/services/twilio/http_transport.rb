@@ -4,7 +4,18 @@ module Twilio
   # The one place that opens a socket to Twilio. Clients take a transport so
   # their specs can record requests instead of making them.
   class HttpTransport
-    Response = Struct.new(:code, :body, keyword_init: true)
+    Response = Struct.new(:code, :body, keyword_init: true) do
+      def success?
+        (200..299).cover?(code)
+      end
+
+      # Twilio answers errors in JSON, but a proxy in between may not.
+      def json
+        JSON.parse(body)
+      rescue JSON::ParserError
+        {}
+      end
+    end
 
     OPEN_TIMEOUT = 5
     READ_TIMEOUT = 10
