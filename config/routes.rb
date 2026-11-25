@@ -17,6 +17,9 @@ Rails.application.routes.draw do
       end
       resources :transfers, only: [ :create ] do
         resources :disputes, only: [ :create ], controller: "transfer_disputes"
+        resource :verification, only: [ :create ], controller: "transfer_verifications" do
+          post :resend
+        end
       end
       resources :transactions, only: [ :index, :create ]
       resources :users, only: [ :update ]
