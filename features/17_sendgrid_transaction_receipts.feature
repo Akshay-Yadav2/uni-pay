@@ -62,3 +62,21 @@ Feature: Email receipts for transactions
     And I am on the receipts page
     Then I should see "Receipt not sent"
     And I should see "50"
+
+  # Receipts only go to a confirmed address, so a student needs a way to confirm it
+  Scenario: Student confirms their email from the emailed link
+    Given my email address is not confirmed
+    And I am on the receipts page
+    Then I should see "Confirm your email address to get receipts."
+    When I press "Send confirmation email"
+    Then I should see "Confirmation email sent to rs10248@nyu.edu"
+    And a confirmation email should have been sent to my email address
+    When I follow the confirmation link in that email
+    Then I should see "Email confirmed. Receipts will now be emailed to you."
+    And my email address should be confirmed
+
+  Scenario: An old or tampered confirmation link does nothing
+    Given my email address is not confirmed
+    When I visit a confirmation link with the token "not-a-real-token"
+    Then I should see "That confirmation link is invalid or has expired."
+    And my email address should not be confirmed
