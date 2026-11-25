@@ -52,11 +52,17 @@ RSpec.describe MerchantIncomeReport do
       expect(MerchantIncomeReport.new(merchant: merchant).total_income).to eq(30)
     end
 
+    # Frozen at midday on the campus clock: "2 hours ago" would otherwise fall on
+    # yesterday between midnight and 2am, and the report only shows today.
     it "lists the most recent sales first" do
-      older = sale(10, at: 2.hours.ago)
-      newer = sale(20, at: 1.hour.ago)
+      noon = ActiveSupport::TimeZone["America/New_York"].local(2026, 11, 25, 12)
 
-      expect(MerchantIncomeReport.new(merchant: merchant).recent_sales).to eq([ newer, older ])
+      travel_to(noon) do
+        older = sale(10, at: 2.hours.ago)
+        newer = sale(20, at: 1.hour.ago)
+
+        expect(MerchantIncomeReport.new(merchant: merchant).recent_sales).to eq([ newer, older ])
+      end
     end
   end
 
