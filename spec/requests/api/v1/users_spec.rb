@@ -9,12 +9,20 @@ RSpec.describe "Users API", type: :request do
       .tap { |user| user.create_wallet!(balance: 300) }
   end
 
-  def sign_in
-    post "/api/v1/session", params: { netid: "ff1000", password: "password123" }
+  # The API uses JWT bearer tokens (#125): sign in through the API and send the token back.
+  def sign_in(netid = "ff1000")
+    post "/api/v1/session", params: { netid: netid, password: "password123" }
+    @api_token = response.parsed_body.fetch("token")
   end
 
+  def auth_headers
+    @api_token ? { "Authorization" => "Bearer #{@api_token}" } : {}
+  end
+
+  let(:Authorization) { @api_token ? "Bearer #{@api_token}" : "Bearer not-signed-in" }
+
   def upgrade(id = student.id, tier: "vip")
-    patch "/api/v1/users/#{id}", params: { user: { tier: tier } }
+    patch "/api/v1/users/#{id}", params: { user: { tier: tier } }, headers: auth_headers
   end
 
   def error_code
@@ -26,7 +34,9 @@ RSpec.describe "Users API", type: :request do
       tags "Users"
       consumes "application/json"
       produces "application/json"
-      security [ { sessionCookie: [] } ]
+      security [ { bearerAuth: [] } ]
+      parameter name: :Authorization, in: :header, required: false, schema: { type: :string },
+                description: "Bearer token from POST /api/v1/session"
       parameter name: :id, in: :path, type: :integer, required: true
       parameter name: :body, in: :body, required: true, schema: {
         type: :object, required: %w[user],

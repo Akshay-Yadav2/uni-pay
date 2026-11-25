@@ -9,9 +9,17 @@ RSpec.describe "Transactions API", type: :request do
       .tap { |user| user.create_wallet!(balance: 600) }
   end
 
+  # The API uses JWT bearer tokens (#125): sign in through the API and send the token back.
   def sign_in(netid = "jk7425")
     post "/api/v1/session", params: { netid: netid, password: "password123" }
+    @api_token = response.parsed_body.fetch("token")
   end
+
+  def auth_headers
+    @api_token ? { "Authorization" => "Bearer #{@api_token}" } : {}
+  end
+
+  let(:Authorization) { @api_token ? "Bearer #{@api_token}" : "Bearer not-signed-in" }
 
   def add_entry(description, amount, type, at)
     student.wallet.ledger_entries.create!(description: description, amount: amount, entry_type: type, created_at: at)
@@ -21,7 +29,9 @@ RSpec.describe "Transactions API", type: :request do
     get "List the signed-in student's transaction history" do
       tags "Transactions"
       produces "application/json"
-      security [ { sessionCookie: [] } ]
+      security [ { bearerAuth: [] } ]
+      parameter name: :Authorization, in: :header, required: false, schema: { type: :string },
+                description: "Bearer token from POST /api/v1/session"
       parameter name: :type, in: :query, required: false,
                 schema: { type: :string, enum: %w[all sent received event_credit] },
                 description: "Only show sent credits, received credits or event credits"
@@ -70,7 +80,9 @@ RSpec.describe "Transactions API", type: :request do
       tags "Transactions"
       consumes "application/json"
       produces "application/json"
-      security [ { sessionCookie: [] } ]
+      security [ { bearerAuth: [] } ]
+      parameter name: :Authorization, in: :header, required: false, schema: { type: :string },
+                description: "Bearer token from POST /api/v1/session"
       parameter name: :body, in: :body, required: true, schema: {
         type: :object,
         required: %w[amount],
@@ -150,7 +162,7 @@ RSpec.describe "Transactions API", type: :request do
       add_entry("Transfer to Abhigam Shah", -20, "transfer_out", 2.days.ago)
       add_entry("Transfer from Hena Patel", 30, "transfer_in", 1.day.ago)
 
-      get "/api/v1/transactions", params: { type: "sent" }
+      get "/api/v1/transactions", params: { type: "sent" }, headers: auth_headers
 
       expect(JSON.parse(response.body)["transactions"].map { |t| t["title"] }).to eq([ "Transfer to Abhigam Shah" ])
     end
@@ -158,7 +170,7 @@ RSpec.describe "Transactions API", type: :request do
     it "pages 25 entries at a time and points to the next page" do
       30.times { |i| add_entry("Entry #{i + 1}", 10, "event_credit", (30 - i).hours.ago) }
 
-      get "/api/v1/transactions", params: { page: 2 }
+      get "/api/v1/transactions", params: { page: 2 }, headers: auth_headers
 
       body = JSON.parse(response.body)
       expect(body["transactions"].size).to eq(5)
@@ -171,7 +183,7 @@ RSpec.describe "Transactions API", type: :request do
       other.create_wallet!(balance: 0).ledger_entries.create!(description: "Someone else", amount: 5,
                                                              entry_type: "event_credit")
 
-      get "/api/v1/transactions"
+      get "/api/v1/transactions", headers: auth_headers
 
       expect(response.body).not_to include("Someone else")
     end
@@ -181,7 +193,7 @@ RSpec.describe "Transactions API", type: :request do
     let!(:recipient) { User.create!(name: "Abhigam Shah", email: "as23662@nyu.edu", password: "password123", tenant: tenant) }
 
     def send_credits(amount, to: recipient.id)
-      post "/api/v1/transactions", params: { recipient_id: to, amount: amount }
+      post "/api/v1/transactions", params: { recipient_id: to, amount: amount }, headers: auth_headers
     end
 
     def error_code
