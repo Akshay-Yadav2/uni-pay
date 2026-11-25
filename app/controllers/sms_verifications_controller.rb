@@ -32,12 +32,33 @@ class SmsVerificationsController < ApplicationController
     end
   end
 
-  # Resend. Not finished - needs the 60 second rate limit from story 3.
+  RESEND_REFUSALS = {
+    too_soon: "Please wait a minute before asking for another code.",
+    too_many: "You have asked for too many codes for this transfer."
+  }.freeze
+
   def create
-    raise NotImplementedError
+    refusal = SmsVerification.resend_refusal_for(@transfer)
+
+    if refusal == :not_pending
+      redirect_to wallet_path, alert: "This transfer is no longer waiting for a code."
+    elsif refusal
+      redirect_to verify_transfer_path(@transfer), alert: RESEND_REFUSALS.fetch(refusal)
+    else
+      resend_code
+    end
   end
 
   private
+
+  def resend_code
+    if Twilio::VerificationSender.new(@transfer).call.ok?
+      redirect_to verify_transfer_path(@transfer),
+                  notice: "A new code was sent to #{@transfer.reload.sms_verification.masked_destination}"
+    else
+      redirect_to verify_transfer_path(@transfer), alert: TransfersController::PROVIDER_FAILURE_MESSAGE
+    end
+  end
 
   def require_verification_sign_in
     require_sign_in("Please sign in to verify this transfer.")

@@ -33,7 +33,7 @@ RSpec.describe "Resending an SMS code for a transfer", type: :request do
   def code_in(message) = message[/\d{6}/]
 
   def age_last_code(by)
-    transfer.sms_verification.update!(created_at: by.ago)
+    transfer.reload.sms_verification.update!(created_at: by.ago)
   end
 
   it "texts a new code once a minute has passed" do

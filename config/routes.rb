@@ -97,6 +97,7 @@ Rails.application.routes.draw do
     member do
       get "verify", to: "sms_verifications#show", as: :verify
       patch "verify", to: "sms_verifications#update"
+      post "verify/resend", to: "sms_verifications#create", as: :resend_verification
     end
     resources :disputes, only: [ :new, :create ]
   end
