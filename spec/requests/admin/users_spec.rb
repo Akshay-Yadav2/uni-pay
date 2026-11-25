@@ -33,6 +33,15 @@ RSpec.describe "Admin role management", type: :request do
   end
 
   describe "PATCH /admin/users/:id" do
+    it "lets an admin make a student a dispute moderator" do
+      sign_in_as(admin)
+
+      patch admin_user_path(student), params: { user: { role: "moderator" } }
+
+      expect(response).to redirect_to(admin_users_path)
+      expect(student.reload.role).to eq("moderator")
+    end
+
     it "assigns a permitted role and records an audit event" do
       sign_in_as(admin)
 

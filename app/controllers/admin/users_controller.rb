@@ -1,6 +1,6 @@
 module Admin
   class UsersController < ApplicationController
-    PERMITTED_ROLES = %w[student organizer merchant].freeze
+    PERMITTED_ROLES = %w[student organizer merchant moderator].freeze
 
     include AdminOnly
 
