@@ -66,4 +66,68 @@ RSpec.describe SmsVerification, type: :model do
       expect(verification.verified_at).to be_nil
     end
   end
+
+  context "when Twilio Verify issues and checks the code" do
+    let(:verify_client) do
+      Class.new do
+        attr_reader :checks
+        attr_accessor :failing
+
+        def initialize = (@checks = [])
+
+        def issues_own_codes? = true
+
+        def check_code(to:, code:)
+          raise Twilio::VerifyClient::DeliveryError, "HTTP 503" if failing
+
+          @checks << { to: to, code: code }
+          code == "424242"
+        end
+      end.new
+    end
+    let(:verification) { SmsVerification.issue_for_provider(transfer, "VE123") }
+
+    before { Twilio::VerificationSender.client = verify_client }
+    after { Twilio::VerificationSender.client = nil }
+
+    it "keeps no code digest, because the app never saw the code" do
+      expect(verification).to have_attributes(code_digest: nil, checked_by_provider: true, provider_sid: "VE123")
+    end
+
+    it "still keeps the last four digits and the ten minute expiry" do
+      expect(verification.phone_last_four).to eq("1234")
+      expect(verification.expires_at).to be_within(5.seconds).of(10.minutes.from_now)
+    end
+
+    it "asks Twilio whether the code is right, for the sender's full number" do
+      expect(verification.verify("424242")).to eq(:ok)
+      expect(verify_client.checks).to eq([ { to: "+15550001234", code: "424242" } ])
+      expect(verification.verified_at).to be_present
+    end
+
+    it "counts a code Twilio rejects as a wrong attempt" do
+      expect(verification.verify("000000")).to eq(:invalid)
+      expect(verification.reload.attempts).to eq(1)
+    end
+
+    it "locks after three wrong codes, before Twilio's own limit of five" do
+      2.times { verification.verify("000000") }
+
+      expect(verification.verify("000000")).to eq(:locked)
+    end
+
+    it "does not ask Twilio at all once the code has expired" do
+      verification.update!(expires_at: 1.minute.ago)
+
+      expect(verification.verify("424242")).to eq(:expired)
+      expect(verify_client.checks).to be_empty
+    end
+
+    it "reports Twilio being down without spending one of the student's attempts" do
+      verify_client.failing = true
+
+      expect(verification.verify("424242")).to eq(:unavailable)
+      expect(verification.reload.attempts).to eq(0)
+    end
+  end
 end
