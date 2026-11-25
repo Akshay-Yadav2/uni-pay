@@ -37,7 +37,7 @@ RSpec.describe "Receipts API", type: :request do
 
   receipt_schema = {
     type: :object,
-    required: %w[transaction_id reference merchant amount kind created_at receipt_status],
+    required: %w[transaction_id reference merchant amount kind created_at receipt_status delivery_status],
     properties: {
       transaction_id: { type: :integer, example: 12 },
       reference: { type: :string, example: "NYU-7K2Q9XW4AB" },
@@ -46,7 +46,12 @@ RSpec.describe "Receipts API", type: :request do
       kind: { type: :string, enum: %w[redemption payment] },
       created_at: { type: :string, format: "date-time" },
       receipt_status: { type: :string, enum: %w[none pending sent failed], example: "sent" },
-      sent_at: { type: :string, format: "date-time", nullable: true }
+      sent_at: { type: :string, format: "date-time", nullable: true },
+      delivery_status: {
+        type: :string, enum: %w[unknown delivered deferred bounced dropped], nullable: true, example: "delivered",
+        description: "What SendGrid's delivery webhook last reported; null when there is no receipt"
+      },
+      delivery_status_at: { type: :string, format: "date-time", nullable: true }
     }
   }
 
@@ -60,7 +65,7 @@ RSpec.describe "Receipts API", type: :request do
       response "200", "receipts listed" do
         before do
           Receipt.create!(payment_transaction: payment, recipient_email: student.email, status: "sent",
-                          sent_at: Time.current)
+                          sent_at: Time.current, delivery_status: "delivered", delivery_status_at: Time.current)
           Transaction.create!(user: other_student, merchant: merchant, kind: "redemption", amount: 9,
                               status: "completed")
         end
@@ -70,7 +75,8 @@ RSpec.describe "Receipts API", type: :request do
         run_test! do |response|
           rows = response.parsed_body["receipts"]
           expect(rows.map { |row| row["transaction_id"] }).to eq([ payment.id ])
-          expect(rows.first).to include("merchant" => "Tandon Cafe", "receipt_status" => "sent")
+          expect(rows.first).to include("merchant" => "Tandon Cafe", "receipt_status" => "sent",
+                                        "delivery_status" => "delivered")
         end
       end
 
