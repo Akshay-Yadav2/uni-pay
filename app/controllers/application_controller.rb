@@ -17,7 +17,7 @@ class ApplicationController < ActionController::Base
 
   # The signed-in student's wallet, created empty the first time it is needed.
   def current_wallet
-    @current_wallet ||= current_user.wallet || current_user.create_wallet!(balance: 0)
+    @current_wallet ||= current_user.wallet!
   end
 
   def require_sign_in(message)

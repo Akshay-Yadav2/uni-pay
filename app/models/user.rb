@@ -72,6 +72,11 @@ class User < ApplicationRecord
     name.presence || email
   end
 
+  # The student's wallet, created empty the first time it is needed.
+  def wallet!
+    wallet || create_wallet!(balance: 0)
+  end
+
   def phone_verified?
     phone_number.present? && phone_verified_at.present?
   end
