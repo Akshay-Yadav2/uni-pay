@@ -15,9 +15,13 @@ module Twilio
     end
 
     def call
-      sid = client_issues_codes? ? start_provider_verification : send_own_code
+      sent = CodeDelivery.new(self.class.client).call(
+        to: @transfer.sender.phone_number,
+        message: ->(code) { "Your NYU Credits verification code is #{code}. It expires in 10 minutes." }
+      )
+      record_verification(sent)
       AuditLog.record!("sms.sent", user: @transfer.sender, record: @transfer,
-                       changes: { "provider_sid" => sid })
+                       changes: { "provider_sid" => sent.sid })
 
       Result.new(true, nil)
     rescue StandardError => e
@@ -28,40 +32,14 @@ module Twilio
 
     private
 
-    def client
-      self.class.client
-    end
-
-    def phone_number
-      @transfer.sender.phone_number
-    end
-
-    # Twilio Verify texts a code it made itself; the row is only created once
-    # Twilio has accepted the send, so a refusal leaves nothing behind.
-    def client_issues_codes?
-      client.respond_to?(:issues_own_codes?) && client.issues_own_codes?
-    end
-
-    def start_provider_verification
-      sid = client.start_verification(to: phone_number).sid
-      SmsVerification.issue_for_provider(@transfer, sid)
-      sid
-    end
-
-    def send_own_code
-      code = generate_code
-      verification = SmsVerification.issue_for(@transfer, code)
-
-      message = client.deliver(
-        to: phone_number,
-        body: "Your NYU Credits verification code is #{code}. It expires in 10 minutes."
-      )
-      verification.update!(provider_sid: message.sid)
-      message.sid
-    end
-
-    def generate_code
-      format("%06d", SecureRandom.random_number(1_000_000))
+    # Created only after the provider accepted the send, so a refusal leaves
+    # no verification behind.
+    def record_verification(sent)
+      if sent.code
+        SmsVerification.issue_for(@transfer, sent.code, provider_sid: sent.sid)
+      else
+        SmsVerification.issue_for_provider(@transfer, sent.sid)
+      end
     end
   end
 end

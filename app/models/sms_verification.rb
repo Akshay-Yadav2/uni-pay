@@ -5,10 +5,11 @@ class SmsVerification < ApplicationRecord
 
   validates :phone_last_four, presence: true
 
-  def self.issue_for(transfer, code)
+  def self.issue_for(transfer, code, provider_sid: nil)
     create!(
       transfer: transfer,
       code_digest: digest(code),
+      provider_sid: provider_sid,
       phone_last_four: transfer.sender.phone_number.last(4),
       expires_at: CODE_TTL.from_now
     )
