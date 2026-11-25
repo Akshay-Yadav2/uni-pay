@@ -5,6 +5,7 @@ module MessagingClients
   VERIFY_KEYS = %w[TWILIO_ACCOUNT_SID TWILIO_AUTH_TOKEN TWILIO_VERIFY_SERVICE_SID].freeze
   SMS_KEYS = %w[TWILIO_ACCOUNT_SID TWILIO_AUTH_TOKEN TWILIO_FROM_NUMBER].freeze
   SENDGRID_KEYS = %w[SENDGRID_API_KEY SENDGRID_FROM_EMAIL].freeze
+  GMAIL_KEYS = %w[GMAIL_ADDRESS GMAIL_APP_PASSWORD].freeze
   EMAIL_KEYS = %w[TWILIO_ACCOUNT_SID TWILIO_AUTH_TOKEN TWILIO_EMAIL_FROM].freeze
   EMAIL_FROM_NAME = "NYU Pay".freeze
 
@@ -52,12 +53,16 @@ module MessagingClients
                           from: env["TWILIO_FROM_NUMBER"])
   end
 
-  # SendGrid first: the spec names it, and Twilio Email on a trial only sends
-  # fixed templates.
+  # SendGrid first, as the spec names it; then Gmail SMTP for teams without a
+  # SendGrid account; Twilio Email last, since a trial only sends fixed templates.
   def self.email(env = ENV)
     if configured?(env, SENDGRID_KEYS)
       return Sendgrid::MailClient.new(api_key: env["SENDGRID_API_KEY"], from_email: env["SENDGRID_FROM_EMAIL"],
                                       from_name: EMAIL_FROM_NAME)
+    end
+    if configured?(env, GMAIL_KEYS)
+      return SmtpMailClient.gmail(address: env["GMAIL_ADDRESS"], app_password: env["GMAIL_APP_PASSWORD"],
+                                  from_name: EMAIL_FROM_NAME)
     end
     return LoggingClient.new unless configured?(env, EMAIL_KEYS)
 
