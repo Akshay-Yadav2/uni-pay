@@ -19,7 +19,9 @@ RSpec.configure do |config|
       tags: [
         { name: "Authentication", description: "Register, sign in, inspect the current user, and revoke access." },
         { name: "PayDrop", description: "Load the wallet snapshot and update device location." },
-        { name: "Transfers", description: "Send credits to another user." }
+        { name: "Transfers", description: "Send credits to another user." },
+        { name: "Transactions", description: "Wallet history and sending credits, as in spec section 2.6." },
+        { name: "Users", description: "Upgrade the signed-in student to NYU Violet VIP." }
       ],
       components: {
         securitySchemes: {
