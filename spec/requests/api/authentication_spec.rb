@@ -1,0 +1,111 @@
+require "rails_helper"
+
+RSpec.describe "API authentication", type: :request do
+  let!(:campus) { Tenant.create!(name: "NYU Tandon") }
+  let(:password) { "Password123!" }
+  let(:user) do
+    User.create!(name: "API Student", email: "student@nyu.edu", password: password, tenant: campus)
+  end
+
+  def bearer(token)
+    { "Authorization" => "Bearer #{token}" }
+  end
+
+  describe "POST /api/v1/registrations" do
+    let(:details) do
+      { name: "New Student", email: "new.student@nyu.edu", password: password,
+        password_confirmation: password, tenant_id: campus.id }
+    end
+
+    it "creates a student on the selected campus and returns a usable JWT" do
+      expect {
+        post "/api/v1/registrations", params: { user: details.merge(role: "admin", tier: "vip") }, as: :json
+      }.to change(User, :count).by(1)
+
+      expect(response).to have_http_status(:created)
+      created = User.find_by!(email: details[:email])
+      expect(created.tenant).to eq(campus)
+      expect(created.role).to eq("student")
+      expect(created.tier).to eq("free")
+      expect(ApiAccessToken.user(response.parsed_body.fetch("token"))).to eq(created)
+    end
+
+    it "rejects a missing or unknown campus without creating an account" do
+      [ nil, campus.id + 1000 ].each do |tenant_id|
+        expect {
+          post "/api/v1/registrations", params: { user: details.merge(tenant_id: tenant_id) }, as: :json
+        }.not_to change(User, :count)
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.parsed_body.dig("error", "details")).to include("Campus must be selected")
+      end
+    end
+
+    it "rejects a non-NYU email" do
+      post "/api/v1/registrations", params: { user: details.merge(email: "student@gmail.com") }, as: :json
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.parsed_body.dig("error", "code")).to eq("validation_failed")
+    end
+  end
+
+  describe "POST /api/v1/session" do
+    it "returns a JWT that authorizes /me" do
+      user
+      post "/api/v1/session", params: { netid: "student", password: password }, as: :json
+
+      expect(response).to have_http_status(:ok)
+      token = response.parsed_body.fetch("token")
+      expect(AuditLog.find_by!(event: "auth.login", user: user)).to be_present
+      get "/api/v1/me", headers: bearer(token)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body.dig("user", "id")).to eq(user.id)
+    end
+
+    it "rejects bad credentials using the shared error format" do
+      user
+      post "/api/v1/session", params: { netid: "student", password: "wrong" }, as: :json
+
+      expect(response).to have_http_status(:unauthorized)
+      expect(response.parsed_body.dig("error", "code")).to eq("invalid_credentials")
+      expect(AuditLog.find_by!(event: "auth.login_failed", user: user)).to be_present
+    end
+  end
+
+  describe "protected API requests" do
+    it "rejects a request without a JWT, even when the HTML session is signed in" do
+      user
+      post "/login", params: { email: user.email, password: password }
+      get "/api/v1/me"
+
+      expect(response).to have_http_status(:unauthorized)
+      expect(response.parsed_body.dig("error", "code")).to eq("unauthorized")
+    end
+
+    it "rejects a forged JWT" do
+      user
+      forged = JWT.encode({ sub: user.id.to_s, exp: 1.hour.from_now.to_i }, "attacker-key", "HS256")
+      get "/api/v1/me", headers: bearer(forged)
+
+      expect(response).to have_http_status(:unauthorized)
+    end
+
+    it "rejects an expired JWT" do
+      token = ApiAccessToken.issue(user: user)
+      travel 2.hours do
+        get "/api/v1/me", headers: bearer(token)
+        expect(response).to have_http_status(:unauthorized)
+      end
+    end
+
+    it "rejects the same JWT after logout" do
+      token = ApiAccessToken.issue(user: user)
+      delete "/api/v1/session", headers: bearer(token)
+
+      expect(response).to have_http_status(:no_content)
+      get "/api/v1/me", headers: bearer(token)
+      expect(response).to have_http_status(:unauthorized)
+    end
+  end
+end

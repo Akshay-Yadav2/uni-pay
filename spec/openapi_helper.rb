@@ -9,24 +9,24 @@ RSpec.configure do |config|
     "v1/swagger.yaml" => {
       openapi: "3.0.1",
       info: {
-        title: "PayDrop API",
+        title: "NYU Pay API",
         version: "v1",
-        description: "Session-authenticated JSON API used by the PayDrop React client."
+        description: "Versioned JSON API authenticated with Bearer JWTs."
       },
       servers: [
         { url: "http://localhost:3000" }
       ],
       tags: [
-        { name: "Authentication", description: "Create, inspect, and destroy the browser session." },
+        { name: "Authentication", description: "Register, sign in, inspect the current user, and revoke access." },
         { name: "PayDrop", description: "Load the wallet snapshot and update device location." },
         { name: "Transfers", description: "Send credits to another user." }
       ],
       components: {
         securitySchemes: {
-          sessionCookie: {
-            type: :apiKey,
-            in: :cookie,
-            name: "_paydrop_session"
+          bearerAuth: {
+            type: :http,
+            scheme: :bearer,
+            bearerFormat: "JWT"
           }
         },
         schemas: {
@@ -59,6 +59,14 @@ RSpec.configure do |config|
               tier: { type: :string, enum: %w[free vip], example: "vip" },
               plan_name: { type: :string, example: "NYU Violet VIP" },
               payment_id: { type: :string, example: "NXXXXXX42" }
+            }
+          },
+          AuthResponse: {
+            type: :object,
+            required: %w[user token],
+            properties: {
+              user: { "$ref" => "#/components/schemas/User" },
+              token: { type: :string, description: "Send as Authorization: Bearer <token>" }
             }
           },
           Wallet: {

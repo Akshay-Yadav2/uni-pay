@@ -27,6 +27,11 @@
   </div>
 
   <div>
+    <%= form.label :tenant_id, "Campus" %>
+    <%= form.collection_select :tenant_id, @tenants, :id, :name, { include_blank: "Select a campus" } %>
+  </div>
+
+  <div>
     <%= form.label :password, "Password" %>
     <%= form.password_field :password %>
   </div>

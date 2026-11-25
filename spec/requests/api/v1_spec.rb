@@ -27,9 +27,7 @@ RSpec.describe "PayDrop API", type: :request do
           )
         end
 
-        schema type: :object, required: %w[user], properties: {
-          user: { "$ref" => "#/components/schemas/User" }
-        }
+        schema "$ref" => "#/components/schemas/AuthResponse"
         run_test!
       end
 
@@ -41,11 +39,22 @@ RSpec.describe "PayDrop API", type: :request do
       end
     end
 
-    get "Inspect the current session" do
+    get "Inspect the current user" do
       tags "Authentication"
       produces "application/json"
+      security [ { bearerAuth: [] } ]
+
+      response "200", "signed in" do
+        let(:user) { User.create!(email: "current@nyu.edu", password: "password123") }
+        let(:Authorization) { "Bearer #{ApiAccessToken.issue(user: user)}" }
+        schema type: :object, required: %w[user], properties: {
+          user: { "$ref" => "#/components/schemas/User" }
+        }
+        run_test!
+      end
 
       response "401", "not signed in" do
+        let(:Authorization) { nil }
         schema "$ref" => "#/components/schemas/ErrorResponse"
         run_test!
       end
@@ -53,7 +62,16 @@ RSpec.describe "PayDrop API", type: :request do
 
     delete "Sign out" do
       tags "Authentication"
+      security [ { bearerAuth: [] } ]
       response "204", "signed out" do
+        let(:user) { User.create!(email: "logout@nyu.edu", password: "password123") }
+        let(:Authorization) { "Bearer #{ApiAccessToken.issue(user: user)}" }
+        run_test!
+      end
+
+      response "401", "not signed in" do
+        let(:Authorization) { nil }
+        schema "$ref" => "#/components/schemas/ErrorResponse"
         run_test!
       end
     end
@@ -63,7 +81,7 @@ RSpec.describe "PayDrop API", type: :request do
     get "Load the PayDrop wallet snapshot" do
       tags "PayDrop"
       produces "application/json"
-      security [ { sessionCookie: [] } ]
+      security [ { bearerAuth: [] } ]
 
       response "200", "snapshot loaded" do
         let!(:user) do
@@ -74,15 +92,14 @@ RSpec.describe "PayDrop API", type: :request do
           )
         end
 
-        before do
-          post "/api/v1/session", params: { netid: "snapshot", password: "password123" }
-        end
+        let(:Authorization) { "Bearer #{ApiAccessToken.issue(user: user)}" }
 
         schema "$ref" => "#/components/schemas/PaydropSnapshot"
         run_test!
       end
 
       response "401", "not signed in" do
+        let(:Authorization) { nil }
         schema "$ref" => "#/components/schemas/ErrorResponse"
         run_test!
       end
@@ -93,7 +110,7 @@ RSpec.describe "PayDrop API", type: :request do
     patch "Update the current device location" do
       tags "PayDrop"
       consumes "application/json"
-      security [ { sessionCookie: [] } ]
+      security [ { bearerAuth: [] } ]
       parameter name: :location, in: :body, required: true, schema: {
         type: :object,
         required: %w[latitude longitude],
@@ -113,14 +130,13 @@ RSpec.describe "PayDrop API", type: :request do
           )
         end
 
-        before do
-          post "/api/v1/session", params: { netid: "location", password: "password123" }
-        end
+        let(:Authorization) { "Bearer #{ApiAccessToken.issue(user: user)}" }
 
         run_test!
       end
 
       response "401", "not signed in" do
+        let(:Authorization) { nil }
         let(:location) { { latitude: 40.729513, longitude: -73.996461 } }
         schema "$ref" => "#/components/schemas/ErrorResponse"
         run_test!
@@ -133,7 +149,7 @@ RSpec.describe "PayDrop API", type: :request do
       tags "Transfers"
       consumes "application/json"
       produces "application/json"
-      security [ { sessionCookie: [] } ]
+      security [ { bearerAuth: [] } ]
       parameter name: :transfer, in: :body, required: true, schema: {
         type: :object,
         required: %w[recipient_name amount],
@@ -164,9 +180,7 @@ RSpec.describe "PayDrop API", type: :request do
           )
         end
 
-        before do
-          post "/api/v1/session", params: { netid: "sender-api", password: "password123" }
-        end
+        let(:Authorization) { "Bearer #{ApiAccessToken.issue(user: sender)}" }
 
         schema type: :object, required: %w[transfer wallet], properties: {
           transfer: {
@@ -186,6 +200,7 @@ RSpec.describe "PayDrop API", type: :request do
       end
 
       response "401", "not signed in" do
+        let(:Authorization) { nil }
         let(:transfer) { { recipient_name: "Hena Patel", amount: 25 } }
         schema "$ref" => "#/components/schemas/ErrorResponse"
         run_test!

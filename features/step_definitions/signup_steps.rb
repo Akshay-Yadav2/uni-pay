@@ -2,6 +2,7 @@
 # Step definitions for Feature 1: NYU email signup
 
 Given('I am on the signup page') do
+  Tenant.find_or_create_by!(name: 'NYU Tandon')
   visit '/signup'
 end
 
@@ -18,6 +19,7 @@ end
 When('I submit the signup form') do
   fill_in 'Name', with: 'Test Student'
   fill_in 'Confirm password', with: @signup_password.to_s
+  select 'NYU Tandon', from: 'Campus'
   click_button 'Sign up'
 end
 

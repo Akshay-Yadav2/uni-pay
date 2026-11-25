@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_06_220100) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_24_180000) do
   create_table "audit_logs", force: :cascade do |t|
     t.integer "user_id"
     t.string "event", null: false
@@ -307,6 +307,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_06_220100) do
     t.datetime "phone_verified_at"
     t.datetime "email_confirmed_at"
     t.integer "merchant_id"
+    t.integer "api_token_version", default: 0, null: false
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["merchant_id"], name: "index_users_on_merchant_id"
     t.index ["tenant_id"], name: "index_users_on_tenant_id"

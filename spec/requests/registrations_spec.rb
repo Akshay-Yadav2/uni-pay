@@ -2,12 +2,15 @@
 require "rails_helper"
 
 RSpec.describe "Student registration", type: :request do
+  let!(:campus) { Tenant.create!(name: "NYU Tandon") }
+
   describe "GET /signup" do
     it "displays the NYU student signup page" do
       get "/signup"
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("Sign up")
+      expect(response.body).to include("NYU Tandon")
     end
   end
 
@@ -18,6 +21,7 @@ RSpec.describe "Student registration", type: :request do
           user: {
             name: "Test Student",
             email: "student@nyu.edu",
+            tenant_id: campus.id,
             password: "Password123!",
             password_confirmation: "Password123!"
           }
@@ -26,6 +30,7 @@ RSpec.describe "Student registration", type: :request do
 
       expect(response).to have_http_status(:redirect)
       expect(response).to redirect_to(dashboard_path)
+      expect(User.find_by!(email: "student@nyu.edu").tenant).to eq(campus)
 
       follow_redirect!
 
@@ -35,12 +40,41 @@ RSpec.describe "Student registration", type: :request do
   end
 
   describe "POST /signup with invalid details" do
+    it "rejects a missing campus" do
+      expect {
+        post "/signup", params: {
+          user: {
+            name: "Test Student", email: "student@nyu.edu",
+            password: "Password123!", password_confirmation: "Password123!"
+          }
+        }
+      }.not_to change(User, :count)
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("Campus must be selected")
+    end
+
+    it "rejects a campus that does not exist" do
+      expect {
+        post "/signup", params: {
+          user: {
+            name: "Test Student", email: "student@nyu.edu", tenant_id: campus.id + 1000,
+            password: "Password123!", password_confirmation: "Password123!"
+          }
+        }
+      }.not_to change(User, :count)
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("Campus must be selected")
+    end
+
     it "rejects a non-NYU email address" do
       expect {
         post "/signup", params: {
           user: {
             name: "Test Student",
             email: "student@gmail.com",
+            tenant_id: campus.id,
             password: "Password123!",
             password_confirmation: "Password123!"
           }
@@ -57,6 +91,7 @@ RSpec.describe "Student registration", type: :request do
           user: {
             name: "Test Student",
             email: "student@nyu.edu",
+            tenant_id: campus.id,
             password: "",
             password_confirmation: ""
           }
@@ -79,6 +114,7 @@ RSpec.describe "Student registration", type: :request do
           user: {
             name: "Another Student",
             email: "student@nyu.edu",
+            tenant_id: campus.id,
             password: "Password456!",
             password_confirmation: "Password456!"
           }

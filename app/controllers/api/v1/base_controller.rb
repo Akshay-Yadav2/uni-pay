@@ -22,6 +22,16 @@ module Api
 
       private
 
+      # API authentication is independent of the HTML site's Rails session.
+      def current_user
+        return @api_current_user if defined?(@api_current_user)
+
+        token = request.authorization.to_s.match(/\ABearer ([^\s]+)\z/i)&.captures&.first
+        @api_current_user = token ? ApiAccessToken.user(token) : nil
+      rescue ApiAccessToken::InvalidToken
+        @api_current_user = nil
+      end
+
       def require_api_sign_in
         return if current_user
 

@@ -3,6 +3,7 @@
 require "openapi_helper"
 
 RSpec.describe "Marketplace API documentation", type: :request do
+  let(:Authorization) { @api_token ? "Bearer #{@api_token}" : nil }
   let(:tenant) { Tenant.create!(name: "API Marketplace Campus") }
 
   let(:student) do
@@ -46,6 +47,7 @@ RSpec.describe "Marketplace API documentation", type: :request do
     }, as: :json
 
     expect(response).to have_http_status(:ok)
+    @api_token = response.parsed_body.fetch("token")
   end
 
   item_schema = {
@@ -68,7 +70,7 @@ RSpec.describe "Marketplace API documentation", type: :request do
     get "Browse marketplace items" do
       tags "Marketplace"
       produces "application/json"
-      security [ { sessionCookie: [] } ]
+      security [ { bearerAuth: [] } ]
 
       description "Returns listed marketplace items belonging to the signed-in user's campus."
 
@@ -111,7 +113,7 @@ RSpec.describe "Marketplace API documentation", type: :request do
       tags "Marketplace"
       consumes "application/json"
       produces "application/json"
-      security [ { sessionCookie: [] } ]
+      security [ { bearerAuth: [] } ]
 
       description "Creates a marketplace item for the current campus. Requires an administrator."
 
@@ -211,7 +213,7 @@ RSpec.describe "Marketplace API documentation", type: :request do
     post "Redeem a marketplace reward" do
       tags "Marketplace"
       produces "application/json"
-      security [ { sessionCookie: [] } ]
+      security [ { bearerAuth: [] } ]
 
       description "Redeems an eligible reward, deducts credits, and records a wallet ledger entry."
 

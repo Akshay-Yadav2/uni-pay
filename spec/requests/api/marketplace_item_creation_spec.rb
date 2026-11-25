@@ -41,6 +41,11 @@ RSpec.describe "Marketplace Item Creation API", type: :request do
     }, as: :json
 
     expect(response).to have_http_status(:ok)
+    @api_token = response.parsed_body.fetch("token")
+  end
+
+  def auth_headers
+    @api_token ? { "Authorization" => "Bearer #{@api_token}" } : {}
   end
 
   def json_body
@@ -52,7 +57,7 @@ RSpec.describe "Marketplace Item Creation API", type: :request do
       it "rejects unauthenticated requests" do
         expect {
           post "/api/v1/marketplace_items",
-               params: valid_params, as: :json
+               params: valid_params, as: :json, headers: auth_headers
         }.not_to change(MarketplaceItem, :count)
 
         expect(response).to have_http_status(:unauthorized)
@@ -66,7 +71,7 @@ RSpec.describe "Marketplace Item Creation API", type: :request do
       it "creates a marketplace item successfully" do
         expect {
           post "/api/v1/marketplace_items",
-               params: valid_params, as: :json
+               params: valid_params, as: :json, headers: auth_headers
         }.to change(MarketplaceItem, :count).by(1)
 
         expect(response).to have_http_status(:created)
@@ -86,7 +91,7 @@ RSpec.describe "Marketplace Item Creation API", type: :request do
       it "rejects a missing marketplace item parameter" do
         expect {
           post "/api/v1/marketplace_items",
-               params: {}, as: :json
+               params: {}, as: :json, headers: auth_headers
         }.not_to change(MarketplaceItem, :count)
 
         expect(response).to have_http_status(:bad_request)
@@ -98,7 +103,7 @@ RSpec.describe "Marketplace Item Creation API", type: :request do
 
         expect {
           post "/api/v1/marketplace_items",
-               params: valid_params, as: :json
+               params: valid_params, as: :json, headers: auth_headers
         }.not_to change(MarketplaceItem, :count)
 
         expect(response).to have_http_status(:unprocessable_content)
@@ -110,7 +115,7 @@ RSpec.describe "Marketplace Item Creation API", type: :request do
 
         expect {
           post "/api/v1/marketplace_items",
-               params: valid_params, as: :json
+               params: valid_params, as: :json, headers: auth_headers
         }.not_to change(MarketplaceItem, :count)
 
         expect(response).to have_http_status(:unprocessable_content)
@@ -122,7 +127,7 @@ RSpec.describe "Marketplace Item Creation API", type: :request do
 
         expect {
           post "/api/v1/marketplace_items",
-               params: valid_params, as: :json
+               params: valid_params, as: :json, headers: auth_headers
         }.not_to change(MarketplaceItem, :count)
 
         expect(response).to have_http_status(:unprocessable_content)
@@ -133,7 +138,7 @@ RSpec.describe "Marketplace Item Creation API", type: :request do
 
         expect {
           post "/api/v1/marketplace_items",
-               params: valid_params, as: :json
+               params: valid_params, as: :json, headers: auth_headers
         }.not_to change(MarketplaceItem, :count)
 
         expect(response).to have_http_status(:unprocessable_content)
@@ -144,7 +149,7 @@ RSpec.describe "Marketplace Item Creation API", type: :request do
 
         expect {
           post "/api/v1/marketplace_items",
-               params: valid_params, as: :json
+               params: valid_params, as: :json, headers: auth_headers
         }.not_to change(MarketplaceItem, :count)
 
         expect(response).to have_http_status(:unprocessable_content)
@@ -155,7 +160,7 @@ RSpec.describe "Marketplace Item Creation API", type: :request do
 
         expect {
           post "/api/v1/marketplace_items",
-               params: valid_params, as: :json
+               params: valid_params, as: :json, headers: auth_headers
         }.to change(MarketplaceItem, :count).by(1)
 
         expect(response).to have_http_status(:created)
@@ -166,7 +171,7 @@ RSpec.describe "Marketplace Item Creation API", type: :request do
         valid_params[:marketplace_item][:tenant_id] = other_tenant.id
 
         post "/api/v1/marketplace_items",
-             params: valid_params, as: :json
+             params: valid_params, as: :json, headers: auth_headers
 
         expect(response).to have_http_status(:created)
         expect(MarketplaceItem.last.tenant).to eq(tenant)
@@ -180,7 +185,7 @@ RSpec.describe "Marketplace Item Creation API", type: :request do
       it "does not allow students to create marketplace items" do
         expect {
           post "/api/v1/marketplace_items",
-               params: valid_params, as: :json
+               params: valid_params, as: :json, headers: auth_headers
         }.not_to change(MarketplaceItem, :count)
 
         expect(response).to have_http_status(:forbidden)
@@ -190,7 +195,7 @@ RSpec.describe "Marketplace Item Creation API", type: :request do
       it "records an audit log for unauthorized creation attempts" do
         expect {
           post "/api/v1/marketplace_items",
-               params: valid_params, as: :json
+               params: valid_params, as: :json, headers: auth_headers
         }.to change {
           AuditLog.where(
             user: student,
