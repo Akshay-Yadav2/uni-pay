@@ -1,12 +1,11 @@
 module Twilio
-  # Generates a one-time code, stores its digest, and texts it to the sender.
-  #
-  # Still a work in progress:
-  #   - resend rate limiting (60s) is not written yet
+  # Texts the sender a one-time code for a transfer over the SMS threshold.
+  # With Twilio Verify (the client issues its own codes) Twilio makes and checks
+  # the code; otherwise the app generates it and keeps only a digest.
   class VerificationSender
     Result = Struct.new(:ok?, :error)
 
-    # Injected by the test suite and by config/initializers in real environments.
+    # Set by config/initializers/messaging_clients.rb; tests inject fakes.
     class << self
       attr_accessor :client
     end

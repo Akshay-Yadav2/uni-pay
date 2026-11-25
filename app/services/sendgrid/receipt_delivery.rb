@@ -1,13 +1,9 @@
 module Sendgrid
-  # Hands a rendered receipt to the SendGrid v3 Mail Send endpoint and records
-  # the outcome on the Receipt row.
-  #
-  # Unfinished:
-  #   - we still render through ActionMailer; moving to a SendGrid dynamic
-  #     template (template_id + dynamic_template_data) is the next step
-  #   - retry/backoff lives in the job for now, not here
+  # Renders a receipt with ActionMailer, hands it to the email client (SendGrid,
+  # Twilio Email, or the logging fallback) and records the outcome on the
+  # Receipt row.
   class ReceiptDelivery
-    # Injected by the test suite and by config/initializers in real environments.
+    # Set by config/initializers/messaging_clients.rb; tests inject fakes.
     class << self
       attr_accessor :client
     end
