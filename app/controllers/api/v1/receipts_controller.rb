@@ -39,7 +39,9 @@ module Api
           kind: payment.kind,
           created_at: payment.created_at.iso8601,
           receipt_status: latest&.status || "none",
-          sent_at: latest&.sent_at&.iso8601
+          sent_at: latest&.sent_at&.iso8601,
+          delivery_status: latest&.delivery_status,
+          delivery_status_at: latest&.delivery_status_at&.iso8601
         }
       end
     end

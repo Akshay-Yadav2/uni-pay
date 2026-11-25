@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe "SendGrid event webhook", type: :request do
-  let(:signing_key) { "test-signing-key" }
+  let(:signer) { Sendgrid::EventSigner.generate }
   let(:tenant) { Tenant.create!(name: "NYU Tandon") }
   let(:student) { User.create!(email: "rs10248@nyu.edu", password: "password123", tenant: tenant) }
   let(:merchant) { Merchant.create!(tenant: tenant, name: "Tandon Cafe") }
@@ -13,8 +13,8 @@ RSpec.describe "SendGrid event webhook", type: :request do
                     provider_message_id: "msg-abc-123", sent_at: Time.current)
   end
 
-  before { Sendgrid::SignatureVerifier.signing_key = signing_key }
-  after { Sendgrid::SignatureVerifier.signing_key = nil }
+  before { Sendgrid::SignatureVerifier.public_key = signer.public_key }
+  after { Sendgrid::SignatureVerifier.public_key = nil }
 
   def events(type = "delivered", message_id = "msg-abc-123")
     [ { "sg_message_id" => message_id, "event" => type, "email" => "rs10248@nyu.edu",
@@ -28,10 +28,17 @@ RSpec.describe "SendGrid event webhook", type: :request do
     unless signature.nil?
       headers["HTTP_X_TWILIO_EMAIL_EVENT_WEBHOOK_TIMESTAMP"] = timestamp.to_i.to_s
       headers["HTTP_X_TWILIO_EMAIL_EVENT_WEBHOOK_SIGNATURE"] =
-        signature == :valid ? OpenSSL::HMAC.hexdigest("SHA256", signing_key, "#{timestamp.to_i}#{body}") : signature
+        signature == :valid ? signer.sign(body, timestamp.to_i) : signature
     end
 
     post webhooks_sendgrid_events_path, params: body, headers: headers
+  end
+
+  it "matches SendGrid's sg_message_id, which adds a filter suffix to the X-Message-Id it sent" do
+    post_events(events("delivered", "msg-abc-123.filterdrecv-5bd68b8c9-2n4f8-1-6564E3B1-6.0"))
+
+    expect(response).to have_http_status(:ok)
+    expect(receipt.reload.delivery_status).to eq("delivered")
   end
 
   it "accepts a correctly signed event and records the delivery status" do

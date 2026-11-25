@@ -106,6 +106,16 @@ Then('I should see {string} on the wallet page') do |text|
   expect(page).to have_content(text)
 end
 
+Then('that student should see {string} on the receipts page') do |text|
+  visit new_user_session_path
+  fill_in 'Email', with: @user.email
+  fill_in 'Password', with: 'password'
+  click_button 'Log in'
+
+  visit receipts_path
+  expect(page).to have_content(text)
+end
+
 Then('no receipt should have changed') do
   expect(Receipt.where.not(delivery_status: 'unknown')).to be_empty
 end
