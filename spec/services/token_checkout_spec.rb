@@ -53,7 +53,7 @@ RSpec.describe TokenCheckout do
       expect(payment).to have_attributes(amount: 50, status: "completed", merchant: merchant, user: student)
     end
 
-    it "has no payment and no error code on success" do
+    it "has no error code on success" do
       RedemptionToken.create!(user: student, code: "VALID123", amount: 50)
 
       expect(scan("VALID123").code).to be_nil
