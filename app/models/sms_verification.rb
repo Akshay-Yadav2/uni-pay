@@ -1,11 +1,9 @@
 class SmsVerification < ApplicationRecord
-  MAX_ATTEMPTS = 3
-  CODE_TTL = 10.minutes
+  include OneTimeCode
 
   belongs_to :transfer
 
-  validates :phone_last_four, :expires_at, presence: true
-  validates :code_digest, presence: true, unless: :checked_by_provider?
+  validates :phone_last_four, presence: true
 
   def self.issue_for(transfer, code)
     create!(
@@ -27,40 +25,8 @@ class SmsVerification < ApplicationRecord
     )
   end
 
-  def self.digest(code)
-    Digest::SHA256.hexdigest("#{code}#{Rails.application.secret_key_base}")
-  end
-
-  def expired?
-    expires_at.past?
-  end
-
-  def locked?
-    attempts >= MAX_ATTEMPTS
-  end
-
-  def verify(code)
-    return :locked if locked?
-    return :expired if expired?
-
-    if code_matches?(code)
-      update!(verified_at: Time.current)
-      :ok
-    else
-      increment!(:attempts)
-      locked? ? :locked : :invalid
-    end
-  rescue Twilio::VerifyClient::DeliveryError
-    # Twilio being down is not the student's mistake, so no attempt is spent.
-    :unavailable
-  end
-
-  def code_matches?(code)
-    if checked_by_provider?
-      Twilio::VerificationSender.client.check_code(to: transfer.sender.phone_number, code: code)
-    else
-      ActiveSupport::SecurityUtils.secure_compare(code_digest, self.class.digest(code))
-    end
+  def code_destination
+    transfer.sender.phone_number
   end
 
   def masked_destination
