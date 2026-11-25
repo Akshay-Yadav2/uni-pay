@@ -34,6 +34,7 @@ Rails.application.routes.draw do
         end
       end
       resources :audit_logs, only: [ :index, :show ]
+      resources :receipts, only: [ :index, :create ]
       resources :marketplace_items, only: [ :index, :create ] do
         resource :redemption, only: [ :create ], controller: "marketplace_redemptions"
       end
