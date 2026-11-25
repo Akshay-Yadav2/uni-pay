@@ -2,6 +2,7 @@
 # Step definitions for Feature 1: NYU email signup
 
 Given('I am on the signup page') do
+  Tenant.find_or_create_by!(name: 'NYU Tandon')
   visit '/signup'
 end
 
@@ -18,11 +19,13 @@ end
 When('I submit the signup form') do
   fill_in 'Name', with: 'Test Student'
   fill_in 'Confirm password', with: @signup_password.to_s
+  select 'NYU Tandon', from: 'Campus'
   click_button 'Sign up'
 end
 
-Then('I should be redirected to the dashboard') do
+Then('I should be redirected to the dashboard with campus approval pending') do
   expect(page).to have_current_path('/dashboard')
+  expect(page).to have_content('Your request to join NYU Tandon is pending approval')
 end
 
 When('I leave the email field empty') do

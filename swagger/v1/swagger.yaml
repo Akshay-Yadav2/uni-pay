@@ -1,24 +1,24 @@
 ---
 openapi: 3.0.1
 info:
-  title: PayDrop API
+  title: NYU Pay API
   version: v1
-  description: Session-authenticated JSON API used by the PayDrop React client.
+  description: Versioned JSON API authenticated with Bearer JWTs.
 servers:
 - url: http://localhost:3000
 tags:
 - name: Authentication
-  description: Create, inspect, and destroy the browser session.
+  description: Register, sign in, inspect the current user, and revoke access.
 - name: PayDrop
   description: Load the wallet snapshot and update device location.
 - name: Transfers
   description: Send credits to another user.
 components:
   securitySchemes:
-    sessionCookie:
-      type: apiKey
-      in: cookie
-      name: _paydrop_session
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
   schemas:
     ErrorResponse:
       type: object
@@ -75,6 +75,29 @@ components:
         payment_id:
           type: string
           example: NXXXXXX42
+    AuthResponse:
+      type: object
+      required:
+      - user
+      - token
+      properties:
+        user:
+          "$ref": "#/components/schemas/User"
+        token:
+          type: string
+          description: 'Send as Authorization: Bearer <token>'
+    RegistrationResponse:
+      type: object
+      required:
+      - user
+      - status
+      properties:
+        user:
+          "$ref": "#/components/schemas/User"
+        status:
+          type: string
+          enum:
+          - pending_campus_approval
     Wallet:
       type: object
       required:
@@ -156,13 +179,93 @@ components:
           items:
             "$ref": "#/components/schemas/Recipient"
 paths:
+  "/api/v1/registrations":
+    post:
+      summary: Register a student
+      tags:
+      - Authentication
+      description: Creates an account with a campus request. An administrator must
+        approve the campus before login.
+      parameters: []
+      responses:
+        '201':
+          description: account created; campus approval pending
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/RegistrationResponse"
+        '422':
+          description: registration rejected
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - user
+              properties:
+                user:
+                  type: object
+                  required:
+                  - email
+                  - password
+                  - password_confirmation
+                  - tenant_id
+                  properties:
+                    name:
+                      type: string
+                      example: New Student
+                    email:
+                      type: string
+                      format: email
+                      example: student@nyu.edu
+                    password:
+                      type: string
+                      format: password
+                    password_confirmation:
+                      type: string
+                      format: password
+                    tenant_id:
+                      type: integer
+                      example: 1
+                      description: Campus requested for administrator approval
+        required: true
+  "/api/v1/me":
+    get:
+      summary: Get the signed-in user
+      tags:
+      - Authentication
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: signed in
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - user
+                properties:
+                  user:
+                    "$ref": "#/components/schemas/User"
+        '401':
+          description: not signed in
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
   "/api/v1/marketplace_items":
     get:
       summary: Browse marketplace items
       tags:
       - Marketplace
       security:
-      - sessionCookie: []
+      - bearerAuth: []
       description: Returns listed marketplace items belonging to the signed-in user's
         campus.
       parameters:
@@ -223,7 +326,7 @@ paths:
       tags:
       - Marketplace
       security:
-      - sessionCookie: []
+      - bearerAuth: []
       description: Creates a marketplace item for the current campus. Requires an
         administrator.
       parameters: []
@@ -318,7 +421,7 @@ paths:
       tags:
       - Marketplace
       security:
-      - sessionCookie: []
+      - bearerAuth: []
       description: Redeems an eligible reward, deducts credits, and records a wallet
         ledger entry.
       parameters:
@@ -404,14 +507,15 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                required:
-                - user
-                properties:
-                  user:
-                    "$ref": "#/components/schemas/User"
+                "$ref": "#/components/schemas/AuthResponse"
         '401':
           description: invalid credentials
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '403':
+          description: campus approval pending
           content:
             application/json:
               schema:
@@ -434,10 +538,23 @@ paths:
                   example: password123
         required: true
     get:
-      summary: Inspect the current session
+      summary: Inspect the current user
       tags:
       - Authentication
+      security:
+      - bearerAuth: []
       responses:
+        '200':
+          description: signed in
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - user
+                properties:
+                  user:
+                    "$ref": "#/components/schemas/User"
         '401':
           description: not signed in
           content:
@@ -448,16 +565,20 @@ paths:
       summary: Sign out
       tags:
       - Authentication
+      security:
+      - bearerAuth: []
       responses:
         '204':
           description: signed out
+        '401':
+          description: not signed in
   "/api/v1/paydrop":
     get:
       summary: Load the PayDrop wallet snapshot
       tags:
       - PayDrop
       security:
-      - sessionCookie: []
+      - bearerAuth: []
       responses:
         '200':
           description: snapshot loaded
@@ -477,7 +598,7 @@ paths:
       tags:
       - PayDrop
       security:
-      - sessionCookie: []
+      - bearerAuth: []
       parameters: []
       responses:
         '204':
@@ -508,7 +629,7 @@ paths:
       tags:
       - Transfers
       security:
-      - sessionCookie: []
+      - bearerAuth: []
       parameters: []
       responses:
         '201':

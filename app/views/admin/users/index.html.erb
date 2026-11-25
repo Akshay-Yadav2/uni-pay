@@ -2,6 +2,19 @@
 
 <h1>Manage users</h1>
 
+<h2>Campus requests</h2>
+<p>Check each student's campus eligibility before approving the request.</p>
+<ul id="campus-requests">
+  <% @pending_users.each do |user| %>
+    <li>
+      <%= user.display_name %> (<%= user.email %>) requests <%= user.requested_tenant.name %>
+      <%= button_to "Approve campus", approve_campus_admin_user_path(user), method: :patch %>
+    </li>
+  <% end %>
+</ul>
+
+<h2>Current users</h2>
+
 <ul id="user-list">
   <% @users.each do |user| %>
     <li>

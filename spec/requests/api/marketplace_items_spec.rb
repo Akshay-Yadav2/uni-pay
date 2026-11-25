@@ -29,6 +29,11 @@ RSpec.describe "Marketplace Items API", type: :request do
     }, as: :json
 
     expect(response).to have_http_status(:ok)
+    @api_token = response.parsed_body.fetch("token")
+  end
+
+  def auth_headers
+    @api_token ? { "Authorization" => "Bearer #{@api_token}" } : {}
   end
 
   def create_item(tenant:, name:, cost:, tier: nil, listed: true)
@@ -47,7 +52,7 @@ RSpec.describe "Marketplace Items API", type: :request do
 
   describe "GET /api/v1/marketplace_items" do
     it "rejects unauthenticated requests" do
-      get "/api/v1/marketplace_items", as: :json
+      get "/api/v1/marketplace_items", as: :json, headers: auth_headers
 
       expect(response).to have_http_status(:unauthorized)
       expect(json_body["error"]["code"]).to eq("unauthorized")
@@ -64,7 +69,7 @@ RSpec.describe "Marketplace Items API", type: :request do
           tier: "free"
         )
 
-        get "/api/v1/marketplace_items", as: :json
+        get "/api/v1/marketplace_items", as: :json, headers: auth_headers
 
         expect(response).to have_http_status(:ok)
         expect(json_body["items"]).to include(
@@ -86,7 +91,7 @@ RSpec.describe "Marketplace Items API", type: :request do
           listed: false
         )
 
-        get "/api/v1/marketplace_items", as: :json
+        get "/api/v1/marketplace_items", as: :json, headers: auth_headers
 
         expect(response).to have_http_status(:ok)
         expect(json_body["items"]).to be_empty
@@ -99,14 +104,14 @@ RSpec.describe "Marketplace Items API", type: :request do
           cost: 150
         )
 
-        get "/api/v1/marketplace_items", as: :json
+        get "/api/v1/marketplace_items", as: :json, headers: auth_headers
 
         expect(response).to have_http_status(:ok)
         expect(json_body["items"]).to be_empty
       end
 
       it "returns an empty catalog when no items exist" do
-        get "/api/v1/marketplace_items", as: :json
+        get "/api/v1/marketplace_items", as: :json, headers: auth_headers
 
         expect(response).to have_http_status(:ok)
         expect(json_body["items"]).to eq([])
@@ -119,7 +124,7 @@ RSpec.describe "Marketplace Items API", type: :request do
           cost: 25
         )
 
-        get "/api/v1/marketplace_items", as: :json
+        get "/api/v1/marketplace_items", as: :json, headers: auth_headers
 
         expect(response).to have_http_status(:ok)
         expect(json_body["items"].first["required_tier"]).to be_nil
@@ -143,7 +148,7 @@ RSpec.describe "Marketplace Items API", type: :request do
 
         get "/api/v1/marketplace_items",
             params: { tier: "free" },
-            as: :json
+            as: :json, headers: auth_headers
 
         expect(response).to have_http_status(:ok)
 
@@ -163,7 +168,7 @@ RSpec.describe "Marketplace Items API", type: :request do
 
         get "/api/v1/marketplace_items",
             params: { tier: "vip" },
-            as: :json
+            as: :json, headers: auth_headers
 
         expect(response).to have_http_status(:ok)
         expect(json_body["items"]).to be_empty
@@ -177,7 +182,7 @@ RSpec.describe "Marketplace Items API", type: :request do
           tier: "vip"
         )
 
-        get "/api/v1/marketplace_items", as: :json
+        get "/api/v1/marketplace_items", as: :json, headers: auth_headers
 
         expect(response).to have_http_status(:ok)
         expect(json_body["items"].first["name"]).to eq("VIP Hoodie")
@@ -196,7 +201,7 @@ RSpec.describe "Marketplace Items API", type: :request do
           tier: "vip"
         )
 
-        get "/api/v1/marketplace_items", as: :json
+        get "/api/v1/marketplace_items", as: :json, headers: auth_headers
 
         expect(response).to have_http_status(:ok)
         expect(json_body["items"].first["name"]).to eq("VIP Hoodie")

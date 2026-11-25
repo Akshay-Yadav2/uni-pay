@@ -11,6 +11,7 @@ class User < ApplicationRecord
   normalizes :email, with: ->(email) { email.strip.downcase }
 
   belongs_to :tenant, optional: true
+  belongs_to :requested_tenant, class_name: "Tenant", optional: true
   belongs_to :merchant, optional: true
   has_one :wallet, dependent: :destroy
   has_one :paydrop_presence, dependent: :destroy
@@ -58,6 +59,10 @@ class User < ApplicationRecord
 
   def admin?
     role == "admin"
+  end
+
+  def campus_approval_pending?
+    tenant_id.nil? && requested_tenant_id.present?
   end
 
   # Moderators help admins by handling disputes, without the rest of the admin pages.

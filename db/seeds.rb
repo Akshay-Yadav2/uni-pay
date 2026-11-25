@@ -7,3 +7,7 @@
 #   ["Action", "Comedy", "Drama", "Horror"].each do |genre_name|
 #     MovieGenre.find_or_create_by!(name: genre_name)
 #   end
+
+[ "NYU Tandon", "NYU CAS", "NYU Stern", "NYU Abu Dhabi" ].each do |campus_name|
+  Tenant.find_or_create_by!(name: campus_name)
+end

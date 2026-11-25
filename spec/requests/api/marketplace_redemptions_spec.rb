@@ -32,6 +32,11 @@ RSpec.describe "Marketplace Redemption API", type: :request do
     }, as: :json
 
     expect(response).to have_http_status(:ok)
+    @api_token = response.parsed_body.fetch("token")
+  end
+
+  def auth_headers
+    @api_token ? { "Authorization" => "Bearer #{@api_token}" } : {}
   end
 
   def json_body
@@ -40,7 +45,7 @@ RSpec.describe "Marketplace Redemption API", type: :request do
 
   def redeem(item)
     post "/api/v1/marketplace_items/#{item.id}/redemption",
-         as: :json
+         as: :json, headers: auth_headers
   end
 
   describe "POST /api/v1/marketplace_items/:marketplace_item_id/redemption" do
@@ -185,7 +190,7 @@ RSpec.describe "Marketplace Redemption API", type: :request do
 
       it "returns not found for a nonexistent reward" do
         post "/api/v1/marketplace_items/999999/redemption",
-             as: :json
+             as: :json, headers: auth_headers
 
         expect(response).to have_http_status(:not_found)
         expect(json_body["error"]["code"]).to eq("not_found")
