@@ -15,7 +15,7 @@ RSpec.describe "Student registration", type: :request do
   end
 
   describe "POST /signup" do
-    it "creates an account with valid NYU student details" do
+    it "creates an account that waits for campus approval" do
       expect {
         post "/signup", params: {
           user: {
@@ -30,12 +30,17 @@ RSpec.describe "Student registration", type: :request do
 
       expect(response).to have_http_status(:redirect)
       expect(response).to redirect_to(dashboard_path)
-      expect(User.find_by!(email: "student@nyu.edu").tenant).to eq(campus)
+      student = User.find_by!(email: "student@nyu.edu")
+      expect(student.tenant).to be_nil
+      expect(student.requested_tenant).to eq(campus)
 
       follow_redirect!
 
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include("Welcome, Test Student!")
+      expect(response.body).to include("Your request to join NYU Tandon is pending approval")
+
+      get marketplace_items_path
+      expect(response).to redirect_to(dashboard_path)
     end
   end
 

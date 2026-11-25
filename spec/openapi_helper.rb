@@ -69,6 +69,14 @@ RSpec.configure do |config|
               token: { type: :string, description: "Send as Authorization: Bearer <token>" }
             }
           },
+          RegistrationResponse: {
+            type: :object,
+            required: %w[user status],
+            properties: {
+              user: { "$ref" => "#/components/schemas/User" },
+              status: { type: :string, enum: [ "pending_campus_approval" ] }
+            }
+          },
           Wallet: {
             type: :object,
             required: %w[balance daily_limit remaining_daily_allowance],

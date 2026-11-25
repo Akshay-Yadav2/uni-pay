@@ -16,7 +16,8 @@ class SessionsController < ApplicationController
       reset_session
       session[:user_id] = user.id
       AuditLog.record!("auth.login", user: user)
-      redirect_to "/dashboard", notice: "Signed in successfully."
+      notice = user.campus_approval_pending? ? "Your campus request is pending approval." : "Signed in successfully."
+      redirect_to "/dashboard", notice: notice
     else
       log_failed_login(user)
       flash.now[:alert] = "Invalid email or password"

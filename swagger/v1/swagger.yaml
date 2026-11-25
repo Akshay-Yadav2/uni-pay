@@ -86,6 +86,18 @@ components:
         token:
           type: string
           description: 'Send as Authorization: Bearer <token>'
+    RegistrationResponse:
+      type: object
+      required:
+      - user
+      - status
+      properties:
+        user:
+          "$ref": "#/components/schemas/User"
+        status:
+          type: string
+          enum:
+          - pending_campus_approval
     Wallet:
       type: object
       required:
@@ -172,14 +184,16 @@ paths:
       summary: Register a student
       tags:
       - Authentication
+      description: Creates an account with a campus request. An administrator must
+        approve the campus before login.
       parameters: []
       responses:
         '201':
-          description: account created
+          description: account created; campus approval pending
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/AuthResponse"
+                "$ref": "#/components/schemas/RegistrationResponse"
         '422':
           description: registration rejected
           content:
@@ -218,6 +232,7 @@ paths:
                     tenant_id:
                       type: integer
                       example: 1
+                      description: Campus requested for administrator approval
         required: true
   "/api/v1/me":
     get:
@@ -495,6 +510,12 @@ paths:
                 "$ref": "#/components/schemas/AuthResponse"
         '401':
           description: invalid credentials
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '403':
+          description: campus approval pending
           content:
             application/json:
               schema:

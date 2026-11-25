@@ -33,6 +33,7 @@ en:
     attributes:
       user:
         tenant: "Campus"
+        requested_tenant: "Campus"
     errors:
       models:
         paydrop_request:

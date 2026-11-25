@@ -3,4 +3,8 @@
 
 <p>Welcome, <%= current_user.display_name %>!</p>
 
-<p>Your NYU student account is ready.</p>
+<% if current_user.campus_approval_pending? %>
+  <p>Your request to join <%= current_user.requested_tenant.name %> is pending approval. You can use campus features once an administrator approves it.</p>
+<% else %>
+  <p>Your NYU student account is ready.</p>
+<% end %>

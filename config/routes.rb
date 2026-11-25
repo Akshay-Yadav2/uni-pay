@@ -56,7 +56,9 @@ Rails.application.routes.draw do
   # Campus admin pages
   namespace :admin do
     resources :tenants, only: [ :index, :new, :create ]
-    resources :users, only: [ :index, :edit, :update ]
+    resources :users, only: [ :index, :edit, :update ] do
+      patch :approve_campus, on: :member
+    end
     resource :system_parameters, only: [ :edit, :update ]
     resources :wallets, only: [ :index, :show ]
     resources :audit_logs, only: [ :index, :show ]

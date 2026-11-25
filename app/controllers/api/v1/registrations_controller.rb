@@ -8,7 +8,7 @@ module Api
 
         if registration.save
           user = registration.user
-          render json: { user: user_payload(user), token: ApiAccessToken.issue(user: user) }, status: :created
+          render json: { user: user_payload(user), status: "pending_campus_approval" }, status: :created
         else
           render_api_error(
             "Account could not be created",

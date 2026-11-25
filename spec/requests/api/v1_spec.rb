@@ -37,6 +37,16 @@ RSpec.describe "PayDrop API", type: :request do
         schema "$ref" => "#/components/schemas/ErrorResponse"
         run_test!
       end
+
+      response "403", "campus approval pending" do
+        let(:campus) { Tenant.create!(name: "NYU Tandon") }
+        let!(:user) do
+          User.create!(email: "pending@nyu.edu", password: "password123", requested_tenant: campus)
+        end
+        let(:credentials) { { netid: "pending", password: "password123" } }
+        schema "$ref" => "#/components/schemas/ErrorResponse"
+        run_test!
+      end
     end
 
     get "Inspect the current user" do

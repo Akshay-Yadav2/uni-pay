@@ -23,8 +23,9 @@ When('I submit the signup form') do
   click_button 'Sign up'
 end
 
-Then('I should be redirected to the dashboard') do
+Then('I should be redirected to the dashboard with campus approval pending') do
   expect(page).to have_current_path('/dashboard')
+  expect(page).to have_content('Your request to join NYU Tandon is pending approval')
 end
 
 When('I leave the email field empty') do
