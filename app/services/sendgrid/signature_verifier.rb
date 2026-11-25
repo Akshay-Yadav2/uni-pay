@@ -18,6 +18,16 @@ module Sendgrid
       def public_key
         @public_key || ENV.fetch("SENDGRID_WEBHOOK_PUBLIC_KEY", nil)
       end
+
+      # Trusts another key for the length of the block, then puts back exactly
+      # what was injected before (used by the feature 18 demo task).
+      def using_public_key(key)
+        previous = @public_key
+        @public_key = key
+        yield
+      ensure
+        @public_key = previous
+      end
     end
 
     def initialize(payload:, signature:, timestamp:)

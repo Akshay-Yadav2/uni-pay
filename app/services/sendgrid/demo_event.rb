@@ -53,7 +53,7 @@ module Sendgrid
       body = events.to_json
       timestamp = Time.current.to_i.to_s
 
-      with_public_key(signer.public_key) do
+      SignatureVerifier.using_public_key(signer.public_key) do
         response = Rack::MockRequest.new(Rails.application).post(
           "/webhooks/sendgrid/events",
           input: body,
@@ -64,14 +64,6 @@ module Sendgrid
         )
         response.status
       end
-    end
-
-    def with_public_key(key)
-      previous = SignatureVerifier.instance_variable_get(:@public_key)
-      SignatureVerifier.public_key = key
-      yield
-    ensure
-      SignatureVerifier.public_key = previous
     end
 
     def summary(receipt, status)
