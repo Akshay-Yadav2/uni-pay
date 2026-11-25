@@ -9,6 +9,7 @@ Rails.application.routes.draw do
   namespace :api do
     namespace :v1 do
       resource :session, only: [ :show, :create, :destroy ], controller: "sessions"
+      resource :wallet, only: [ :show ]
       get "me", to: "sessions#show"
       resources :registrations, only: [ :create ]
       resource :paydrop, only: [ :show ], controller: "paydrop" do
