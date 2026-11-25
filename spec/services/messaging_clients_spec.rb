@@ -36,6 +36,18 @@ RSpec.describe MessagingClients do
       expect(described_class.email(configured.merge(sendgrid))).to be_a(Sendgrid::MailClient)
     end
 
+    it "uses Gmail SMTP when an address and app password are set" do
+      gmail = { "GMAIL_ADDRESS" => "nyupay.demo@gmail.com", "GMAIL_APP_PASSWORD" => "abcdefghijklmnop" }
+
+      expect(described_class.email(configured.merge(gmail))).to be_a(SmtpMailClient)
+    end
+
+    it "still prefers SendGrid over Gmail when both are set" do
+      gmail = { "GMAIL_ADDRESS" => "nyupay.demo@gmail.com", "GMAIL_APP_PASSWORD" => "abcdefghijklmnop" }
+
+      expect(described_class.email(configured.merge(sendgrid).merge(gmail))).to be_a(Sendgrid::MailClient)
+    end
+
     it "does not use SendGrid without a verified sender address" do
       expect(described_class.email(configured.merge(sendgrid.except("SENDGRID_FROM_EMAIL"))))
         .to be_a(Twilio::EmailClient)
