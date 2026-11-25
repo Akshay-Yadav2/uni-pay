@@ -5,7 +5,7 @@ module Admin
 
     # GET /admin/wallets
     def index
-      @wallets = Wallet.for_tenant(current_user.tenant).includes(:user).order("users.name")
+      @wallets = Wallet.campus_directory(current_user.tenant)
     end
 
     # GET /admin/wallets/:id
