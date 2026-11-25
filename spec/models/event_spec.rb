@@ -84,4 +84,22 @@ RSpec.describe Event, type: :model do
       expect(tandon_student.wallet.reload.balance).to eq(75)
     end
   end
+
+  describe "#checkin_status_for" do
+    let(:tandon) { Tenant.create!(name: "NYU Tandon") }
+    let(:student) { User.create!(email: "status@nyu.edu", password: "password123", tenant: tandon) }
+
+    it "is available when the student can still claim" do
+      expect(build_event(tenant: tandon).checkin_status_for(student)).to eq(:available)
+    end
+
+    it "explains why the student cannot claim" do
+      expect(build_event(tenant: Tenant.create!(name: "NYU Stern")).checkin_status_for(student)).to eq(:other_tenant)
+      expect(build_event(checkin_closes_at: 1.minute.ago).checkin_status_for(student)).to eq(:closed)
+
+      event = build_event.tap(&:save!)
+      EventCheckin.create!(user: student, event: event)
+      expect(event.checkin_status_for(student)).to eq(:already_checked_in)
+    end
+  end
 end

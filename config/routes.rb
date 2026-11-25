@@ -10,6 +10,8 @@ Rails.application.routes.draw do
     namespace :v1 do
       resource :session, only: [ :show, :create, :destroy ], controller: "sessions"
       resource :wallet, only: [ :show ]
+      get "checkins/:token", to: "checkins#show", as: :checkin
+      post "checkins/:token", to: "checkins#create"
       get "me", to: "sessions#show"
       resources :registrations, only: [ :create ]
       resource :paydrop, only: [ :show ], controller: "paydrop" do

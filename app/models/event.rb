@@ -30,12 +30,21 @@ class Event < ApplicationRecord
     event_checkins.exists?(user: user)
   end
 
-  # Records the check-in and pays the credits.
-  # Returns :checked_in, :other_tenant, :already_checked_in or :closed.
-  def check_in!(user)
+  # Whether the user can claim this event right now:
+  # :available, :other_tenant, :already_checked_in or :closed.
+  def checkin_status_for(user)
     return :other_tenant unless open_to?(user)
     return :already_checked_in if checked_in?(user)
     return :closed unless checkin_open?
+
+    :available
+  end
+
+  # Records the check-in and pays the credits.
+  # Returns :checked_in, or the reason it could not (see checkin_status_for).
+  def check_in!(user)
+    status = checkin_status_for(user)
+    return status unless status == :available
 
     wallet = user.wallet!
     transaction do

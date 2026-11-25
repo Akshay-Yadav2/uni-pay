@@ -1732,6 +1732,122 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/ErrorResponse"
+  "/api/v1/checkins/{token}":
+    parameters:
+    - name: token
+      in: path
+      description: The check-in token from the event's QR code.
+      required: true
+      schema:
+        type: string
+    get:
+      summary: Look up an event from its QR code
+      tags:
+      - Event check-in
+      security:
+      - bearerAuth: []
+      description: status is available, already_checked_in, closed or other_campus.
+      responses:
+        '200':
+          description: event found
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - event
+                - status
+                properties:
+                  event:
+                    type: object
+                    required:
+                    - title
+                    - credit_amount
+                    - campus
+                    - checkin_closes_at
+                    properties:
+                      title:
+                        type: string
+                        example: HackNYU
+                      credit_amount:
+                        type: integer
+                        example: 25
+                      campus:
+                        type: string
+                        nullable: true
+                        example: NYU Tandon
+                      checkin_closes_at:
+                        type: string
+                        format: date-time
+                  status:
+                    type: string
+                    enum:
+                    - available
+                    - already_checked_in
+                    - closed
+                    - other_campus
+        '404':
+          description: invalid QR code
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+    post:
+      summary: Claim the event's credits
+      tags:
+      - Event check-in
+      security:
+      - bearerAuth: []
+      responses:
+        '201':
+          description: credits claimed
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - checkin
+                properties:
+                  checkin:
+                    type: object
+                    required:
+                    - event_title
+                    - credits_earned
+                    - balance
+                    properties:
+                      event_title:
+                        type: string
+                        example: HackNYU
+                      credits_earned:
+                        type: integer
+                        example: 25
+                      balance:
+                        type: integer
+                        example: 125
+        '409':
+          description: already checked in
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '422':
+          description: check-in closed
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '403':
+          description: event belongs to another campus
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '401':
+          description: not signed in
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
   "/api/v1/paydrop":
     get:
       summary: Load the PayDrop wallet snapshot
