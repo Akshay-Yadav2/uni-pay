@@ -83,7 +83,7 @@ RSpec.describe "Transfers", type: :request do
 
       post transfers_path, params: { transfer: { recipient_name: "Hena Patel", amount: 400 } }
 
-      expect(response).to redirect_to(profile_path)
+      expect(response).to redirect_to(new_phone_verification_path)
       expect(flash[:alert]).to eq("Verify a phone number before sending large transfers.")
       expect(sms_client.messages).to be_empty
     end
