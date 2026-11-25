@@ -39,12 +39,10 @@ module Api
 
       private
 
+      # The API calls the tenant a campus.
       def checkin_status
-        return "other_campus" unless @event.open_to?(current_user)
-        return "already_checked_in" if @event.checked_in?(current_user)
-        return "closed" unless @event.checkin_open?
-
-        "available"
+        status = @event.checkin_status_for(current_user)
+        status == :other_tenant ? "other_campus" : status.to_s
       end
 
       def find_event
