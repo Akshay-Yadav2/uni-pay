@@ -15,9 +15,22 @@ Rails.application.routes.draw do
       resource :paydrop, only: [ :show ], controller: "paydrop" do
         patch "location", action: :update_location, on: :member
       end
-      resources :transfers, only: [ :create ]
+      resources :transfers, only: [ :create ] do
+        resources :disputes, only: [ :create ], controller: "transfer_disputes"
+      end
       resources :transactions, only: [ :index, :create ]
       resources :users, only: [ :update ]
+      resources :paydrop_requests, only: [ :create, :show ] do
+        get :incoming, on: :collection
+        post :confirm, on: :member
+      end
+      resources :disputes, only: [ :index ] do
+        member do
+          post :reverse
+          post :reject
+        end
+      end
+      resources :audit_logs, only: [ :index, :show ]
       resources :marketplace_items, only: [ :index, :create ] do
         resource :redemption, only: [ :create ], controller: "marketplace_redemptions"
       end

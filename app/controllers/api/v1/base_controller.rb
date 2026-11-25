@@ -20,6 +20,16 @@ module Api
         render json: { error: error }, status: status
       end
 
+      # Turns away signed in users without the right role, and logs the attempt
+      # the same way the admin pages do.
+      def require_api_role(allowed)
+        return if allowed
+
+        AuditLog.create!(user: current_user, event: "authorization.denied",
+                         record_type: controller_name.classify, ip_address: request.remote_ip)
+        render_api_error("You are not authorized to access this resource", status: :forbidden, code: "forbidden")
+      end
+
       private
 
       # API authentication is independent of the HTML site's Rails session.
