@@ -12,8 +12,8 @@ Rails.application.routes.draw do
       resource :wallet, only: [ :show ]
       get "checkins/:token", to: "checkins#show", as: :checkin
       post "checkins/:token", to: "checkins#create"
-      namespace :admin do
-        resources :wallets, only: [ :index, :show ]
+      scope "admin", as: "admin" do
+        resources :wallets, only: [ :index, :show ], controller: "admin_wallets"
       end
       get "me", to: "sessions#show"
       resources :registrations, only: [ :create ]
