@@ -4,7 +4,7 @@ module Twilio
   # The one place that opens a socket to Twilio. Clients take a transport so
   # their specs can record requests instead of making them.
   class HttpTransport
-    Response = Struct.new(:code, :body, keyword_init: true) do
+    Response = Struct.new(:code, :body, :headers, keyword_init: true) do
       def success?
         (200..299).cover?(code)
       end
@@ -20,10 +20,16 @@ module Twilio
     OPEN_TIMEOUT = 5
     READ_TIMEOUT = 10
 
-    def post(url, username:, password:, form: nil, json: nil)
+    # Twilio authenticates with basic auth (account SID and token); SendGrid
+    # with its API key as a bearer token.
+    def post(url, username: nil, password: nil, bearer: nil, form: nil, json: nil)
       uri = URI(url)
       request = Net::HTTP::Post.new(uri)
-      request.basic_auth(username, password)
+      if bearer
+        request["Authorization"] = "Bearer #{bearer}"
+      else
+        request.basic_auth(username, password)
+      end
 
       if json
         request["Content-Type"] = "application/json"
@@ -37,7 +43,7 @@ module Twilio
         http.request(request)
       end
 
-      Response.new(code: response.code.to_i, body: response.body.to_s)
+      Response.new(code: response.code.to_i, body: response.body.to_s, headers: response.to_hash.transform_values(&:first))
     end
   end
 end
