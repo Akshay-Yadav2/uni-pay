@@ -1,17 +1,18 @@
+---
 openapi: 3.0.1
 info:
   title: PayDrop API
   version: v1
   description: Session-authenticated JSON API used by the PayDrop React client.
 servers:
-  - url: http://localhost:3000
+- url: http://localhost:3000
 tags:
-  - name: Authentication
-    description: Create, inspect, and destroy the browser session.
-  - name: PayDrop
-    description: Load the wallet snapshot and update device location.
-  - name: Transfers
-    description: Send credits to another user.
+- name: Authentication
+  description: Create, inspect, and destroy the browser session.
+- name: PayDrop
+  description: Load the wallet snapshot and update device location.
+- name: Transfers
+  description: Send credits to another user.
 components:
   securitySchemes:
     sessionCookie:
@@ -21,11 +22,14 @@ components:
   schemas:
     ErrorResponse:
       type: object
-      required: [error]
+      required:
+      - error
       properties:
         error:
           type: object
-          required: [code, message]
+          required:
+          - code
+          - message
           properties:
             code:
               type: string
@@ -37,183 +41,527 @@ components:
               type: array
               items:
                 type: string
+              example:
+              - Amount must be greater than 0
     User:
       type: object
-      required: [id, name, email, tier, plan_name, payment_id]
+      required:
+      - id
+      - name
+      - email
+      - tier
+      - plan_name
+      - payment_id
       properties:
-        id: { type: integer, example: 42 }
-        name: { type: string, example: Abhigam Shah }
-        email: { type: string, format: email, example: as1234@nyu.edu }
-        tier: { type: string, enum: [free, vip], example: vip }
-        plan_name: { type: string, example: NYU Violet VIP }
-        payment_id: { type: string, example: NXXXXXX42 }
+        id:
+          type: integer
+          example: 42
+        name:
+          type: string
+          example: Abhigam Shah
+        email:
+          type: string
+          format: email
+          example: as1234@nyu.edu
+        tier:
+          type: string
+          enum:
+          - free
+          - vip
+          example: vip
+        plan_name:
+          type: string
+          example: NYU Violet VIP
+        payment_id:
+          type: string
+          example: NXXXXXX42
     Wallet:
       type: object
-      required: [balance, daily_limit, remaining_daily_allowance]
+      required:
+      - balance
+      - daily_limit
+      - remaining_daily_allowance
       properties:
-        balance: { type: integer, example: 48250 }
-        daily_limit: { type: integer, example: 500 }
-        remaining_daily_allowance: { type: integer, example: 500 }
+        balance:
+          type: integer
+          example: 48250
+        daily_limit:
+          type: integer
+          example: 500
+        remaining_daily_allowance:
+          type: integer
+          example: 500
     Transaction:
       type: object
-      required: [id, title, amount, entry_type, created_at]
+      required:
+      - id
+      - title
+      - amount
+      - entry_type
+      - created_at
       properties:
-        id: { type: integer, example: 100 }
-        title: { type: string, example: Transfer from Hena Patel }
-        amount: { type: integer, example: -250 }
-        entry_type: { type: string, example: transfer_out }
-        created_at: { type: string, format: date-time }
+        id:
+          type: integer
+          example: 100
+        title:
+          type: string
+          example: Transfer from Hena Patel
+        amount:
+          type: integer
+          example: -250
+        entry_type:
+          type: string
+          example: transfer_out
+        created_at:
+          type: string
+          format: date_time
     Recipient:
       type: object
-      required: [id, name, payment_id, verified]
+      required:
+      - id
+      - name
+      - payment_id
+      - verified
       properties:
-        id: { type: integer, example: 7 }
-        name: { type: string, example: Hena Patel }
-        payment_id: { type: string, example: NXXXXXX7 }
-        verified: { type: boolean, example: true }
+        id:
+          type: integer
+          example: 7
+        name:
+          type: string
+          example: Hena Patel
+        payment_id:
+          type: string
+          example: NXXXXXX7
+        verified:
+          type: boolean
+          example: true
     PaydropSnapshot:
       type: object
-      required: [user, wallet, transactions, recipients]
+      required:
+      - user
+      - wallet
+      - transactions
+      - recipients
       properties:
-        user: { $ref: '#/components/schemas/User' }
-        wallet: { $ref: '#/components/schemas/Wallet' }
+        user:
+          "$ref": "#/components/schemas/User"
+        wallet:
+          "$ref": "#/components/schemas/Wallet"
         transactions:
           type: array
-          items: { $ref: '#/components/schemas/Transaction' }
+          items:
+            "$ref": "#/components/schemas/Transaction"
         recipients:
           type: array
-          items: { $ref: '#/components/schemas/Recipient' }
+          items:
+            "$ref": "#/components/schemas/Recipient"
 paths:
-  /api/v1/session:
+  "/api/v1/marketplace_items":
     get:
-      tags: [Authentication]
-      summary: Inspect the current session
-      responses:
-        '401':
-          description: Not signed in
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/ErrorResponse' }
-    post:
-      tags: [Authentication]
-      summary: Sign in
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [netid, password]
-              properties:
-                netid: { type: string, example: as1234 }
-                password: { type: string, format: password, example: password123 }
+      summary: Browse marketplace items
+      tags:
+      - Marketplace
+      security:
+      - sessionCookie: []
+      description: Returns listed marketplace items belonging to the signed-in user's
+        campus.
+      parameters:
+      - name: tier
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - free
+          - vip
+        description: Filter by membership tier.
       responses:
         '200':
-          description: Signed in
+          description: marketplace catalog loaded
           content:
             application/json:
               schema:
                 type: object
-                required: [user]
+                required:
+                - items
                 properties:
-                  user: { $ref: '#/components/schemas/User' }
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                      - id
+                      - name
+                      - credit_cost
+                      - required_tier
+                      - available
+                      properties:
+                        id:
+                          type: integer
+                          example: 1
+                        name:
+                          type: string
+                          example: NYU Hoodie
+                        credit_cost:
+                          type: integer
+                          example: 100
+                        required_tier:
+                          type: string
+                          nullable: true
+                          example: free
+                        available:
+                          type: boolean
+                          example: true
         '401':
-          description: Invalid credentials
+          description: not signed in
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/ErrorResponse' }
-    delete:
-      tags: [Authentication]
-      summary: Sign out
-      responses:
-        '204': { description: Signed out }
-  /api/v1/paydrop:
-    get:
-      tags: [PayDrop]
-      summary: Load the PayDrop wallet snapshot
-      security:
-        - sessionCookie: []
-      responses:
-        '200':
-          description: Snapshot loaded
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/PaydropSnapshot' }
-        '401':
-          description: Not signed in
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/ErrorResponse' }
-  /api/v1/paydrop/location:
-    patch:
-      tags: [PayDrop]
-      summary: Update the current device location
-      security:
-        - sessionCookie: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [latitude, longitude]
-              properties:
-                latitude: { type: number, format: double, example: 40.729513 }
-                longitude: { type: number, format: double, example: -73.996461 }
-      responses:
-        '204': { description: Location updated }
-        '401':
-          description: Not signed in
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/ErrorResponse' }
-        '422':
-          description: Invalid coordinates
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/ErrorResponse' }
-  /api/v1/transfers:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
     post:
-      tags: [Transfers]
-      summary: Send credits
+      summary: Create a marketplace item
+      tags:
+      - Marketplace
       security:
-        - sessionCookie: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [recipient_name, amount]
-              properties:
-                recipient_name: { type: string, example: Hena Patel }
-                amount: { type: integer, minimum: 1, example: 25 }
+      - sessionCookie: []
+      description: Creates a marketplace item for the current campus. Requires an
+        administrator.
+      parameters: []
       responses:
         '201':
-          description: Transfer created
+          description: marketplace item created
           content:
             application/json:
               schema:
                 type: object
-                required: [transfer, wallet]
+                required:
+                - item
+                properties:
+                  item:
+                    type: object
+                    required:
+                    - id
+                    - name
+                    - credit_cost
+                    - required_tier
+                    - available
+                    properties:
+                      id:
+                        type: integer
+                        example: 1
+                      name:
+                        type: string
+                        example: NYU Hoodie
+                      credit_cost:
+                        type: integer
+                        example: 100
+                      required_tier:
+                        type: string
+                        nullable: true
+                        example: free
+                      available:
+                        type: boolean
+                        example: true
+        '400':
+          description: missing marketplace item parameters
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '401':
+          description: not signed in
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '403':
+          description: administrator permission required
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '422':
+          description: invalid marketplace item details
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - marketplace_item
+              properties:
+                marketplace_item:
+                  type: object
+                  required:
+                  - name
+                  - credit_cost
+                  properties:
+                    name:
+                      type: string
+                      example: NYU Hoodie
+                    credit_cost:
+                      type: integer
+                      minimum: 1
+                      example: 100
+                    required_tier:
+                      type: string
+                      nullable: true
+                      example: free
+        required: true
+  "/api/v1/marketplace_items/{marketplace_item_id}/redemption":
+    post:
+      summary: Redeem a marketplace reward
+      tags:
+      - Marketplace
+      security:
+      - sessionCookie: []
+      description: Redeems an eligible reward, deducts credits, and records a wallet
+        ledger entry.
+      parameters:
+      - name: marketplace_item_id
+        in: path
+        required: true
+        schema:
+          type: integer
+        description: Marketplace item ID.
+      responses:
+        '201':
+          description: reward successfully redeemed
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - redemption
+                properties:
+                  redemption:
+                    type: object
+                    required:
+                    - id
+                    - marketplace_item_id
+                    - name
+                    - credits_spent
+                    - remaining_balance
+                    properties:
+                      id:
+                        type: integer
+                        example: 1
+                      marketplace_item_id:
+                        type: integer
+                        example: 1
+                      name:
+                        type: string
+                        example: NYU Hoodie
+                      credits_spent:
+                        type: integer
+                        example: 100
+                      remaining_balance:
+                        type: integer
+                        example: 400
+        '401':
+          description: not signed in
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '403':
+          description: membership tier not eligible
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '404':
+          description: marketplace item not found
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '409':
+          description: reward already redeemed
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '422':
+          description: insufficient credits or unavailable reward
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+  "/api/v1/session":
+    post:
+      summary: Sign in
+      tags:
+      - Authentication
+      parameters: []
+      responses:
+        '200':
+          description: signed in
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - user
+                properties:
+                  user:
+                    "$ref": "#/components/schemas/User"
+        '401':
+          description: invalid credentials
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - netid
+              - password
+              properties:
+                netid:
+                  type: string
+                  example: as1234
+                password:
+                  type: string
+                  format: password
+                  example: password123
+        required: true
+    get:
+      summary: Inspect the current session
+      tags:
+      - Authentication
+      responses:
+        '401':
+          description: not signed in
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+    delete:
+      summary: Sign out
+      tags:
+      - Authentication
+      responses:
+        '204':
+          description: signed out
+  "/api/v1/paydrop":
+    get:
+      summary: Load the PayDrop wallet snapshot
+      tags:
+      - PayDrop
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: snapshot loaded
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/PaydropSnapshot"
+        '401':
+          description: not signed in
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+  "/api/v1/paydrop/location":
+    patch:
+      summary: Update the current device location
+      tags:
+      - PayDrop
+      security:
+      - sessionCookie: []
+      parameters: []
+      responses:
+        '204':
+          description: location updated
+        '401':
+          description: not signed in
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - latitude
+              - longitude
+              properties:
+                latitude:
+                  type: number
+                  format: double
+                  example: 40.729513
+                longitude:
+                  type: number
+                  format: double
+                  example: -73.996461
+        required: true
+  "/api/v1/transfers":
+    post:
+      summary: Send credits
+      tags:
+      - Transfers
+      security:
+      - sessionCookie: []
+      parameters: []
+      responses:
+        '201':
+          description: transfer created
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - transfer
+                - wallet
                 properties:
                   transfer:
                     type: object
-                    required: [id, reference, amount, recipient, status]
+                    required:
+                    - id
+                    - reference
+                    - amount
+                    - recipient
+                    - status
                     properties:
-                      id: { type: integer }
-                      reference: { type: string }
-                      amount: { type: integer }
-                      recipient: { type: string }
-                      status: { type: string }
-                  wallet: { $ref: '#/components/schemas/Wallet' }
+                      id:
+                        type: integer
+                      reference:
+                        type: string
+                      amount:
+                        type: integer
+                      recipient:
+                        type: string
+                      status:
+                        type: string
+                  wallet:
+                    "$ref": "#/components/schemas/Wallet"
         '401':
-          description: Not signed in
+          description: not signed in
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/ErrorResponse' }
-        '422':
-          description: Transfer validation failed
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/ErrorResponse' }
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - recipient_name
+              - amount
+              properties:
+                recipient_name:
+                  type: string
+                  example: Hena Patel
+                amount:
+                  type: integer
+                  minimum: 1
+                  example: 25
+        required: true
