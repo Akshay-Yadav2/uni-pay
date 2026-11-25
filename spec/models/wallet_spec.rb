@@ -109,4 +109,16 @@ RSpec.describe Wallet, type: :model do
       expect(Wallet.for_tenant(nil)).to be_empty
     end
   end
+
+  describe ".campus_directory" do
+    it "lists the tenant's wallets sorted by student name" do
+      tandon = Tenant.create!(name: "NYU Tandon")
+      zoe = Wallet.create!(user: User.create!(name: "Zoe", email: "zoe@nyu.edu", password: "password123", tenant: tandon), balance: 5)
+      amy = Wallet.create!(user: User.create!(name: "Amy", email: "amy@nyu.edu", password: "password123", tenant: tandon), balance: 9)
+      Wallet.create!(user: User.create!(name: "Bob", email: "bob@nyu.edu", password: "password123",
+                                        tenant: Tenant.create!(name: "NYU Stern")), balance: 1)
+
+      expect(Wallet.campus_directory(tandon).to_a).to eq([ amy, zoe ])
+    end
+  end
 end

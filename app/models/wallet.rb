@@ -6,6 +6,8 @@ class Wallet < ApplicationRecord
   has_many :ledger_entries, dependent: :destroy
 
   scope :for_tenant, ->(tenant) { tenant ? joins(:user).where(users: { tenant_id: tenant.id }) : none }
+  # What a campus admin sees: their tenant's wallets, sorted by student name.
+  scope :campus_directory, ->(tenant) { for_tenant(tenant).includes(:user).order("users.name") }
 
   validates :user_id, uniqueness: true
   validates :balance, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
