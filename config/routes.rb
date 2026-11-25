@@ -93,6 +93,7 @@ Rails.application.routes.draw do
   end
 
   # Student wallet
+  resource :phone_verification, only: [ :new, :create, :edit, :update ]
   post "webhooks/sendgrid/events", to: "webhooks/sendgrid_events#create", as: :webhooks_sendgrid_events
   resource :wallet, only: [ :show ] do
     resources :transactions, only: [ :index ]

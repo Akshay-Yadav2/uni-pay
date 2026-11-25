@@ -47,7 +47,7 @@ class TransfersController < ApplicationController
   end
 
   def start_verification
-    return redirect_to(profile_path, alert: UNVERIFIED_PHONE_MESSAGE) unless current_user.phone_verified?
+    return redirect_to(new_phone_verification_path, alert: UNVERIFIED_PHONE_MESSAGE) unless current_user.phone_verified?
 
     @transfer.save!
 

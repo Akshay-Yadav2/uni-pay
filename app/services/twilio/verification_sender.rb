@@ -1,12 +1,11 @@
 module Twilio
-  # Generates a one-time code, stores its digest, and texts it to the sender.
-  #
-  # Still a work in progress:
-  #   - resend rate limiting (60s) is not written yet
+  # Texts the sender a one-time code for a transfer over the SMS threshold.
+  # With Twilio Verify (the client issues its own codes) Twilio makes and checks
+  # the code; otherwise the app generates it and keeps only a digest.
   class VerificationSender
     Result = Struct.new(:ok?, :error)
 
-    # Injected by the test suite and by config/initializers in real environments.
+    # Set by config/initializers/messaging_clients.rb; tests inject fakes.
     class << self
       attr_accessor :client
     end
@@ -16,16 +15,13 @@ module Twilio
     end
 
     def call
-      code = generate_code
-      verification = SmsVerification.issue_for(@transfer, code)
-
-      message = self.class.client.deliver(
+      sent = CodeDelivery.new(self.class.client).call(
         to: @transfer.sender.phone_number,
-        body: "Your NYU Credits verification code is #{code}. It expires in 10 minutes."
+        message: ->(code) { "Your NYU Credits verification code is #{code}. It expires in 10 minutes." }
       )
-      verification.update!(provider_sid: message.sid)
+      record_verification(sent)
       AuditLog.record!("sms.sent", user: @transfer.sender, record: @transfer,
-                       changes: { "provider_sid" => message.sid })
+                       changes: { "provider_sid" => sent.sid })
 
       Result.new(true, nil)
     rescue StandardError => e
@@ -36,8 +32,14 @@ module Twilio
 
     private
 
-    def generate_code
-      format("%06d", SecureRandom.random_number(1_000_000))
+    # Created only after the provider accepted the send, so a refusal leaves
+    # no verification behind.
+    def record_verification(sent)
+      if sent.code
+        SmsVerification.issue_for(@transfer, sent.code, provider_sid: sent.sid)
+      else
+        SmsVerification.issue_for_provider(@transfer, sent.sid)
+      end
     end
   end
 end

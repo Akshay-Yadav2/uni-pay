@@ -84,6 +84,6 @@ Feature: SMS verification for high-value transfers
     When I fill in "Recipient" with "Hena Patel"
     And I fill in "Amount" with "400"
     And I press "Send Credits"
-    Then I should be on the profile page
+    Then I should be on the phone verification page
     And I should see "Verify a phone number before sending large transfers."
     And no SMS should have been sent

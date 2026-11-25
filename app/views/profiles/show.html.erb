@@ -17,8 +17,10 @@
 
 <% if @user.phone_verified? %>
   <p>Phone number verified.</p>
+  <p><%= link_to "Change phone number", new_phone_verification_path %></p>
 <% else %>
   <p>No verified phone number on file.</p>
+  <p><%= link_to "Verify a phone number", new_phone_verification_path %></p>
 <% end %>
 
 <p><%= link_to "Edit profile", edit_profile_path %></p>

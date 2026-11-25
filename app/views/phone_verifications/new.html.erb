@@ -1,0 +1,11 @@
+<h1>Verify a phone number</h1>
+
+<p>We will text a 6-digit code to this number. US numbers only.</p>
+
+<%= form_with url: phone_verification_path, method: :post do |form| %>
+  <%= form.label :phone_number, "Phone number" %>
+  <%= form.telephone_field :phone_number, value: params[:phone_number], autocomplete: "tel" %>
+  <%= form.submit "Send code" %>
+<% end %>
+
+<p><%= link_to "Back to profile", profile_path %></p>

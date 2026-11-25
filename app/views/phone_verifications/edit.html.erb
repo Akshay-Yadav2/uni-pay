@@ -1,0 +1,11 @@
+<h1>Enter your code</h1>
+
+<p>We texted a code to <%= @verification.masked_destination %>. It expires in 10 minutes.</p>
+
+<%= form_with url: phone_verification_path, method: :patch do |form| %>
+  <%= form.label :code, "Verification code" %>
+  <%= form.text_field :code, inputmode: "numeric", autocomplete: "one-time-code" %>
+  <%= form.submit "Verify" %>
+<% end %>
+
+<p><%= link_to "Use a different number", new_phone_verification_path %></p>

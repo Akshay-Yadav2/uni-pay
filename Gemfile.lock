@@ -469,6 +469,7 @@ DEPENDENCIES
   cucumber-rails
   database_cleaner-active_record
   debug
+  dotenv (~> 3.1)
   image_processing (~> 2.2)
   importmap-rails
   jbuilder

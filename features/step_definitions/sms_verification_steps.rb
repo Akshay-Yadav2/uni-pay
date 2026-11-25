@@ -94,7 +94,3 @@ Then('the transfer should still be {string}') do |status|
   transfer = @transfer || Transfer.last
   expect(transfer.reload.status).to eq(status)
 end
-
-Then('I should be on the profile page') do
-  expect(page).to have_current_path(profile_path)
-end
