@@ -36,6 +36,10 @@ module Admin
 
     private
 
+    def allowed_on_admin_page?
+      current_user.dispute_staff?
+    end
+
     def load_dispute
       @dispute = Dispute.find(params[:id])
     end

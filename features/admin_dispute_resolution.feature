@@ -5,12 +5,13 @@ Feature: Admin dispute resolution and transaction reversal
 
   Background:
     Given the following NYU Pay users exist:
-      | name         | email            | role     | tier | balance |
-      | Ada Admin    | admin@nyu.edu    | admin    | vip  | 0       |
-      | Mo Merchant  | merchant@nyu.edu | merchant | free | 0       |
-      | Akshay Yadav | ay3417@nyu.edu   | student  | vip  | 200     |
-      | Maya Rao     | mr1234@nyu.edu   | student  | free | 50      |
-      | Free Fred    | ff9999@nyu.edu   | student  | free | 100     |
+      | name         | email            | role      | tier | balance |
+      | Ada Admin    | admin@nyu.edu    | admin     | vip  | 0       |
+      | Mo Merchant  | merchant@nyu.edu | merchant  | free | 0       |
+      | Mia Mod      | mod@nyu.edu      | moderator | free | 0       |
+      | Akshay Yadav | ay3417@nyu.edu   | student   | vip  | 200     |
+      | Maya Rao     | mr1234@nyu.edu   | student   | free | 50      |
+      | Free Fred    | ff9999@nyu.edu   | student   | free | 100     |
     And the following transfers exist:
       | reference | sender         | recipient      | amount | status    | created_at       |
       | T-1001    | ay3417@nyu.edu | mr1234@nyu.edu | 25     | completed | 2026-10-22 12:30 |
@@ -115,3 +116,22 @@ Feature: Admin dispute resolution and transaction reversal
       | email            |
       | ay3417@nyu.edu   |
       | merchant@nyu.edu |
+
+  # ---------- Story 4: support moderators handle disputes ----------
+
+  Scenario: A moderator reverses a disputed transfer
+    Given transfer "T-1001" has an open dispute from "ay3417@nyu.edu" with reason "Sent to the wrong person"
+    And I am logged in to NYU Pay as "mod@nyu.edu"
+    When I follow "Disputes"
+    And I review the dispute for transfer "T-1001"
+    And I fill in "Resolution note" with "Wrong recipient, checked with both students"
+    And I press "Reverse transaction"
+    Then I should see "Transfer T-1001 reversed"
+    And the NYU Pay balance of "ay3417@nyu.edu" should be 225 credits
+    And the reversal of transfer "T-1001" should be recorded in the audit log by "mod@nyu.edu"
+
+  Scenario: A moderator cannot open the rest of the admin pages
+    Given I am logged in to NYU Pay as "mod@nyu.edu"
+    When I visit the admin audit log page
+    Then I should see "You are not authorized to access this page"
+    And I should not see a "Manage users" link in the navigation
