@@ -1877,6 +1877,7 @@ paths:
                       - kind
                       - created_at
                       - receipt_status
+                      - delivery_status
                       properties:
                         transaction_id:
                           type: integer
@@ -1907,6 +1908,22 @@ paths:
                           - failed
                           example: sent
                         sent_at:
+                          type: string
+                          format: date-time
+                          nullable: true
+                        delivery_status:
+                          type: string
+                          enum:
+                          - unknown
+                          - delivered
+                          - deferred
+                          - bounced
+                          - dropped
+                          nullable: true
+                          example: delivered
+                          description: What SendGrid's delivery webhook last reported;
+                            null when there is no receipt
+                        delivery_status_at:
                           type: string
                           format: date-time
                           nullable: true
@@ -1945,6 +1962,7 @@ paths:
                     - kind
                     - created_at
                     - receipt_status
+                    - delivery_status
                     properties:
                       transaction_id:
                         type: integer
@@ -1975,6 +1993,22 @@ paths:
                         - failed
                         example: sent
                       sent_at:
+                        type: string
+                        format: date-time
+                        nullable: true
+                      delivery_status:
+                        type: string
+                        enum:
+                        - unknown
+                        - delivered
+                        - deferred
+                        - bounced
+                        - dropped
+                        nullable: true
+                        example: delivered
+                        description: What SendGrid's delivery webhook last reported;
+                          null when there is no receipt
+                      delivery_status_at:
                         type: string
                         format: date-time
                         nullable: true
