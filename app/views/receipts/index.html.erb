@@ -1,5 +1,10 @@
 <h1>Your receipts</h1>
 
+<% unless current_user.email_confirmed? %>
+  <p class="alert">Confirm your email address to get receipts.</p>
+  <%= button_to "Send confirmation email", email_confirmation_path %>
+<% end %>
+
 <% if @transactions.none? %>
   <p>No transactions yet.</p>
 <% end %>
