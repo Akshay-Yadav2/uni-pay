@@ -1,18 +1,22 @@
+require "base64"
+
 module Sendgrid
   # Verifies the signature SendGrid puts on every event webhook post.
   #
-  # The signed string is "#{timestamp}#{raw_body}", keyed with the webhook
-  # signing key. The timestamp is part of the signed material and is rejected
-  # outside a ten minute window, so a captured post cannot be replayed later.
+  # SendGrid signs "#{timestamp}#{raw_body}" with ECDSA P-256 and sends the
+  # base64 signature and the timestamp as headers; we check it against the
+  # public key SendGrid shows under Mail Settings > Signed Event Webhook. The
+  # timestamp is part of the signed material and is rejected outside a ten
+  # minute window, so a captured post cannot be replayed later.
   class SignatureVerifier
     TIMESTAMP_TOLERANCE = 10.minutes
 
-    # Injected by the test suites; set from credentials in real environments.
+    # Tests inject a key; real environments read SENDGRID_WEBHOOK_PUBLIC_KEY.
     class << self
-      attr_writer :signing_key
+      attr_writer :public_key
 
-      def signing_key
-        @signing_key || ENV.fetch("SENDGRID_WEBHOOK_SIGNING_KEY", nil)
+      def public_key
+        @public_key || ENV.fetch("SENDGRID_WEBHOOK_PUBLIC_KEY", nil)
       end
     end
 
@@ -23,11 +27,11 @@ module Sendgrid
     end
 
     def valid?
-      return false if self.class.signing_key.blank?
+      return false if self.class.public_key.blank?
       return false if @signature.blank? || @timestamp.blank?
       return false if stale?
 
-      secure_match?
+      signature_matches?
     end
 
     private
@@ -36,12 +40,12 @@ module Sendgrid
       Time.zone.at(@timestamp.to_i) < TIMESTAMP_TOLERANCE.ago
     end
 
-    def secure_match?
-      ActiveSupport::SecurityUtils.secure_compare(@signature.to_s, expected_signature)
-    end
-
-    def expected_signature
-      OpenSSL::HMAC.hexdigest("SHA256", self.class.signing_key, "#{@timestamp}#{@payload}")
+    # A malformed key or signature is simply not valid, never an error.
+    def signature_matches?
+      key = OpenSSL::PKey.read(Base64.decode64(self.class.public_key))
+      key.verify(OpenSSL::Digest.new("SHA256"), Base64.decode64(@signature), "#{@timestamp}#{@payload}")
+    rescue OpenSSL::PKey::PKeyError, ArgumentError
+      false
     end
   end
 end
