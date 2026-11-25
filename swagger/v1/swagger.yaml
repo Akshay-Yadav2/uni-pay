@@ -1846,3 +1846,346 @@ paths:
                   minimum: 1
                   example: 25
         required: true
+  "/api/v1/receipts":
+    get:
+      summary: List the signed-in student's payments and their email receipts
+      tags:
+      - Receipts
+      security:
+      - bearerAuth: []
+      description: One row per payment, newest first, with the status of its latest
+        emailed receipt.
+      responses:
+        '200':
+          description: receipts listed
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - receipts
+                properties:
+                  receipts:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                      - transaction_id
+                      - reference
+                      - merchant
+                      - amount
+                      - kind
+                      - created_at
+                      - receipt_status
+                      properties:
+                        transaction_id:
+                          type: integer
+                          example: 12
+                        reference:
+                          type: string
+                          example: NYU-7K2Q9XW4AB
+                        merchant:
+                          type: string
+                          example: Tandon Cafe
+                        amount:
+                          type: integer
+                          example: 50
+                        kind:
+                          type: string
+                          enum:
+                          - redemption
+                          - payment
+                        created_at:
+                          type: string
+                          format: date-time
+                        receipt_status:
+                          type: string
+                          enum:
+                          - none
+                          - pending
+                          - sent
+                          - failed
+                          example: sent
+                        sent_at:
+                          type: string
+                          format: date-time
+                          nullable: true
+        '401':
+          description: not signed in
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+    post:
+      summary: Email a payment's receipt again
+      tags:
+      - Receipts
+      security:
+      - bearerAuth: []
+      description: Queues a fresh receipt to the student's confirmed email address.
+        Capped at 5 resends per payment per day.
+      parameters: []
+      responses:
+        '202':
+          description: receipt queued
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - receipt
+                properties:
+                  receipt:
+                    type: object
+                    required:
+                    - transaction_id
+                    - reference
+                    - merchant
+                    - amount
+                    - kind
+                    - created_at
+                    - receipt_status
+                    properties:
+                      transaction_id:
+                        type: integer
+                        example: 12
+                      reference:
+                        type: string
+                        example: NYU-7K2Q9XW4AB
+                      merchant:
+                        type: string
+                        example: Tandon Cafe
+                      amount:
+                        type: integer
+                        example: 50
+                      kind:
+                        type: string
+                        enum:
+                        - redemption
+                        - payment
+                      created_at:
+                        type: string
+                        format: date-time
+                      receipt_status:
+                        type: string
+                        enum:
+                        - none
+                        - pending
+                        - sent
+                        - failed
+                        example: sent
+                      sent_at:
+                        type: string
+                        format: date-time
+                        nullable: true
+        '400':
+          description: no transaction_id sent
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '401':
+          description: not signed in
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '404':
+          description: not one of the signed-in student's payments
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '422':
+          description: the student has not confirmed their email address
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '429':
+          description: already resent the maximum number of times today
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - transaction_id
+              properties:
+                transaction_id:
+                  type: integer
+  "/api/v1/transfers/{transfer_id}/verification":
+    parameters:
+    - name: transfer_id
+      in: path
+      description: The id returned by POST /api/v1/transactions when it answered 202
+      required: true
+      schema:
+        type: integer
+    post:
+      summary: Confirm a large transfer with the SMS code
+      tags:
+      - SMS verification
+      security:
+      - bearerAuth: []
+      description: Transfers at or above the campus SMS threshold wait in pending_verification
+        until the sender enters the 6-digit code texted to their verified phone. A
+        code lasts 10 minutes; three wrong codes cancel the transfer.
+      parameters: []
+      responses:
+        '200':
+          description: code accepted and transfer completed
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - transaction
+                - wallet
+                properties:
+                  transaction:
+                    type: object
+                    required:
+                    - id
+                    - reference
+                    - amount
+                    - fee
+                    - recipient
+                    - status
+                    properties:
+                      id:
+                        type: integer
+                      reference:
+                        type: string
+                      amount:
+                        type: integer
+                      fee:
+                        type: integer
+                      recipient:
+                        type: string
+                      status:
+                        type: string
+                        example: completed
+                  wallet:
+                    "$ref": "#/components/schemas/Wallet"
+        '400':
+          description: no code sent
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '401':
+          description: not signed in
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '403':
+          description: 'third wrong code: the transfer is cancelled'
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '404':
+          description: not a transfer the signed-in student sent
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '409':
+          description: the transfer is not waiting for a code
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '410':
+          description: the code has expired; ask for a new one
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '422':
+          description: wrong code
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '503':
+          description: Twilio could not check the code; no attempt was used
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - code
+              properties:
+                code:
+                  type: string
+                  example: '424242'
+  "/api/v1/transfers/{transfer_id}/verification/resend":
+    parameters:
+    - name: transfer_id
+      in: path
+      required: true
+      schema:
+        type: integer
+    post:
+      summary: Text a new SMS code for a large transfer
+      tags:
+      - SMS verification
+      security:
+      - bearerAuth: []
+      description: Sends a fresh code and replaces the old one. Allowed once a minute,
+        and at most three times per transfer.
+      responses:
+        '202':
+          description: a new code is on its way
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - sms_sent_to
+                properties:
+                  sms_sent_to:
+                    type: string
+                    example: "***-***-1234"
+        '401':
+          description: not signed in
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '404':
+          description: not a transfer the signed-in student sent
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '409':
+          description: the transfer is not waiting for a code
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '429':
+          description: asked again within a minute, or more than three times
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '502':
+          description: Twilio would not send the code
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
