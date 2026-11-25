@@ -84,6 +84,18 @@ RSpec.describe "Receipts", type: :request do
       expect(flash[:alert]).to eq("You have re-sent this receipt too many times today.")
       expect(client.sent).to be_empty
     end
+
+    it "does not claim to have sent a receipt to an unconfirmed address" do
+      student.update!(email_confirmed_at: nil)
+
+      perform_enqueued_jobs do
+        post transaction_receipts_path(transaction)
+      end
+
+      expect(flash[:notice]).to be_nil
+      expect(flash[:alert]).to eq("Confirm your email address before asking for receipts.")
+      expect(client.sent).to be_empty
+    end
   end
 
   context "somebody else's transaction" do
