@@ -65,10 +65,34 @@ RSpec.describe User, type: :model do
     end
   end
 
+  describe "#dispute_staff?" do
+    it "is true for admins and moderators only" do
+      staff = %w[admin moderator].map { |role| User.new(role: role) }
+      others = %w[student organizer merchant].map { |role| User.new(role: role) }
+
+      expect(staff).to all(be_dispute_staff)
+      expect(others).to all(satisfy { |user| !user.dispute_staff? })
+    end
+  end
+
   describe "#display_name" do
     it "uses the name and falls back to the email" do
       expect(build_user.display_name).to eq("Hena")
       expect(build_user(name: "").display_name).to eq("hena@nyu.edu")
+    end
+  end
+
+  describe "#wallet!" do
+    it "returns the existing wallet" do
+      user = build_user.tap(&:save!)
+      wallet = Wallet.create!(user: user, balance: 40)
+      expect(user.wallet!).to eq(wallet)
+    end
+
+    it "creates an empty wallet when there is none yet" do
+      user = build_user.tap(&:save!)
+      expect { user.wallet! }.to change(Wallet, :count).by(1)
+      expect(user.wallet.balance).to eq(0)
     end
   end
 

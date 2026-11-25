@@ -8,7 +8,8 @@ As a new NYU student, I want to sign up using my NYU email address so that I can
 
 **Acceptance Criteria**
 - A student can register using a valid @nyu.edu email address and password.
-- After successful registration, the student is redirected to the dashboard.
+- After registration, the student reaches a dashboard that shows campus approval is pending.
+- The selected campus is a request. An administrator must approve it before the student can use campus features or receive an API token.
 - NYU email addresses entered with uppercase letters are accepted and stored in lowercase.
 
 ### User Story 2: Handle Registration Errors
@@ -41,12 +42,12 @@ As a platform administrator, I want only valid NYU email addresses to be accepte
 - A signup page with fields for the student's NYU email address and password.
 - A signup button to submit the registration form.
 - Error messages when registration information is invalid.
-- A dashboard page that appears after successful registration.
+- A dashboard that explains when campus features become available.
 
 ### Controllers
 - A registration controller will handle new account registration.
 - The new action will display the signup form.
-- The create action will validate the information and create the account.
+- The create action will validate the information and create an account without campus access.
 - If registration fails, the form will show the appropriate error messages.
 
 ## Out of Scope

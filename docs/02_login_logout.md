@@ -53,3 +53,7 @@ As a logged-in student, I want to log out of my account so that other people can
 ## Out of Scope
 - Creating a new account is covered in Feature 1.
 - Editing personal information is covered in Feature 3.
+
+## API behavior
+
+The API issues a JWT after an approved student signs in. API logout increments the user's token version, so all JWTs issued before that logout stop working on every device. Browser logout continues to end only the browser session.

@@ -18,8 +18,12 @@ RSpec.configure do |config|
       ],
       tags: [
         { name: "Authentication", description: "Register, sign in, inspect the current user, and revoke access." },
-        { name: "PayDrop", description: "Load the wallet snapshot and update device location." },
-        { name: "Transfers", description: "Send credits to another user." }
+        { name: "PayDrop", description: "Load the wallet snapshot, update device location, and send PayDrops with the recipient's code." },
+        { name: "Transfers", description: "Send credits to another user." },
+        { name: "Transactions", description: "Wallet history and sending credits, as in spec section 2.6." },
+        { name: "Users", description: "Upgrade the signed-in student to NYU Violet VIP." },
+        { name: "Disputes", description: "Dispute a transfer, and let admins or moderators resolve it." },
+        { name: "Audit log", description: "Search the audit trail. Admins only." }
       ],
       components: {
         securitySchemes: {
@@ -67,6 +71,14 @@ RSpec.configure do |config|
             properties: {
               user: { "$ref" => "#/components/schemas/User" },
               token: { type: :string, description: "Send as Authorization: Bearer <token>" }
+            }
+          },
+          RegistrationResponse: {
+            type: :object,
+            required: %w[user status],
+            properties: {
+              user: { "$ref" => "#/components/schemas/User" },
+              status: { type: :string, enum: [ "pending_campus_approval" ] }
             }
           },
           Wallet: {

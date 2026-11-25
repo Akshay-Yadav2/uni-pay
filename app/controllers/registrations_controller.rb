@@ -12,8 +12,7 @@ class RegistrationsController < ApplicationController
     if registration.save
       reset_session
       session[:user_id] = @user.id
-
-      redirect_to dashboard_path, notice: "Account created successfully."
+      redirect_to dashboard_path, notice: "Account created. Your campus request is pending approval."
     else
       @tenants = Tenant.order(:name)
       render :new, status: :unprocessable_content

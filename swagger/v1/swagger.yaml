@@ -10,9 +10,18 @@ tags:
 - name: Authentication
   description: Register, sign in, inspect the current user, and revoke access.
 - name: PayDrop
-  description: Load the wallet snapshot and update device location.
+  description: Load the wallet snapshot, update device location, and send PayDrops
+    with the recipient's code.
 - name: Transfers
   description: Send credits to another user.
+- name: Transactions
+  description: Wallet history and sending credits, as in spec section 2.6.
+- name: Users
+  description: Upgrade the signed-in student to NYU Violet VIP.
+- name: Disputes
+  description: Dispute a transfer, and let admins or moderators resolve it.
+- name: Audit log
+  description: Search the audit trail. Admins only.
 components:
   securitySchemes:
     bearerAuth:
@@ -86,6 +95,18 @@ components:
         token:
           type: string
           description: 'Send as Authorization: Bearer <token>'
+    RegistrationResponse:
+      type: object
+      required:
+      - user
+      - status
+      properties:
+        user:
+          "$ref": "#/components/schemas/User"
+        status:
+          type: string
+          enum:
+          - pending_campus_approval
     Wallet:
       type: object
       required:
@@ -167,19 +188,202 @@ components:
           items:
             "$ref": "#/components/schemas/Recipient"
 paths:
+  "/api/v1/audit_logs":
+    get:
+      summary: Search the audit log (admins only)
+      tags:
+      - Audit log
+      security:
+      - bearerAuth: []
+      description: Newest first, 50 per page.
+      parameters:
+      - name: event
+        in: query
+        required: false
+        schema:
+          type: string
+        example: transfer.sent
+      - name: email
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+      responses:
+        '200':
+          description: matching entries
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - entries
+                - page
+                - next_page
+                properties:
+                  entries:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                      - id
+                      - event
+                      - user
+                      - ip_address
+                      - record_type
+                      - record_id
+                      - changes
+                      - created_at
+                      properties:
+                        id:
+                          type: integer
+                          example: 91
+                        event:
+                          type: string
+                          example: transfer.sent
+                        user:
+                          type: string
+                          nullable: true
+                          example: ay3417@nyu.edu
+                        ip_address:
+                          type: string
+                          nullable: true
+                          example: 127.0.0.1
+                        record_type:
+                          type: string
+                          nullable: true
+                          example: Transfer
+                        record_id:
+                          type: integer
+                          nullable: true
+                          example: 12
+                        changes:
+                          type: object
+                          example:
+                            amount: 25
+                        created_at:
+                          type: string
+                          format: date-time
+                  page:
+                    type: integer
+                    example: 1
+                  next_page:
+                    type: integer
+                    nullable: true
+        '403':
+          description: moderators and students cannot read the audit log
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '422':
+          description: end date before start date
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+  "/api/v1/audit_logs/{id}":
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    get:
+      summary: One audit log entry
+      tags:
+      - Audit log
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: entry found
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - entry
+                properties:
+                  entry:
+                    type: object
+                    required:
+                    - id
+                    - event
+                    - user
+                    - ip_address
+                    - record_type
+                    - record_id
+                    - changes
+                    - created_at
+                    properties:
+                      id:
+                        type: integer
+                        example: 91
+                      event:
+                        type: string
+                        example: transfer.sent
+                      user:
+                        type: string
+                        nullable: true
+                        example: ay3417@nyu.edu
+                      ip_address:
+                        type: string
+                        nullable: true
+                        example: 127.0.0.1
+                      record_type:
+                        type: string
+                        nullable: true
+                        example: Transfer
+                      record_id:
+                        type: integer
+                        nullable: true
+                        example: 12
+                      changes:
+                        type: object
+                        example:
+                          amount: 25
+                      created_at:
+                        type: string
+                        format: date-time
+        '404':
+          description: no such entry
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
   "/api/v1/registrations":
     post:
       summary: Register a student
       tags:
       - Authentication
+      description: Creates an account with a campus request. An administrator must
+        approve the campus before login.
       parameters: []
       responses:
         '201':
-          description: account created
+          description: account created; campus approval pending
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/AuthResponse"
+                "$ref": "#/components/schemas/RegistrationResponse"
         '422':
           description: registration rejected
           content:
@@ -218,6 +422,7 @@ paths:
                     tenant_id:
                       type: integer
                       example: 1
+                      description: Campus requested for administrator approval
         required: true
   "/api/v1/me":
     get:
@@ -244,6 +449,315 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/ErrorResponse"
+  "/api/v1/transfers/{transfer_id}/disputes":
+    parameters:
+    - name: transfer_id
+      in: path
+      required: true
+      schema:
+        type: integer
+    post:
+      summary: Dispute one of your transfers
+      tags:
+      - Disputes
+      security:
+      - bearerAuth: []
+      parameters: []
+      responses:
+        '201':
+          description: dispute opened
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - dispute
+                properties:
+                  dispute:
+                    type: object
+                    required:
+                    - id
+                    - transfer_reference
+                    - amount
+                    - reason
+                    - status
+                    - opened_by
+                    properties:
+                      id:
+                        type: integer
+                        example: 3
+                      transfer_reference:
+                        type: string
+                        example: T-1001
+                      amount:
+                        type: integer
+                        example: 25
+                      reason:
+                        type: string
+                        example: Sent to the wrong person
+                      status:
+                        type: string
+                        enum:
+                        - open
+                        - resolved
+                        - rejected
+                        example: open
+                      opened_by:
+                        type: string
+                        example: ay3417@nyu.edu
+                      resolution_note:
+                        type: string
+                        nullable: true
+                      resolved_by:
+                        type: string
+                        nullable: true
+        '404':
+          description: not your transfer
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '422':
+          description: missing reason or already disputed
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - reason
+              properties:
+                reason:
+                  type: string
+                  example: Sent to the wrong person
+        required: true
+  "/api/v1/disputes":
+    get:
+      summary: List open disputes (admins and moderators)
+      tags:
+      - Disputes
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: open disputes, oldest first
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - disputes
+                properties:
+                  disputes:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                      - id
+                      - transfer_reference
+                      - amount
+                      - reason
+                      - status
+                      - opened_by
+                      properties:
+                        id:
+                          type: integer
+                          example: 3
+                        transfer_reference:
+                          type: string
+                          example: T-1001
+                        amount:
+                          type: integer
+                          example: 25
+                        reason:
+                          type: string
+                          example: Sent to the wrong person
+                        status:
+                          type: string
+                          enum:
+                          - open
+                          - resolved
+                          - rejected
+                          example: open
+                        opened_by:
+                          type: string
+                          example: ay3417@nyu.edu
+                        resolution_note:
+                          type: string
+                          nullable: true
+                        resolved_by:
+                          type: string
+                          nullable: true
+        '403':
+          description: not an admin or moderator
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+  "/api/v1/disputes/{id}/reverse":
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    post:
+      summary: Reverse the disputed transfer and give the credits back
+      tags:
+      - Disputes
+      security:
+      - bearerAuth: []
+      parameters: []
+      responses:
+        '200':
+          description: transfer reversed
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - dispute
+                properties:
+                  dispute:
+                    type: object
+                    required:
+                    - id
+                    - transfer_reference
+                    - amount
+                    - reason
+                    - status
+                    - opened_by
+                    properties:
+                      id:
+                        type: integer
+                        example: 3
+                      transfer_reference:
+                        type: string
+                        example: T-1001
+                      amount:
+                        type: integer
+                        example: 25
+                      reason:
+                        type: string
+                        example: Sent to the wrong person
+                      status:
+                        type: string
+                        enum:
+                        - open
+                        - resolved
+                        - rejected
+                        example: open
+                      opened_by:
+                        type: string
+                        example: ay3417@nyu.edu
+                      resolution_note:
+                        type: string
+                        nullable: true
+                      resolved_by:
+                        type: string
+                        nullable: true
+        '422':
+          description: the reversal could not be done
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - resolution_note
+              properties:
+                resolution_note:
+                  type: string
+                  example: Wrong recipient, checked with both students
+        required: true
+  "/api/v1/disputes/{id}/reject":
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    post:
+      summary: Reject a dispute, no credits move
+      tags:
+      - Disputes
+      security:
+      - bearerAuth: []
+      parameters: []
+      responses:
+        '200':
+          description: dispute rejected
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - dispute
+                properties:
+                  dispute:
+                    type: object
+                    required:
+                    - id
+                    - transfer_reference
+                    - amount
+                    - reason
+                    - status
+                    - opened_by
+                    properties:
+                      id:
+                        type: integer
+                        example: 3
+                      transfer_reference:
+                        type: string
+                        example: T-1001
+                      amount:
+                        type: integer
+                        example: 25
+                      reason:
+                        type: string
+                        example: Sent to the wrong person
+                      status:
+                        type: string
+                        enum:
+                        - open
+                        - resolved
+                        - rejected
+                        example: open
+                      opened_by:
+                        type: string
+                        example: ay3417@nyu.edu
+                      resolution_note:
+                        type: string
+                        nullable: true
+                      resolved_by:
+                        type: string
+                        nullable: true
+        '422':
+          description: resolution note missing
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - resolution_note
+              properties:
+                resolution_note:
+                  type: string
+                  example: Wrong recipient, checked with both students
+        required: true
   "/api/v1/marketplace_items":
     get:
       summary: Browse marketplace items
@@ -480,6 +994,575 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/ErrorResponse"
+  "/api/v1/paydrop_requests":
+    post:
+      summary: Start a PayDrop to someone nearby
+      tags:
+      - PayDrop
+      security:
+      - bearerAuth: []
+      description: VIP only. The recipient must be close by. Credits move once the
+        sender confirms the recipient's code.
+      parameters: []
+      responses:
+        '201':
+          description: PayDrop started
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - paydrop_request
+                properties:
+                  paydrop_request:
+                    type: object
+                    required:
+                    - id
+                    - sender
+                    - recipient
+                    - amount
+                    - status
+                    - expires_at
+                    properties:
+                      id:
+                        type: integer
+                        example: 7
+                      sender:
+                        type: string
+                        example: Akshay Yadav
+                      recipient:
+                        type: string
+                        example: Maya Rao
+                      amount:
+                        type: integer
+                        example: 40
+                      status:
+                        type: string
+                        enum:
+                        - pending
+                        - verifying
+                        - completed
+                        - expired
+                        - cancelled
+                        example: pending
+                      expires_at:
+                        type: string
+                        format: date-time
+                      code:
+                        type: string
+                        example: '482913'
+                        description: Only shown to the recipient
+        '401':
+          description: not signed in
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '403':
+          description: sender is not a VIP
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '422':
+          description: recipient is not nearby or the amount is invalid
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - recipient_id
+              - amount
+              properties:
+                recipient_id:
+                  type: integer
+                  example: 12
+                amount:
+                  type: integer
+                  example: 40
+        required: true
+  "/api/v1/paydrop_requests/incoming":
+    get:
+      summary: See the PayDrop someone is sending you, with its code
+      tags:
+      - PayDrop
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: the newest pending PayDrop for the signed in user, or null
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  paydrop_request:
+                    type: object
+                    required:
+                    - id
+                    - sender
+                    - recipient
+                    - amount
+                    - status
+                    - expires_at
+                    properties:
+                      id:
+                        type: integer
+                        example: 7
+                      sender:
+                        type: string
+                        example: Akshay Yadav
+                      recipient:
+                        type: string
+                        example: Maya Rao
+                      amount:
+                        type: integer
+                        example: 40
+                      status:
+                        type: string
+                        enum:
+                        - pending
+                        - verifying
+                        - completed
+                        - expired
+                        - cancelled
+                        example: pending
+                      expires_at:
+                        type: string
+                        format: date-time
+                      code:
+                        type: string
+                        example: '482913'
+                        description: Only shown to the recipient
+                    nullable: true
+  "/api/v1/paydrop_requests/{id}":
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    get:
+      summary: Check on a PayDrop you sent
+      tags:
+      - PayDrop
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: PayDrop found
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - paydrop_request
+                properties:
+                  paydrop_request:
+                    type: object
+                    required:
+                    - id
+                    - sender
+                    - recipient
+                    - amount
+                    - status
+                    - expires_at
+                    properties:
+                      id:
+                        type: integer
+                        example: 7
+                      sender:
+                        type: string
+                        example: Akshay Yadav
+                      recipient:
+                        type: string
+                        example: Maya Rao
+                      amount:
+                        type: integer
+                        example: 40
+                      status:
+                        type: string
+                        enum:
+                        - pending
+                        - verifying
+                        - completed
+                        - expired
+                        - cancelled
+                        example: pending
+                      expires_at:
+                        type: string
+                        format: date-time
+                      code:
+                        type: string
+                        example: '482913'
+                        description: Only shown to the recipient
+        '404':
+          description: not your PayDrop
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+  "/api/v1/paydrop_requests/{id}/confirm":
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    post:
+      summary: Confirm a PayDrop with the code from the recipient's phone
+      tags:
+      - PayDrop
+      security:
+      - bearerAuth: []
+      description: Over 100 credits this answers 202 and texts the sender an SMS code,
+        which is entered on the transfer's verify step.
+      parameters: []
+      responses:
+        '200':
+          description: credits sent
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - paydrop_request
+                - wallet
+                properties:
+                  paydrop_request:
+                    type: object
+                    required:
+                    - id
+                    - sender
+                    - recipient
+                    - amount
+                    - status
+                    - expires_at
+                    properties:
+                      id:
+                        type: integer
+                        example: 7
+                      sender:
+                        type: string
+                        example: Akshay Yadav
+                      recipient:
+                        type: string
+                        example: Maya Rao
+                      amount:
+                        type: integer
+                        example: 40
+                      status:
+                        type: string
+                        enum:
+                        - pending
+                        - verifying
+                        - completed
+                        - expired
+                        - cancelled
+                        example: pending
+                      expires_at:
+                        type: string
+                        format: date-time
+                      code:
+                        type: string
+                        example: '482913'
+                        description: Only shown to the recipient
+                  wallet:
+                    "$ref": "#/components/schemas/Wallet"
+        '202':
+          description: SMS code sent for a PayDrop over 100 credits
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - paydrop_request
+                - transfer_id
+                - sms_sent_to
+                properties:
+                  paydrop_request:
+                    type: object
+                    required:
+                    - id
+                    - sender
+                    - recipient
+                    - amount
+                    - status
+                    - expires_at
+                    properties:
+                      id:
+                        type: integer
+                        example: 7
+                      sender:
+                        type: string
+                        example: Akshay Yadav
+                      recipient:
+                        type: string
+                        example: Maya Rao
+                      amount:
+                        type: integer
+                        example: 40
+                      status:
+                        type: string
+                        enum:
+                        - pending
+                        - verifying
+                        - completed
+                        - expired
+                        - cancelled
+                        example: pending
+                      expires_at:
+                        type: string
+                        format: date-time
+                      code:
+                        type: string
+                        example: '482913'
+                        description: Only shown to the recipient
+                  transfer_id:
+                    type: integer
+                  sms_sent_to:
+                    type: string
+                    example: "***-***-1234"
+        '422':
+          description: wrong code, expired or cancelled
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - code
+              properties:
+                code:
+                  type: string
+                  example: '482913'
+        required: true
+  "/api/v1/transactions":
+    get:
+      summary: List the signed-in student's transaction history
+      tags:
+      - Transactions
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: Authorization
+        in: header
+        required: false
+        schema:
+          type: string
+        description: Bearer token from POST /api/v1/session
+      - name: type
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - all
+          - sent
+          - received
+          - event_credit
+        description: Only show sent credits, received credits or event credits
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+        description: Page number, 25 entries per page
+      responses:
+        '200':
+          description: transaction history
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - transactions
+                - page
+                - next_page
+                - previous_page
+                properties:
+                  transactions:
+                    type: array
+                    items:
+                      "$ref": "#/components/schemas/Transaction"
+                  page:
+                    type: integer
+                    example: 1
+                  next_page:
+                    type: integer
+                    nullable: true
+                    example: 2
+                  previous_page:
+                    type: integer
+                    nullable: true
+                    example:
+        '401':
+          description: not signed in
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+    post:
+      summary: Send credits to another student on the same campus
+      tags:
+      - Transactions
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: Authorization
+        in: header
+        required: false
+        schema:
+          type: string
+        description: Bearer token from POST /api/v1/session
+      responses:
+        '201':
+          description: credits sent
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - transaction
+                - wallet
+        '202':
+          description: waiting for the SMS code (amount at or above the campus threshold)
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - transaction
+                - wallet
+        '401':
+          description: not signed in
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '403':
+          description: over the daily limit, or a big send without a verified phone
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '404':
+          description: recipient not found on this campus
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '422':
+          description: balance too low or invalid amount
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - amount
+              properties:
+                recipient_id:
+                  type: integer
+                  example: 7
+                recipient_name:
+                  type: string
+                  example: Abhigam Shah
+                amount:
+                  type: integer
+                  minimum: 1
+                  example: 50
+        required: true
+  "/api/v1/users/{id}":
+    patch:
+      summary: Upgrade the signed-in student to NYU Violet VIP for 200 credits
+      tags:
+      - Users
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: Authorization
+        in: header
+        required: false
+        schema:
+          type: string
+        description: Bearer token from POST /api/v1/session
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: upgraded to VIP
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - user
+                - wallet
+                properties:
+                  user:
+                    "$ref": "#/components/schemas/User"
+                  wallet:
+                    "$ref": "#/components/schemas/Wallet"
+        '401':
+          description: not signed in
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '403':
+          description: changing another student's tier
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '404':
+          description: user not found
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '422':
+          description: not enough credits, already VIP, or an unsupported tier
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - user
+              properties:
+                user:
+                  type: object
+                  required:
+                  - tier
+                  properties:
+                    tier:
+                      type: string
+                      enum:
+                      - vip
+        required: true
   "/api/v1/session":
     post:
       summary: Sign in
@@ -495,6 +1578,12 @@ paths:
                 "$ref": "#/components/schemas/AuthResponse"
         '401':
           description: invalid credentials
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '403':
+          description: campus approval pending
           content:
             application/json:
               schema:
@@ -551,6 +1640,214 @@ paths:
           description: signed out
         '401':
           description: not signed in
+  "/api/v1/wallet":
+    get:
+      summary: Load the signed-in student's wallet
+      tags:
+      - Wallet
+      security:
+      - bearerAuth: []
+      description: Returns the balance, tier, today's transfer allowance and the 10
+        most recent transactions. A wallet with 0 credits is created the first time
+        it is requested.
+      responses:
+        '200':
+          description: wallet loaded
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - wallet
+                properties:
+                  wallet:
+                    type: object
+                    required:
+                    - balance
+                    - formatted_balance
+                    - tier
+                    - tier_label
+                    - daily_limit
+                    - remaining_daily_allowance
+                    - daily_limit_reached
+                    - recent_transactions
+                    - more_transactions
+                    properties:
+                      balance:
+                        type: integer
+                        example: 1250
+                      formatted_balance:
+                        type: string
+                        example: 1,250 credits
+                      tier:
+                        type: string
+                        enum:
+                        - free
+                        - vip
+                        example: free
+                      tier_label:
+                        type: string
+                        example: Free
+                      daily_limit:
+                        type: integer
+                        example: 50
+                      remaining_daily_allowance:
+                        type: integer
+                        example: 30
+                      daily_limit_reached:
+                        type: boolean
+                        example: false
+                      recent_transactions:
+                        type: array
+                        items:
+                          type: object
+                          required:
+                          - id
+                          - title
+                          - amount
+                          - entry_type
+                          - created_at
+                          properties:
+                            id:
+                              type: integer
+                              example: 7
+                            title:
+                              type: string
+                              example: 'Event: HackNYU check-in'
+                            amount:
+                              type: integer
+                              example: 25
+                            entry_type:
+                              type: string
+                              example: event_credit
+                            created_at:
+                              type: string
+                              format: date-time
+                      more_transactions:
+                        type: boolean
+                        example: false
+        '401':
+          description: not signed in
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+  "/api/v1/checkins/{token}":
+    parameters:
+    - name: token
+      in: path
+      description: The check-in token from the event's QR code.
+      required: true
+      schema:
+        type: string
+    get:
+      summary: Look up an event from its QR code
+      tags:
+      - Event check-in
+      security:
+      - bearerAuth: []
+      description: status is available, already_checked_in, closed or other_campus.
+      responses:
+        '200':
+          description: event found
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - event
+                - status
+                properties:
+                  event:
+                    type: object
+                    required:
+                    - title
+                    - credit_amount
+                    - campus
+                    - checkin_closes_at
+                    properties:
+                      title:
+                        type: string
+                        example: HackNYU
+                      credit_amount:
+                        type: integer
+                        example: 25
+                      campus:
+                        type: string
+                        nullable: true
+                        example: NYU Tandon
+                      checkin_closes_at:
+                        type: string
+                        format: date-time
+                  status:
+                    type: string
+                    enum:
+                    - available
+                    - already_checked_in
+                    - closed
+                    - other_campus
+        '404':
+          description: invalid QR code
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+    post:
+      summary: Claim the event's credits
+      tags:
+      - Event check-in
+      security:
+      - bearerAuth: []
+      responses:
+        '201':
+          description: credits claimed
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - checkin
+                properties:
+                  checkin:
+                    type: object
+                    required:
+                    - event_title
+                    - credits_earned
+                    - balance
+                    properties:
+                      event_title:
+                        type: string
+                        example: HackNYU
+                      credits_earned:
+                        type: integer
+                        example: 25
+                      balance:
+                        type: integer
+                        example: 125
+        '409':
+          description: already checked in
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '422':
+          description: check-in closed
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '403':
+          description: event belongs to another campus
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '401':
+          description: not signed in
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
   "/api/v1/admin/wallets":
     get:
       summary: List student wallets on the admin's campus

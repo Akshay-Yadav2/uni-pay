@@ -20,6 +20,16 @@ module Api
         render json: { error: error }, status: status
       end
 
+      # Turns away signed in users without the right role, and logs the attempt
+      # the same way the admin pages do.
+      def require_api_role(allowed)
+        return if allowed
+
+        AuditLog.create!(user: current_user, event: "authorization.denied",
+                         record_type: controller_name.classify, ip_address: request.remote_ip)
+        render_api_error("You are not authorized to access this resource", status: :forbidden, code: "forbidden")
+      end
+
       private
 
       # API authentication is independent of the HTML site's Rails session.
@@ -33,7 +43,12 @@ module Api
       end
 
       def require_api_sign_in
-        return if current_user
+        if current_user
+          if current_user.campus_approval_pending?
+            render_api_error("Campus approval pending", status: :forbidden, code: "campus_pending")
+          end
+          return
+        end
 
         render_api_error("Sign in required", status: :unauthorized, code: "unauthorized")
       end
@@ -71,7 +86,7 @@ module Api
       end
 
       def wallet_payload(user)
-        wallet = user.wallet || user.create_wallet!(balance: 0)
+        wallet = user.wallet!
         {
           balance: wallet.balance,
           daily_limit: wallet.daily_transfer_limit,

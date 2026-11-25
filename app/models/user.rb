@@ -2,7 +2,7 @@
 class User < ApplicationRecord
   TIERS = %w[free vip].freeze
   VIP_UPGRADE_COST = 200
-  ROLES = %w[student organizer merchant admin].freeze
+  ROLES = %w[student organizer merchant moderator admin].freeze
 
   NYU_EMAIL_FORMAT = /\A[^@\s]+@nyu\.edu\z/i
 
@@ -11,6 +11,7 @@ class User < ApplicationRecord
   normalizes :email, with: ->(email) { email.strip.downcase }
 
   belongs_to :tenant, optional: true
+  belongs_to :requested_tenant, class_name: "Tenant", optional: true
   belongs_to :merchant, optional: true
   has_one :wallet, dependent: :destroy
   has_one :paydrop_presence, dependent: :destroy
@@ -60,6 +61,15 @@ class User < ApplicationRecord
     role == "admin"
   end
 
+  def campus_approval_pending?
+    tenant_id.nil? && requested_tenant_id.present?
+  end
+
+  # Moderators help admins by handling disputes, without the rest of the admin pages.
+  def dispute_staff?
+    role.in?(%w[moderator admin])
+  end
+
   def event_organizer?
     role.in?(%w[organizer admin])
   end
@@ -70,6 +80,11 @@ class User < ApplicationRecord
 
   def display_name
     name.presence || email
+  end
+
+  # The student's wallet, created empty the first time it is needed.
+  def wallet!
+    wallet || create_wallet!(balance: 0)
   end
 
   def phone_verified?
