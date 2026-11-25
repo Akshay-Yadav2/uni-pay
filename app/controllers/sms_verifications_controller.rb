@@ -38,27 +38,21 @@ class SmsVerificationsController < ApplicationController
   }.freeze
 
   def create
-    refusal = SmsVerification.resend_refusal_for(@transfer)
+    result = TransferCodeResend.new(@transfer).call
 
-    if refusal == :not_pending
+    case result.outcome
+    when :sent
+      redirect_to verify_transfer_path(@transfer), notice: "A new code was sent to #{result.sent_to}"
+    when :not_pending
       redirect_to wallet_path, alert: "This transfer is no longer waiting for a code."
-    elsif refusal
-      redirect_to verify_transfer_path(@transfer), alert: RESEND_REFUSALS.fetch(refusal)
+    when :failed
+      redirect_to verify_transfer_path(@transfer), alert: TransfersController::PROVIDER_FAILURE_MESSAGE
     else
-      resend_code
+      redirect_to verify_transfer_path(@transfer), alert: RESEND_REFUSALS.fetch(result.outcome)
     end
   end
 
   private
-
-  def resend_code
-    if Twilio::VerificationSender.new(@transfer).call.ok?
-      redirect_to verify_transfer_path(@transfer),
-                  notice: "A new code was sent to #{@transfer.reload.sms_verification.masked_destination}"
-    else
-      redirect_to verify_transfer_path(@transfer), alert: TransfersController::PROVIDER_FAILURE_MESSAGE
-    end
-  end
 
   def require_verification_sign_in
     require_sign_in("Please sign in to verify this transfer.")

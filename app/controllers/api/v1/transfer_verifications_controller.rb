@@ -32,17 +32,17 @@ module Api
 
       # POST /api/v1/transfers/:transfer_id/verification/resend
       def resend
-        refusal = SmsVerification.resend_refusal_for(@transfer)
-        if refusal
-          code, message = RESEND_REFUSALS.fetch(refusal)
-          return render_api_error(message, status: :too_many_requests, code: code)
-        end
+        result = TransferCodeResend.new(@transfer).call
 
-        if Twilio::VerificationSender.new(@transfer).call.ok?
-          render json: { sms_sent_to: @transfer.reload.sms_verification.masked_destination }, status: :accepted
-        else
+        case result.outcome
+        when :sent
+          render json: { sms_sent_to: result.sent_to }, status: :accepted
+        when :failed
           render_api_error("We could not send your verification code. Please try again.",
                            status: :bad_gateway, code: "sms_failed")
+        else
+          code, message = RESEND_REFUSALS.fetch(result.outcome)
+          render_api_error(message, status: :too_many_requests, code: code)
         end
       end
 
