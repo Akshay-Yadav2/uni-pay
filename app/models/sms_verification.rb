@@ -1,7 +1,6 @@
 class SmsVerification < ApplicationRecord
   include OneTimeCode
 
-  RESEND_WAIT = 1.minute
   MAX_RESENDS = 3
 
   belongs_to :transfer

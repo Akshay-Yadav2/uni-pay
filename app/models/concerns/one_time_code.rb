@@ -9,6 +9,7 @@ module OneTimeCode
 
   MAX_ATTEMPTS = 3
   CODE_TTL = 10.minutes
+  RESEND_WAIT = 1.minute
 
   included do
     validates :expires_at, presence: true
