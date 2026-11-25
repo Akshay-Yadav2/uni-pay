@@ -10,7 +10,7 @@
     <% report.daily_totals.each do |day, total| %>
       <tr>
         <td><%= day %></td>
-        <td><%= number_to_currency(total) %></td>
+        <td><%= pluralize(total, "credit") %></td>
       </tr>
     <% end %>
   </tbody>
