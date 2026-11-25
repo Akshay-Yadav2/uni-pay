@@ -1,13 +1,25 @@
 module Admin
   class UsersController < ApplicationController
-    PERMITTED_ROLES = %w[student organizer merchant].freeze
+    PERMITTED_ROLES = %w[student organizer merchant moderator].freeze
 
     include AdminOnly
 
     before_action :load_user, only: [ :edit, :update ]
+    before_action :load_pending_user, only: :approve_campus
 
     def index
       @users = users_in_current_tenant.order(:name)
+      @pending_users = pending_campus_requests.order(:name)
+    end
+
+    def approve_campus
+      campus = @user.requested_tenant
+      User.transaction do
+        @user.update!(tenant: campus, requested_tenant: nil)
+        AuditLog.record!("campus.approved", user: current_user, record: @user,
+                         changes: { "tenant_id" => [ nil, campus.id ] })
+      end
+      redirect_to admin_users_path, notice: "Campus approved for #{@user.display_name}."
     end
 
     def edit
@@ -41,6 +53,18 @@ module Admin
 
     def users_in_current_tenant
       User.where(tenant: current_user.tenant)
+    end
+
+    def pending_campus_requests
+      users = User.where(tenant_id: nil).where.not(requested_tenant_id: nil)
+      current_user.tenant ? users.where(requested_tenant: current_user.tenant) : users
+    end
+
+    def load_pending_user
+      @user = pending_campus_requests.find_by(id: params[:id])
+      return if @user
+
+      redirect_to root_path, alert: "You are not authorized to approve that campus request."
     end
 
     def load_user

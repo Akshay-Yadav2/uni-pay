@@ -13,10 +13,15 @@ module AdminOnly
   private
 
   def require_admin
-    return if current_user.admin?
+    return if allowed_on_admin_page?
 
     AuditLog.create!(user: current_user, event: "authorization.denied",
                      record_type: controller_name.classify, ip_address: request.remote_ip)
     redirect_to root_path, alert: NOT_AUTHORIZED
+  end
+
+  # Pages that moderators may also use override this.
+  def allowed_on_admin_page?
+    current_user.admin?
   end
 end

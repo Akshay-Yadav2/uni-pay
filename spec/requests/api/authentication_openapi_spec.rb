@@ -4,6 +4,7 @@ RSpec.describe "API authentication documentation", type: :request do
   path "/api/v1/registrations" do
     post "Register a student" do
       tags "Authentication"
+      description "Creates an account with a campus request. An administrator must approve the campus before login."
       consumes "application/json"
       produces "application/json"
       parameter name: :registration, in: :body, required: true, schema: {
@@ -18,19 +19,19 @@ RSpec.describe "API authentication documentation", type: :request do
               email: { type: :string, format: :email, example: "student@nyu.edu" },
               password: { type: :string, format: :password },
               password_confirmation: { type: :string, format: :password },
-              tenant_id: { type: :integer, example: 1 }
+              tenant_id: { type: :integer, example: 1, description: "Campus requested for administrator approval" }
             }
           }
         }
       }
 
-      response "201", "account created" do
+      response "201", "account created; campus approval pending" do
         let(:campus) { Tenant.create!(name: "NYU Tandon") }
         let(:registration) do
           { user: { email: "new@nyu.edu", password: "Password123!",
                     password_confirmation: "Password123!", tenant_id: campus.id } }
         end
-        schema "$ref" => "#/components/schemas/AuthResponse"
+        schema "$ref" => "#/components/schemas/RegistrationResponse"
         run_test!
       end
 

@@ -17,10 +17,14 @@ class ApplicationController < ActionController::Base
 
   # The signed-in student's wallet, created empty the first time it is needed.
   def current_wallet
-    @current_wallet ||= current_user.wallet || current_user.create_wallet!(balance: 0)
+    @current_wallet ||= current_user.wallet!
   end
 
-  def require_sign_in(message)
-    redirect_to login_path, alert: message if current_user.nil?
+  def require_sign_in(message, allow_pending: false)
+    if current_user.nil?
+      redirect_to login_path, alert: message
+    elsif current_user.campus_approval_pending? && !allow_pending
+      redirect_to dashboard_path, alert: "Your campus has not approved your account yet."
+    end
   end
 end

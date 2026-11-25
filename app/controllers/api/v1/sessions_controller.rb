@@ -13,6 +13,12 @@ module Api
         user = User.find_by(email: email)
 
         if user&.authenticate(params[:password].to_s)
+          if user.campus_approval_pending?
+            AuditLog.record!("auth.login_pending", user: user)
+            render_api_error("Campus approval pending", status: :forbidden, code: "campus_pending")
+            return
+          end
+
           AuditLog.record!("auth.login", user: user)
           render json: { user: user_payload(user), token: ApiAccessToken.issue(user: user) }
         else

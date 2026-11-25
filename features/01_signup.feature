@@ -12,7 +12,7 @@ Feature: Sign up with NYU email
     When I enter "student@nyu.edu" in the email field
     And I enter "Password123!" in the password field
     And I submit the signup form
-    Then I should be redirected to the dashboard
+    Then I should be redirected to the dashboard with campus approval pending
 
   Scenario: Student tries to register without an email
     When I leave the email field empty

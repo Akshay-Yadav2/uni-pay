@@ -46,7 +46,7 @@ class Event < ApplicationRecord
     status = checkin_status_for(user)
     return status unless status == :available
 
-    wallet = user.wallet || user.create_wallet!(balance: 0)
+    wallet = user.wallet!
     transaction do
       event_checkins.create!(user: user)
       wallet.credit!(credit_amount, description: "Event: #{title} check-in")

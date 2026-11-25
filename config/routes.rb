@@ -9,6 +9,7 @@ Rails.application.routes.draw do
   namespace :api do
     namespace :v1 do
       resource :session, only: [ :show, :create, :destroy ], controller: "sessions"
+      resource :wallet, only: [ :show ]
       get "checkins/:token", to: "checkins#show", as: :checkin
       post "checkins/:token", to: "checkins#create"
       get "me", to: "sessions#show"
@@ -17,6 +18,8 @@ Rails.application.routes.draw do
         patch "location", action: :update_location, on: :member
       end
       resources :transfers, only: [ :create ]
+      resources :transactions, only: [ :index, :create ]
+      resources :users, only: [ :update ]
       resources :marketplace_items, only: [ :index, :create ] do
         resource :redemption, only: [ :create ], controller: "marketplace_redemptions"
       end
@@ -58,7 +61,9 @@ Rails.application.routes.draw do
   # Campus admin pages
   namespace :admin do
     resources :tenants, only: [ :index, :new, :create ]
-    resources :users, only: [ :index, :edit, :update ]
+    resources :users, only: [ :index, :edit, :update ] do
+      patch :approve_campus, on: :member
+    end
     resource :system_parameters, only: [ :edit, :update ]
     resources :wallets, only: [ :index, :show ]
     resources :audit_logs, only: [ :index, :show ]

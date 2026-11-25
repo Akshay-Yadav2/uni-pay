@@ -3,6 +3,19 @@ require "rails_helper"
 
 RSpec.describe "Student login and logout", type: :request do
   describe "POST /login" do
+    it "shows a pending student their dashboard without campus access" do
+      tenant = Tenant.create!(name: "NYU Tandon")
+      User.create!(email: "pending@nyu.edu", password: "Password123!", requested_tenant: tenant)
+
+      post "/login", params: { email: "pending@nyu.edu", password: "Password123!" }
+
+      expect(response).to redirect_to(dashboard_path)
+      get dashboard_path
+      expect(response.body).to include("pending approval")
+      get marketplace_items_path
+      expect(response).to redirect_to(dashboard_path)
+    end
+
     it "redirects a student to the dashboard after successful login" do
       User.create!(
         name: "Test Student",
