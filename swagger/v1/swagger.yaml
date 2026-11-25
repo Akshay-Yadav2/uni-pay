@@ -160,6 +160,242 @@ components:
           items:
             "$ref": "#/components/schemas/Recipient"
 paths:
+  "/api/v1/marketplace_items":
+    get:
+      summary: Browse marketplace items
+      tags:
+      - Marketplace
+      security:
+      - sessionCookie: []
+      description: Returns listed marketplace items belonging to the signed-in user's
+        campus.
+      parameters:
+      - name: tier
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - free
+          - vip
+        description: Filter by membership tier.
+      responses:
+        '200':
+          description: marketplace catalog loaded
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - items
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                      - id
+                      - name
+                      - credit_cost
+                      - required_tier
+                      - available
+                      properties:
+                        id:
+                          type: integer
+                          example: 1
+                        name:
+                          type: string
+                          example: NYU Hoodie
+                        credit_cost:
+                          type: integer
+                          example: 100
+                        required_tier:
+                          type: string
+                          nullable: true
+                          example: free
+                        available:
+                          type: boolean
+                          example: true
+        '401':
+          description: not signed in
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+    post:
+      summary: Create a marketplace item
+      tags:
+      - Marketplace
+      security:
+      - sessionCookie: []
+      description: Creates a marketplace item for the current campus. Requires an
+        administrator.
+      parameters: []
+      responses:
+        '201':
+          description: marketplace item created
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - item
+                properties:
+                  item:
+                    type: object
+                    required:
+                    - id
+                    - name
+                    - credit_cost
+                    - required_tier
+                    - available
+                    properties:
+                      id:
+                        type: integer
+                        example: 1
+                      name:
+                        type: string
+                        example: NYU Hoodie
+                      credit_cost:
+                        type: integer
+                        example: 100
+                      required_tier:
+                        type: string
+                        nullable: true
+                        example: free
+                      available:
+                        type: boolean
+                        example: true
+        '400':
+          description: missing marketplace item parameters
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '401':
+          description: not signed in
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '403':
+          description: administrator permission required
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '422':
+          description: invalid marketplace item details
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - marketplace_item
+              properties:
+                marketplace_item:
+                  type: object
+                  required:
+                  - name
+                  - credit_cost
+                  properties:
+                    name:
+                      type: string
+                      example: NYU Hoodie
+                    credit_cost:
+                      type: integer
+                      minimum: 1
+                      example: 100
+                    required_tier:
+                      type: string
+                      nullable: true
+                      example: free
+        required: true
+  "/api/v1/marketplace_items/{marketplace_item_id}/redemption":
+    post:
+      summary: Redeem a marketplace reward
+      tags:
+      - Marketplace
+      security:
+      - sessionCookie: []
+      description: Redeems an eligible reward, deducts credits, and records a wallet
+        ledger entry.
+      parameters:
+      - name: marketplace_item_id
+        in: path
+        required: true
+        schema:
+          type: integer
+        description: Marketplace item ID.
+      responses:
+        '201':
+          description: reward successfully redeemed
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - redemption
+                properties:
+                  redemption:
+                    type: object
+                    required:
+                    - id
+                    - marketplace_item_id
+                    - name
+                    - credits_spent
+                    - remaining_balance
+                    properties:
+                      id:
+                        type: integer
+                        example: 1
+                      marketplace_item_id:
+                        type: integer
+                        example: 1
+                      name:
+                        type: string
+                        example: NYU Hoodie
+                      credits_spent:
+                        type: integer
+                        example: 100
+                      remaining_balance:
+                        type: integer
+                        example: 400
+        '401':
+          description: not signed in
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '403':
+          description: membership tier not eligible
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '404':
+          description: marketplace item not found
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '409':
+          description: reward already redeemed
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '422':
+          description: insufficient credits or unavailable reward
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
   "/api/v1/transactions":
     get:
       summary: List the signed-in student's transaction history

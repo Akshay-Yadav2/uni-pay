@@ -15,6 +15,9 @@ Rails.application.routes.draw do
       resources :transfers, only: [ :create ]
       resources :transactions, only: [ :index, :create ]
       resources :users, only: [ :update ]
+      resources :marketplace_items, only: [ :index, :create ] do
+        resource :redemption, only: [ :create ], controller: "marketplace_redemptions"
+      end
     end
   end
 
