@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_25_200000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_25_210000) do
   create_table "audit_logs", force: :cascade do |t|
     t.integer "user_id"
     t.string "event", null: false
@@ -178,6 +178,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_25_200000) do
     t.index ["transfer_id"], name: "index_paydrop_requests_on_transfer_id"
   end
 
+  create_table "phone_verifications", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "phone_number", null: false
+    t.string "code_digest"
+    t.boolean "checked_by_provider", default: false, null: false
+    t.string "provider_sid"
+    t.integer "attempts", default: 0, null: false
+    t.datetime "expires_at", null: false
+    t.datetime "verified_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "created_at"], name: "index_phone_verifications_on_user_id_and_created_at"
+    t.index ["user_id"], name: "index_phone_verifications_on_user_id"
+  end
+
   create_table "receipts", force: :cascade do |t|
     t.integer "transaction_id", null: false
     t.string "recipient_email", null: false
@@ -335,6 +350,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_25_200000) do
   add_foreign_key "paydrop_requests", "transfers"
   add_foreign_key "paydrop_requests", "users", column: "recipient_id"
   add_foreign_key "paydrop_requests", "users", column: "sender_id"
+  add_foreign_key "phone_verifications", "users"
   add_foreign_key "receipts", "transactions"
   add_foreign_key "redemption_tokens", "merchants"
   add_foreign_key "redemption_tokens", "users"
