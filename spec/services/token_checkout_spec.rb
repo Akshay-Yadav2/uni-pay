@@ -43,4 +43,32 @@ RSpec.describe TokenCheckout do
 
     expect(scan("BIGSPEND1").message).to eq("Student does not have enough credits.")
   end
+
+  describe "for API clients" do
+    it "hands back the completed payment when the token is redeemed" do
+      RedemptionToken.create!(user: student, code: "VALID123", amount: 50)
+
+      payment = scan("VALID123").payment
+
+      expect(payment).to have_attributes(amount: 50, status: "completed", merchant: merchant, user: student)
+    end
+
+    it "has no payment and no error code on success" do
+      RedemptionToken.create!(user: student, code: "VALID123", amount: 50)
+
+      expect(scan("VALID123").code).to be_nil
+    end
+
+    it "names each kind of failure with a code and has no payment" do
+      RedemptionToken.create!(user: student, code: "USED456", amount: 50, status: "redeemed")
+      RedemptionToken.create!(user: student, code: "BIGSPEND1", amount: 500)
+
+      expect(scan(nil).code).to eq(:invalid_format)
+      expect(scan("bad code!").code).to eq(:invalid_format)
+      expect(scan("NOSUCH999").code).to eq(:not_found)
+      expect(scan("USED456").code).to eq(:already_redeemed)
+      expect(scan("BIGSPEND1").code).to eq(:insufficient_credits)
+      expect(scan("NOSUCH999").payment).to be_nil
+    end
+  end
 end
