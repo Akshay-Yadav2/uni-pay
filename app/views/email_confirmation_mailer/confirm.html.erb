@@ -1,0 +1,7 @@
+<p>Hi <%= @user.display_name %>,</p>
+
+<p>Confirm your email address so NYU Pay can email you a receipt every time you spend credits.</p>
+
+<p><a href="<%= email_confirmation_url(token: @token) %>">Confirm my email address</a></p>
+
+<p>This link expires in 24 hours. If you did not sign up for NYU Pay, you can ignore this email.</p>

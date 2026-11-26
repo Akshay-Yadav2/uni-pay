@@ -15,7 +15,7 @@ module Sendgrid
 
     def ingest(payload)
       message_id = payload["sg_message_id"]
-      receipt = Receipt.find_by(provider_message_id: message_id)
+      receipt = Receipt.find_by(provider_message_id: sent_message_id(message_id))
 
       event = DeliveryEvent.create!(
         receipt: receipt,
@@ -34,6 +34,12 @@ module Sendgrid
       )
 
       suppress(receipt.recipient_email, payload["reason"]) if event.hard_bounce?
+    end
+
+    # SendGrid's events quote the X-Message-Id it returned when the mail was
+    # sent, followed by ".filter..." routing details we never stored.
+    def sent_message_id(sg_message_id)
+      sg_message_id.to_s.split(".filter").first
     end
 
     # A hard bounce means the address is bad, so nothing else should be sent to

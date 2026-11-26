@@ -32,9 +32,24 @@ class SmsVerificationsController < ApplicationController
     end
   end
 
-  # Resend. Not finished - needs the 60 second rate limit from story 3.
+  RESEND_REFUSALS = {
+    too_soon: "Please wait a minute before asking for another code.",
+    too_many: "You have asked for too many codes for this transfer."
+  }.freeze
+
   def create
-    raise NotImplementedError
+    result = TransferCodeResend.new(@transfer).call
+
+    case result.outcome
+    when :sent
+      redirect_to verify_transfer_path(@transfer), notice: "A new code was sent to #{result.sent_to}"
+    when :not_pending
+      redirect_to wallet_path, alert: "This transfer is no longer waiting for a code."
+    when :failed
+      redirect_to verify_transfer_path(@transfer), alert: TransfersController::PROVIDER_FAILURE_MESSAGE
+    else
+      redirect_to verify_transfer_path(@transfer), alert: RESEND_REFUSALS.fetch(result.outcome)
+    end
   end
 
   private

@@ -17,6 +17,9 @@ Rails.application.routes.draw do
       end
       resources :transfers, only: [ :create ] do
         resources :disputes, only: [ :create ], controller: "transfer_disputes"
+        resource :verification, only: [ :create ], controller: "transfer_verifications" do
+          post :resend
+        end
       end
       resources :transactions, only: [ :index, :create ]
       resources :users, only: [ :update ]
@@ -31,6 +34,7 @@ Rails.application.routes.draw do
         end
       end
       resources :audit_logs, only: [ :index, :show ]
+      resources :receipts, only: [ :index, :create ]
       resources :marketplace_items, only: [ :index, :create ] do
         resource :redemption, only: [ :create ], controller: "marketplace_redemptions"
       end
@@ -89,6 +93,7 @@ Rails.application.routes.draw do
 
   # Student wallet
   resource :phone_verification, only: [ :new, :create, :edit, :update ]
+  resource :email_confirmation, only: [ :show, :create ]
   post "webhooks/sendgrid/events", to: "webhooks/sendgrid_events#create", as: :webhooks_sendgrid_events
   resource :wallet, only: [ :show ] do
     resources :transactions, only: [ :index ]
@@ -97,6 +102,7 @@ Rails.application.routes.draw do
     member do
       get "verify", to: "sms_verifications#show", as: :verify
       patch "verify", to: "sms_verifications#update"
+      post "verify/resend", to: "sms_verifications#create", as: :resend_verification
     end
     resources :disputes, only: [ :new, :create ]
   end
