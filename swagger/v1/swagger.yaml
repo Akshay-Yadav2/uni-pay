@@ -2069,3 +2069,415 @@ paths:
                   minimum: 1
                   example: 25
         required: true
+  "/api/v1/merchant_checkouts":
+    post:
+      summary: Redeem a student's token at the merchant checkout
+      tags:
+      - Merchant
+      description: A merchant staff member submits the code scanned from a student's
+        redemption token. The student is charged and the token is spent in one step.
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: Authorization
+        in: header
+        required: false
+        schema:
+          type: string
+        description: Bearer token from POST /api/v1/session
+      responses:
+        '201':
+          description: token redeemed
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - checkout
+                properties:
+                  checkout:
+                    type: object
+                    required:
+                    - message
+                    - reference
+                    - amount
+                    - status
+                    - merchant
+                    - redeemed_at
+                    properties:
+                      message:
+                        type: string
+                        example: Token successfully redeemed.
+                      reference:
+                        type: string
+                        example: NYU-AB12CD34EF
+                      amount:
+                        type: integer
+                        example: 50
+                      status:
+                        type: string
+                        example: completed
+                      merchant:
+                        type: string
+                        example: Tandon Cafe
+                      redeemed_at:
+                        type: string
+                        format: date_time
+        '401':
+          description: not signed in
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '403':
+          description: the signed-in user is not merchant staff
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '422':
+          description: invalid format, unknown, already used, or the student cannot
+            cover it
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - token_code
+              properties:
+                token_code:
+                  type: string
+                  example: VALID123
+                  description: Letters and digits only
+        required: true
+  "/api/v1/metrics":
+    get:
+      summary: Income report for the signed-in merchant
+      tags:
+      - Merchant
+      description: Completed sales for the merchant's own campus day(s). With no dates
+        the report covers today; with only an end date it covers just that day.
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: Authorization
+        in: header
+        required: false
+        schema:
+          type: string
+        description: Bearer token from POST /api/v1/session
+      - name: start_date
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+          example: '2026-11-24'
+        description: First day to include (ISO 8601, campus time zone)
+      - name: end_date
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+          example: '2026-11-25'
+        description: Last day to include (ISO 8601, campus time zone)
+      responses:
+        '200':
+          description: income report
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - metrics
+                properties:
+                  metrics:
+                    type: object
+                    required:
+                    - start_date
+                    - end_date
+                    - time_zone
+                    - total_income
+                    - sales_count
+                    - daily_totals
+                    - recent_sales
+                    properties:
+                      start_date:
+                        type: string
+                        format: date
+                        example: '2026-11-25'
+                      end_date:
+                        type: string
+                        format: date
+                        example: '2026-11-25'
+                      time_zone:
+                        type: string
+                        example: America/New_York
+                      total_income:
+                        type: integer
+                        example: 50
+                        description: Credits
+                      sales_count:
+                        type: integer
+                        example: 2
+                      daily_totals:
+                        type: array
+                        description: Only days that had sales, oldest first
+                        items:
+                          type: object
+                          required:
+                          - date
+                          - income
+                          properties:
+                            date:
+                              type: string
+                              format: date
+                              example: '2026-11-25'
+                            income:
+                              type: integer
+                              example: 50
+                              description: Credits
+                      recent_sales:
+                        type: array
+                        description: Newest first
+                        items:
+                          type: object
+                          required:
+                          - id
+                          - reference
+                          - amount
+                          - student
+                          - created_at
+                          properties:
+                            id:
+                              type: integer
+                              example: 12
+                            reference:
+                              type: string
+                              example: NYU-AB12CD34EF
+                            amount:
+                              type: integer
+                              example: 20
+                              description: Credits
+                            student:
+                              type: string
+                              example: Maya Student
+                            created_at:
+                              type: string
+                              format: date_time
+        '401':
+          description: not signed in
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '403':
+          description: the signed-in user is not merchant staff
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '422':
+          description: the dates cannot be read or the range ends before it starts
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+  "/api/v1/events":
+    post:
+      summary: Create a campus event (organizers only)
+      tags:
+      - Events
+      description: Creates an event on the organizer's campus. Check-in stays open
+        for three hours after the start.
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: Authorization
+        in: header
+        required: false
+        schema:
+          type: string
+        description: Bearer token from POST /api/v1/session
+      responses:
+        '201':
+          description: event created
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - event
+                properties:
+                  event:
+                    type: object
+                    required:
+                    - id
+                    - title
+                    - description
+                    - event_date
+                    - credit_amount
+                    - checkin_url
+                    - qr_code
+                    properties:
+                      id:
+                        type: integer
+                        example: 3
+                      title:
+                        type: string
+                        example: Fall Festival
+                      description:
+                        type: string
+                        nullable: true
+                        example: Food and music
+                      event_date:
+                        type: string
+                        format: date_time
+                      credit_amount:
+                        type: integer
+                        example: 25
+                        description: Credits paid for checking in
+                      checkin_url:
+                        type: string
+                        example: http://localhost:3000/checkin/AbC123
+                        description: The link students scan
+                      qr_code:
+                        type: string
+                        description: 'The check-in link as a PNG QR code, in a data:
+                          URL'
+        '401':
+          description: not signed in
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '403':
+          description: the signed-in user is not an organizer
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '422':
+          description: missing title or date, a date in the past, or a bad credit
+            amount
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - title
+              - event_date
+              properties:
+                title:
+                  type: string
+                  example: Fall Festival
+                description:
+                  type: string
+                  example: Food and music
+                event_date:
+                  type: string
+                  format: date_time
+                  example: '2026-12-05T18:00:00-05:00'
+                  description: Must be in the future
+                credit_amount:
+                  type: integer
+                  minimum: 1
+                  maximum: 500
+                  example: 25
+                  description: Credits for checking in (defaults to 10)
+        required: true
+  "/api/v1/events/{id}":
+    get:
+      summary: Event details and QR check-in link (organizers only)
+      tags:
+      - Events
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: Authorization
+        in: header
+        required: false
+        schema:
+          type: string
+        description: Bearer token from POST /api/v1/session
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+        description: Event id
+      responses:
+        '200':
+          description: event details
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - event
+                properties:
+                  event:
+                    type: object
+                    required:
+                    - id
+                    - title
+                    - description
+                    - event_date
+                    - credit_amount
+                    - checkin_url
+                    - qr_code
+                    properties:
+                      id:
+                        type: integer
+                        example: 3
+                      title:
+                        type: string
+                        example: Fall Festival
+                      description:
+                        type: string
+                        nullable: true
+                        example: Food and music
+                      event_date:
+                        type: string
+                        format: date_time
+                      credit_amount:
+                        type: integer
+                        example: 25
+                        description: Credits paid for checking in
+                      checkin_url:
+                        type: string
+                        example: http://localhost:3000/checkin/AbC123
+                        description: The link students scan
+                      qr_code:
+                        type: string
+                        description: 'The check-in link as a PNG QR code, in a data:
+                          URL'
+        '401':
+          description: not signed in
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '403':
+          description: the signed-in user is not an organizer
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '404':
+          description: no such event on the organizer's campus
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"

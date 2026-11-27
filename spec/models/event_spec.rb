@@ -23,6 +23,15 @@ RSpec.describe Event, type: :model do
       expect(build_event(credit_amount: 2.5)).not_to be_valid
     end
 
+    it "caps the credits paid per check-in" do
+      expect(build_event(credit_amount: Event::MAX_CREDIT_AMOUNT)).to be_valid
+
+      event = build_event(credit_amount: Event::MAX_CREDIT_AMOUNT + 1)
+      expect(event).not_to be_valid
+      expect(event.errors[:credit_amount])
+        .to include("must be less than or equal to #{Event::MAX_CREDIT_AMOUNT}")
+    end
+
     it "requires a check-in closing time" do
       expect(build_event(checkin_closes_at: nil)).not_to be_valid
     end

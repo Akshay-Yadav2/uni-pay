@@ -39,6 +39,9 @@ Rails.application.routes.draw do
       resources :marketplace_items, only: [ :index, :create ] do
         resource :redemption, only: [ :create ], controller: "marketplace_redemptions"
       end
+      resources :merchant_checkouts, only: [ :create ]
+      resources :metrics, only: [ :index ]
+      resources :events, only: [ :create, :show ]
     end
   end
 
