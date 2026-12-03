@@ -11,3 +11,6 @@
 [ "NYU Tandon", "NYU CAS", "NYU Stern", "NYU Abu Dhabi" ].each do |campus_name|
   Tenant.find_or_create_by!(name: campus_name)
 end
+
+# Demo accounts, credits and sample data for development and the class demo.
+load Rails.root.join("db/seeds/demo.rb") unless Rails.env.production?
