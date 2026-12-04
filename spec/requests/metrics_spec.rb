@@ -52,7 +52,7 @@ RSpec.describe "Merchant metrics dashboard", type: :request do
         get metrics_path
 
         expect(response).to have_http_status(:ok)
-        expect(response.body).to include("Total income: $50.00")
+        expect(response.body).to include("Total income: 50 credits")
       end
 
       it "filters the income by the submitted date range" do
@@ -62,7 +62,7 @@ RSpec.describe "Merchant metrics dashboard", type: :request do
 
         get metrics_path, params: { start_date: 1.day.ago.to_date.iso8601, end_date: Date.current.iso8601 }
 
-        expect(response.body).to include("Total income: $70.00")
+        expect(response.body).to include("Total income: 70 credits")
       end
 
       it "can look back at a single past day" do
@@ -71,7 +71,7 @@ RSpec.describe "Merchant metrics dashboard", type: :request do
 
         get metrics_path, params: { start_date: 3.days.ago.to_date.iso8601, end_date: 3.days.ago.to_date.iso8601 }
 
-        expect(response.body).to include("Total income: $20.00")
+        expect(response.body).to include("Total income: 20 credits")
       end
 
       it "offers a filter form with start and end dates" do
@@ -94,7 +94,7 @@ RSpec.describe "Merchant metrics dashboard", type: :request do
       it "shows a zero total and a message when there are no sales" do
         get metrics_path
 
-        expect(response.body).to include("Total income: $0.00")
+        expect(response.body).to include("Total income: 0 credits")
         expect(response.body).to include("No sales data available.")
       end
 
@@ -129,7 +129,7 @@ RSpec.describe "Merchant metrics dashboard", type: :request do
 
         get metrics_path
 
-        expect(response.body).to include("Total income: $30.00")
+        expect(response.body).to include("Total income: 30 credits")
       end
 
       it "lists today's sales with the student's name" do

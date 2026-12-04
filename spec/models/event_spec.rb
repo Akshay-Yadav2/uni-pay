@@ -23,6 +23,15 @@ RSpec.describe Event, type: :model do
       expect(build_event(credit_amount: 2.5)).not_to be_valid
     end
 
+    it "caps the credits paid per check-in" do
+      expect(build_event(credit_amount: Event::MAX_CREDIT_AMOUNT)).to be_valid
+
+      event = build_event(credit_amount: Event::MAX_CREDIT_AMOUNT + 1)
+      expect(event).not_to be_valid
+      expect(event.errors[:credit_amount])
+        .to include("must be less than or equal to #{Event::MAX_CREDIT_AMOUNT}")
+    end
+
     it "requires a check-in closing time" do
       expect(build_event(checkin_closes_at: nil)).not_to be_valid
     end
@@ -82,6 +91,24 @@ RSpec.describe Event, type: :model do
 
       expect(event.check_in!(tandon_student)).to eq(:checked_in)
       expect(tandon_student.wallet.reload.balance).to eq(75)
+    end
+  end
+
+  describe "#checkin_status_for" do
+    let(:tandon) { Tenant.create!(name: "NYU Tandon") }
+    let(:student) { User.create!(email: "status@nyu.edu", password: "password123", tenant: tandon) }
+
+    it "is available when the student can still claim" do
+      expect(build_event(tenant: tandon).checkin_status_for(student)).to eq(:available)
+    end
+
+    it "explains why the student cannot claim" do
+      expect(build_event(tenant: Tenant.create!(name: "NYU Stern")).checkin_status_for(student)).to eq(:other_tenant)
+      expect(build_event(checkin_closes_at: 1.minute.ago).checkin_status_for(student)).to eq(:closed)
+
+      event = build_event.tap(&:save!)
+      EventCheckin.create!(user: student, event: event)
+      expect(event.checkin_status_for(student)).to eq(:already_checked_in)
     end
   end
 end

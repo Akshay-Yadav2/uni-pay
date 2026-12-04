@@ -1,10 +1,46 @@
+<% content_for :title, "Dashboard" %>
 
 <h1>Dashboard</h1>
 
-<p>Welcome, <%= current_user.display_name %>!</p>
+<p class="welcome">Welcome, <%= current_user.display_name %>!</p>
 
 <% if current_user.campus_approval_pending? %>
-  <p>Your request to join <%= current_user.requested_tenant.name %> is pending approval. You can use campus features once an administrator approves it.</p>
+  <section>
+    <p>Your request to join <%= current_user.requested_tenant.name %> is pending approval. You can use campus features once an administrator approves it.</p>
+  </section>
 <% else %>
   <p>Your NYU student account is ready.</p>
+
+  <section id="dashboard-links">
+    <div class="group">
+      <h2>Your credits</h2>
+      <ul>
+        <li><%= link_to "Wallet", wallet_path %></li>
+        <li><%= link_to "Send credits", new_transfer_path %></li>
+        <li><%= link_to "Transaction history", wallet_transactions_path %></li>
+        <% if current_user.vip? %>
+          <li><%= link_to "PayDrop", paydrop_path %></li>
+        <% end %>
+      </ul>
+    </div>
+
+    <div class="group">
+      <h2>Campus</h2>
+      <ul>
+        <li><%= link_to "Marketplace", marketplace_items_path %></li>
+        <li><%= link_to "Receipts", receipts_path %></li>
+        <% if current_user.event_organizer? %>
+          <li><%= link_to "Create an event", new_event_path %></li>
+        <% end %>
+      </ul>
+    </div>
+
+    <div class="group">
+      <h2>Account</h2>
+      <ul>
+        <li><%= link_to "Membership", membership_path %></li>
+        <li><%= link_to "Profile", profile_path %></li>
+      </ul>
+    </div>
+  </section>
 <% end %>

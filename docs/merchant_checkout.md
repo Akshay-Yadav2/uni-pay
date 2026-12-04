@@ -38,3 +38,5 @@
 - **BDD (outer loop):** `features/merchant_checkout.feature`, one scenario written first per story, using Capybara through the shared steps and `features/step_definitions/merchant_checkout_steps.rb`.
 - **RSpec:** `spec/models/redemption_token_spec.rb`, `spec/models/user_merchant_spec.rb`, `spec/requests/merchant_checkouts_spec.rb`, `spec/services/token_checkout_spec.rb`.
 - Every sad path above has both a Cucumber scenario and a request spec.
+
+**API:** `POST /api/v1/merchant_checkouts` with `{ "token_code": "..." }` redeems a token through the same `TokenCheckout` service. Responses: 201 redeemed, 401 not signed in, 403 not merchant staff, 422 with a code of `invalid_token_format`, `token_not_found`, `token_already_redeemed` or `insufficient_credits`. See Swagger.

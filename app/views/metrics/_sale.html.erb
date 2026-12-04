@@ -1,6 +1,6 @@
 <tr>
   <td><%= sale.created_at.in_time_zone(time_zone).strftime("%b %-d, %-l:%M %p") %></td>
   <td><%= sale.user.display_name %></td>
-  <td><%= number_to_currency(sale.amount) %></td>
+  <td><%= pluralize(sale.amount, "credit") %></td>
   <td><%= sale.reference %></td>
 </tr>

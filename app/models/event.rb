@@ -7,8 +7,11 @@ class Event < ApplicationRecord
   # Organizers do not pick a closing time: check-in stays open for a few hours after the start.
   CHECKIN_WINDOW = 3.hours
 
+  # The most credits one check-in can pay, so an organizer cannot print money.
+  MAX_CREDIT_AMOUNT = 500
+
   validates :title, presence: true
-  validates :credit_amount, numericality: { only_integer: true, greater_than: 0 }
+  validates :credit_amount, numericality: { only_integer: true, greater_than: 0, less_than_or_equal_to: MAX_CREDIT_AMOUNT }
   validates :checkin_closes_at, presence: true
 
   # Rules for events made through the organizer form (validation context :organizer).
@@ -30,12 +33,21 @@ class Event < ApplicationRecord
     event_checkins.exists?(user: user)
   end
 
-  # Records the check-in and pays the credits.
-  # Returns :checked_in, :other_tenant, :already_checked_in or :closed.
-  def check_in!(user)
+  # Whether the user can claim this event right now:
+  # :available, :other_tenant, :already_checked_in or :closed.
+  def checkin_status_for(user)
     return :other_tenant unless open_to?(user)
     return :already_checked_in if checked_in?(user)
     return :closed unless checkin_open?
+
+    :available
+  end
+
+  # Records the check-in and pays the credits.
+  # Returns :checked_in, or the reason it could not (see checkin_status_for).
+  def check_in!(user)
+    status = checkin_status_for(user)
+    return status unless status == :available
 
     wallet = user.wallet!
     transaction do

@@ -39,3 +39,7 @@
 - **BDD (outer loop):** `features/create_campus_event.feature`; dates are computed relative to today so scenarios never go stale.
 - **RSpec:** `spec/models/event_organizer_spec.rb`, `spec/models/user_event_organizer_spec.rb`, `spec/services/event_qr_code_spec.rb`, `spec/requests/events_spec.rb`.
 - Sad paths: guests and students, other campus's event, missing title, missing date, unreadable date, past date, non-positive credits.
+
+**Credit cap:** an event can pay at most `Event::MAX_CREDIT_AMOUNT` (500) credits per check-in.
+
+**API:** `POST /api/v1/events` (title, description, event_date, credit_amount) creates an event and returns its check-in link and QR code; `GET /api/v1/events/:id` shows it. Organizers only: 401 not signed in, 403 not an organizer, 404 event from another campus, 422 validation errors. See Swagger.

@@ -104,6 +104,15 @@ RSpec.describe "Campus events", type: :request do
         expect(body_text).to include("Credit amount must be greater than 0")
       end
 
+      it "rejects a check-in reward above the maximum" do
+        too_much = (Event::MAX_CREDIT_AMOUNT + 1).to_s
+
+        expect { post events_path, params: event_params(credit_amount: too_much) }.not_to change(Event, :count)
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(body_text).to include("Credit amount must be less than or equal to #{Event::MAX_CREDIT_AMOUNT}")
+      end
+
       it "keeps what the organizer typed so they can fix it" do
         post events_path, params: event_params(title: "", description: "Food and music")
 

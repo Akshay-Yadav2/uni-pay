@@ -10,6 +10,11 @@ Rails.application.routes.draw do
     namespace :v1 do
       resource :session, only: [ :show, :create, :destroy ], controller: "sessions"
       resource :wallet, only: [ :show ]
+      get "checkins/:token", to: "checkins#show", as: :checkin
+      post "checkins/:token", to: "checkins#create"
+      scope "admin", as: "admin" do
+        resources :wallets, only: [ :index, :show ], controller: "admin_wallets"
+      end
       get "me", to: "sessions#show"
       resources :registrations, only: [ :create ]
       resource :paydrop, only: [ :show ], controller: "paydrop" do
@@ -38,11 +43,14 @@ Rails.application.routes.draw do
       resources :marketplace_items, only: [ :index, :create ] do
         resource :redemption, only: [ :create ], controller: "marketplace_redemptions"
       end
+      resources :merchant_checkouts, only: [ :create ]
+      resources :metrics, only: [ :index ]
+      resources :events, only: [ :create, :show ]
     end
   end
 
   # Set the home page to target the Courses index view
-  root "courses#index"
+  root "dashboards#show"
   get "dashboard", to: "dashboards#show", as: :dashboard
   get "signup", to: "registrations#new", as: :signup
   post "signup", to: "registrations#create"

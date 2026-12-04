@@ -10,12 +10,14 @@
 
 ### Acceptance Criteria
 
-- **(Happy Path)** Given a merchant with completed transactions today, when they open the metrics dashboard, "Total income" is the sum of those completed transactions (for example "Total income: $50.00"). Pending and failed transactions, other merchants' sales and sales from other days are not counted.
+- **(Happy Path)** Given a merchant with completed transactions today, when they open the metrics dashboard, "Total income" is the sum of those completed transactions (for example "Total income: 50 credits"). Pending and failed transactions, other merchants' sales and sales from other days are not counted.
 - **(Filtering)** Given a start and end date, the dashboard shows only the sales between them, counting both end days, plus an "Income by day" breakdown.
-- **(Sad Path)** Given a merchant with no sales in the range, they see "Total income: $0.00" and a message reading "No sales data available."
+- **(Sad Path)** Given a merchant with no sales in the range, they see "Total income: 0 credits" and a message reading "No sales data available."
 - **(Edge Case)** Given an End Date earlier than the Start Date (or a date that cannot be read), the system prevents the search and displays "Invalid date range."
 
-Credits are dollar-denominated in this project, so 1 credit is displayed as $1.00.
+Amounts are shown in credits (for example "50 credits"), not dollars.
+
+**API:** the same report is available as `GET /api/v1/metrics?start_date=&end_date=` for merchant staff (JWT bearer). It returns 401 when not signed in, 403 for non-merchant users and 422 (`invalid_date_range`) for a bad range. See Swagger.
 
 ## 2. MVC Outline
 
