@@ -256,6 +256,9 @@ li { margin: 4px 0; }
 
 form > div,
 form > p { margin: 0 0 14px; }
+form { margin: 0 0 18px; }
+form > input + input[type="submit"],
+form > select + input[type="submit"] { margin-top: 10px; }
 
 label { display: block; font-size: 13px; font-weight: 700; color: var(--text-muted); margin: 0 0 6px; }
 input[type="radio"] + label,
