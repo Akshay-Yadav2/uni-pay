@@ -1,10 +1,369 @@
 /*
- * This is a manifest file that'll be compiled into application.css.
- *
- * With Propshaft, assets are served efficiently without preprocessing steps. You can still include
- * application-wide styles in this file, but keep in mind that CSS precedence will follow the standard
- * cascading order, meaning styles declared later in the document or manifest will override earlier ones,
- * depending on specificity.
- *
- * Consider organizing styles into separate files for maintainability.
+ * NYU Pay look, based on Abhigam's PayDrop screens: violet gradient, glass cards,
+ * white pill buttons, a sidebar on desktop and a bottom tab bar on phones.
+ * Pages use plain HTML (h1, section, table, form), so most styling targets elements
+ * and every page picks it up without extra classes.
  */
+
+:root {
+  --violet: #8a00d8;
+  --violet-dark: #4a1275;
+  --violet-ink: #2a0650;
+  --lavender: #dcabfa;
+  --focus: #ffe37a;
+  --text: #ffffff;
+  --text-muted: rgba(255, 255, 255, 0.78);
+  --glass-border: rgba(255, 255, 255, 0.22);
+  --glass-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.05));
+  --glass-shadow: 0 24px 40px -24px rgba(40, 0, 80, 0.7);
+  --radius: 22px;
+  --sidebar: 260px;
+  --font: Roboto, "Helvetica Neue", Arial, system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html { background: #6f00bd; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  background:
+    radial-gradient(90% 70% at 85% 0%, rgba(190, 90, 255, 0.36), transparent 58%),
+    linear-gradient(180deg, #8d00de 0%, #8200d4 58%, #7600c4 100%);
+  background-attachment: fixed;
+}
+
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 10px; }
+
+/* ── Type ─────────────────────────────────────────────── */
+
+h1 { font-size: 28px; line-height: 1.2; margin: 0 0 16px; font-weight: 700; }
+h2 { font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); margin: 0 0 10px; font-weight: 700; }
+h3 { font-size: 17px; margin: 0 0 8px; }
+p { margin: 0 0 12px; }
+small, .hint { color: var(--text-muted); font-size: 13px; }
+
+a { color: var(--text); text-underline-offset: 3px; }
+a:hover { color: var(--lavender); }
+
+ul, ol { padding-left: 20px; margin: 0 0 12px; }
+li { margin: 4px 0; }
+
+/* ── Navigation ───────────────────────────────────────── */
+
+.brand {
+  display: inline-block;
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+#app-nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  padding: 14px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+#app-nav .brand { margin-right: auto; }
+
+/* Phones: the four tabs float at the bottom as a pill, like the PayDrop app. */
+#app-nav .tabs {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: 18px;
+  z-index: 40;
+  max-width: 420px;
+  margin: 0 auto;
+  display: flex;
+  padding: 6px;
+  border-radius: 999px;
+  background: rgba(214, 170, 250, 0.82);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 16px 32px -12px rgba(40, 0, 80, 0.6);
+}
+
+#app-nav .tab {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 54px;
+  border-radius: 999px;
+  color: #3d1066;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+#app-nav .tab[aria-current="page"] { background: rgba(155, 92, 201, 0.6); color: var(--violet-ink); }
+#app-nav .tab:hover { color: var(--violet-ink); }
+.tab-icon { width: 22px; height: 22px; }
+
+#app-nav .staff-links {
+  order: 3;
+  width: 100%;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+#app-nav .staff-links a {
+  flex: none;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.1);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.logout-form { margin: 0; }
+#app-nav .logout-button {
+  min-height: 36px;
+  padding: 6px 14px;
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--glass-border);
+  box-shadow: none;
+  font-size: 13px;
+}
+
+/* Desktop: the nav becomes a sidebar and the tabs stack inside it. */
+@media (min-width: 1024px) {
+  #app-nav {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: var(--sidebar);
+    flex-direction: column;
+    align-items: stretch;
+    flex-wrap: nowrap;
+    gap: 24px;
+    padding: 28px 20px;
+    border-bottom: 0;
+    border-right: 1px solid rgba(255, 255, 255, 0.15);
+    background: rgba(0, 0, 0, 0.1);
+    overflow-y: auto;
+  }
+
+  #app-nav .brand { margin: 0 12px; font-size: 26px; }
+
+  #app-nav .tabs {
+    position: static;
+    flex-direction: column;
+    gap: 6px;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+
+  #app-nav .tab {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 12px;
+    min-height: 48px;
+    padding: 0 16px;
+    border-radius: 16px;
+    color: rgba(255, 255, 255, 0.88);
+    font-size: 15px;
+  }
+
+  #app-nav .tab:hover { background: rgba(255, 255, 255, 0.14); color: var(--text); }
+  #app-nav .tab[aria-current="page"] { background: #ffffff; color: #6b00b3; box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.5); }
+
+  #app-nav .staff-links { order: 0; flex-direction: column; overflow: visible; }
+  #app-nav .staff-links a { border: 0; background: none; border-radius: 12px; padding: 8px 16px; font-size: 14px; }
+  #app-nav .staff-links a:hover { background: rgba(255, 255, 255, 0.12); }
+
+  #app-nav .logout-form { margin-top: auto; }
+  #app-nav .logout-button { width: 100%; text-align: left; border: 0; padding: 10px 16px; }
+  #app-nav .logout-button:hover { background: rgba(255, 255, 255, 0.1); }
+}
+
+/* ── Page frame ───────────────────────────────────────── */
+
+.page {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 24px 16px 120px;
+}
+
+@media (min-width: 1024px) {
+  .page { margin-left: var(--sidebar); padding: 40px 48px 56px; max-width: calc(1040px + var(--sidebar)); }
+}
+
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 32px 16px;
+}
+
+.auth-page .brand { font-size: 32px; }
+
+.auth-card,
+.page section,
+.card {
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px);
+  box-shadow: var(--glass-shadow);
+  border-radius: var(--radius);
+}
+
+.auth-card { width: 100%; max-width: 440px; padding: 28px 24px; }
+.page section { padding: 20px; margin: 0 0 18px; }
+.page section section { border: 0; background: none; box-shadow: none; backdrop-filter: none; padding: 0; }
+
+/* ── Messages ─────────────────────────────────────────── */
+
+.notice,
+.alert,
+.errors,
+.profile-errors,
+#error_explanation {
+  padding: 12px 16px;
+  border-radius: 16px;
+  font-weight: 500;
+  margin: 0 0 16px;
+}
+
+.notice { background: rgba(255, 255, 255, 0.92); color: var(--violet-ink); }
+.alert, .errors, .profile-errors, #error_explanation, .receipt-failed { background: #ffe37a; color: #3a2400; }
+.errors ul, .profile-errors ul, #error_explanation ul { margin: 6px 0 0; }
+
+/* ── Forms ────────────────────────────────────────────── */
+
+form > div,
+form > p { margin: 0 0 14px; }
+
+label { display: block; font-size: 13px; font-weight: 700; color: var(--text-muted); margin: 0 0 6px; }
+input[type="radio"] + label,
+input[type="checkbox"] + label { display: inline; margin-left: 6px; color: var(--text); font-weight: 500; }
+
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="search"],
+input[type="tel"],
+input[type="url"],
+input[type="date"],
+input[type="datetime-local"],
+input[type="time"],
+select,
+textarea {
+  width: 100%;
+  max-width: 480px;
+  min-height: 46px;
+  padding: 10px 14px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.95);
+  color: var(--violet-ink);
+  font: inherit;
+}
+
+textarea { min-height: 96px; }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--focus); box-shadow: 0 0 0 3px rgba(255, 227, 122, 0.45); }
+input[type="file"] { color: var(--text); }
+
+button,
+input[type="submit"],
+input[type="button"],
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 10px 22px;
+  border: 0;
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--violet);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.4);
+  transition: transform 0.12s ease, background 0.12s ease;
+}
+
+button:hover, input[type="submit"]:hover, .button:hover { background: #f3e6ff; color: var(--violet); }
+button:active, input[type="submit"]:active { transform: scale(0.97); }
+button:disabled, input[type="submit"]:disabled { background: rgba(255, 255, 255, 0.4); color: rgba(255, 255, 255, 0.9); box-shadow: none; cursor: not-allowed; }
+
+form.button_to { display: inline-block; margin: 4px 8px 4px 0; }
+
+/* ── Tables ───────────────────────────────────────────── */
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  display: block;
+  overflow-x: auto;
+}
+
+@media (min-width: 720px) { table { display: table; } }
+
+th { text-align: left; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); font-weight: 700; }
+th, td { padding: 10px 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.14); vertical-align: top; }
+tbody tr:hover { background: rgba(255, 255, 255, 0.06); }
+
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; }
+dt { color: var(--text-muted); font-weight: 700; }
+dd { margin: 0; }
+
+.pagination { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0; }
+
+/* ── Wallet and dashboard pieces ──────────────────────── */
+
+.balance-amount { font-size: 40px; font-weight: 700; line-height: 1.1; margin: 4px 0 8px; }
+.tier { display: inline-block; padding: 4px 12px; border-radius: 999px; background: #ffffff; color: #6b00b3; font-weight: 700; }
+
+.welcome { font-size: 17px; color: var(--text-muted); }
+
+#dashboard-links { display: grid; gap: 18px; padding: 0; border: 0; background: none; box-shadow: none; backdrop-filter: none; }
+#dashboard-links .group { border: 1px solid var(--glass-border); background: var(--glass-bg); border-radius: var(--radius); padding: 18px; box-shadow: var(--glass-shadow); }
+#dashboard-links ul { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+#dashboard-links li { margin: 0; }
+#dashboard-links li a {
+  display: flex;
+  align-items: center;
+  min-height: 64px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.12);
+  font-weight: 700;
+  text-decoration: none;
+  transition: background 0.12s ease, transform 0.12s ease;
+}
+#dashboard-links li a:hover { background: #ffffff; color: #6b00b3; transform: translateY(-1px); }
+
+@media (min-width: 900px) { #dashboard-links { grid-template-columns: repeat(3, 1fr); } }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
