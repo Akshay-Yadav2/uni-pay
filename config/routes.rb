@@ -46,7 +46,7 @@ Rails.application.routes.draw do
   end
 
   # Set the home page to target the Courses index view
-  root "courses#index"
+  root "dashboards#show"
   get "dashboard", to: "dashboards#show", as: :dashboard
   get "signup", to: "registrations#new", as: :signup
   post "signup", to: "registrations#create"
