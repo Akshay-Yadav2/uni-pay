@@ -181,6 +181,38 @@ RSpec.describe User, type: :model do
     end
   end
 
+  describe "#upgrade_to_vip_by_card" do
+    let(:student) { User.create!(name: "Fiona Free", email: "ff1000@nyu.edu", password: "password123") }
+    let!(:wallet) { Wallet.create!(user: student, balance: 300) }
+
+    def upgrade
+      student.upgrade_to_vip_by_card(stripe_session_id: "cs_test_paid", ip_address: "127.0.0.1")
+    end
+
+    it "makes the student a VIP without touching their credits" do
+      expect(upgrade).to be(true)
+      expect(student.reload).to be_vip
+      expect(wallet.reload.balance).to eq(300)
+      expect(wallet.ledger_entries).to be_empty
+    end
+
+    it "writes the tier change and the Stripe checkout to the audit log" do
+      upgrade
+
+      log = AuditLog.for_event("user.tier_change").last
+      expect(log).to have_attributes(user: student, ip_address: "127.0.0.1")
+      expect(log.audited_changes).to eq("tier" => %w[free vip], "paid_with" => "card", "stripe_session" => "cs_test_paid")
+    end
+
+    it "only upgrades once when Stripe confirms the same payment twice" do
+      upgrade
+      upgrade
+
+      expect(upgrade).to be(true)
+      expect(AuditLog.for_event("user.tier_change").count).to eq(1)
+    end
+  end
+
   describe "#plan_name" do
     it "names the VIP plan NYU Violet VIP and the other plan Free" do
       expect(build_user(tier: "vip").plan_name).to eq("NYU Violet VIP")

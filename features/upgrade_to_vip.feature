@@ -1,6 +1,6 @@
 Feature: Upgrade to VIP
   As a Free student
-  I want to upgrade to NYU Violet VIP using my credits
+  I want to upgrade to NYU Violet VIP with my credits or a card
   So that I can send more each day without paying the platform fee
 
   Background:
@@ -15,7 +15,7 @@ Feature: Upgrade to VIP
   Scenario: Free student upgrades to VIP with enough credits
     Given I am logged in to NYU Pay as "ff1000@nyu.edu"
     When I visit the membership page
-    And I press "Upgrade to VIP"
+    And I press "Pay 200 credits"
     Then I should see "Welcome to NYU Violet VIP"
     And the NYU Pay tier of "ff1000@nyu.edu" should be "vip"
     And the NYU Pay balance of "ff1000@nyu.edu" should be 100 credits
@@ -69,10 +69,38 @@ Feature: Upgrade to VIP
     And I should see "500 credits a day"
     And I should see "No platform fee"
     And I should see "200 credits"
+    And I should see "Pay $1.99 with card"
+    And I should see "Less than a subway ride"
 
   Scenario: VIP student cannot upgrade again
     Given I am logged in to NYU Pay as "jk7425@nyu.edu"
     When I visit the membership page
     Then I should see "Your plan: NYU Violet VIP"
-    And I should not see an "Upgrade to VIP" button
+    And I should not see a "Pay 200 credits" button
+    And I should not see a "Pay $1.99 with card" button
     And the NYU Pay balance of "jk7425@nyu.edu" should be 600 credits
+
+  # ---------- Story 4: Pay by card with Stripe ----------
+
+  Scenario: Free student is sent to Stripe Checkout to pay by card
+    Given I am logged in to NYU Pay as "ff1000@nyu.edu"
+    And card payments are set up
+    When I choose to pay for VIP by card
+    Then I should be sent to Stripe Checkout
+
+  Scenario: Free student becomes VIP once Stripe confirms the card payment
+    Given I am logged in to NYU Pay as "ff1000@nyu.edu"
+    And card payments are set up
+    When I choose to pay for VIP by card
+    And Stripe confirms the card payment from "ff1000@nyu.edu"
+    Then I should see "Welcome to NYU Violet VIP"
+    And the NYU Pay tier of "ff1000@nyu.edu" should be "vip"
+    And the NYU Pay balance of "ff1000@nyu.edu" should be 300 credits
+
+  Scenario: Student who backs out of Stripe stays on Free
+    Given I am logged in to NYU Pay as "ff1000@nyu.edu"
+    And card payments are set up
+    When I choose to pay for VIP by card
+    And I back out of Stripe Checkout
+    Then I should see "Payment canceled. You weren't charged."
+    And the NYU Pay tier of "ff1000@nyu.edu" should be "free"
