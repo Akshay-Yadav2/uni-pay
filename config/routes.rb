@@ -115,10 +115,13 @@ Rails.application.routes.draw do
   patch "profile", to: "profiles#update"
   get "profile/password", to: "profiles#password"
   patch "profile/password", to: "profiles#update_password"
-  # VIP membership: see your plan and upgrade with credits
+  # VIP membership: see your plan and upgrade with credits or by card (Stripe Checkout)
   resource :membership, only: [ :show ] do
     post "upgrade"
+    post "checkout"
+    get "checkout/success", action: :checkout_success, as: :checkout_success
   end
+  post "webhooks/stripe", to: "webhooks/stripe_events#create", as: :webhooks_stripe_events
   resources :receipts, only: [ :index ]
 
   resources :transactions, only: [] do

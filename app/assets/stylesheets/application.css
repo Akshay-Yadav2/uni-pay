@@ -319,6 +319,17 @@ button:disabled, input[type="submit"]:disabled { background: rgba(255, 255, 255,
 
 form.button_to { display: inline-block; margin: 4px 8px 4px 0; }
 
+/* VIP upgrade: card or credits, side by side on wide screens and stacked on phones. */
+.pay-options { display: grid; gap: 12px; margin-top: 8px; }
+@media (min-width: 600px) { .pay-options { grid-template-columns: 1fr 1fr; } }
+.pay-option { padding: 16px; border-radius: 18px; background: rgba(255, 255, 255, 0.1); }
+.pay-option form.button_to { display: block; margin: 12px 0 0; }
+.pay-option button { width: 100%; }
+.pay-price { margin: 0; font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pay-note { margin: 2px 0 0; color: var(--text-muted); font-size: 14px; }
+.pay-secondary { background: transparent; color: #ffffff; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.7); }
+.pay-secondary:hover { background: rgba(255, 255, 255, 0.12); color: #ffffff; }
+
 /* ── Tables ───────────────────────────────────────────── */
 
 table {
