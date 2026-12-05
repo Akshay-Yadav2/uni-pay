@@ -83,3 +83,6 @@ group :test do
   gem "cucumber-rails", require: false
   gem "database_cleaner-active_record"
 end
+
+gem "omniauth-google-oauth2", "~> 1.2"
+gem "omniauth-rails_csrf_protection", "~> 2.0"

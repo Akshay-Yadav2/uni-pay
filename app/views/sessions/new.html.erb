@@ -2,6 +2,10 @@
 
 <h1>Log in to NYU Pay</h1>
 
+<%= google_sign_in_button "Sign in with Google" %>
+
+<p class="auth-divider"><span>or log in with your password</span></p>
+
 <%= form_with url: login_path do |form| %>
   <div>
     <%= form.label :email, "NYU Email" %>
@@ -15,3 +19,5 @@
 
   <%= form.submit "Log in" %>
 <% end %>
+
+<p class="auth-switch">New to NYU Pay? <%= link_to "Sign up", signup_path %></p>

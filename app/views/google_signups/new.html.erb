@@ -1,0 +1,37 @@
+<% content_for :title, "Finish signing up" %>
+
+<h1>Finish signing up</h1>
+
+<p>Google confirmed your NYU account. Pick your campus to create your NYU Pay account.</p>
+
+<% if @user.errors.any? %>
+  <div id="signup-errors" class="errors" role="alert">
+    <ul>
+      <% @user.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>
+
+<dl class="google-identity">
+  <% if @user.name.present? %>
+    <dt>Name</dt>
+    <dd><%= @user.name %></dd>
+  <% end %>
+  <dt>NYU email</dt>
+  <dd><%= @user.email %></dd>
+</dl>
+
+<%= form_with url: google_signup_path do |form| %>
+  <div>
+    <%= form.label :tenant_id, "Campus" %>
+    <%= form.collection_select :tenant_id, @tenants, :id, :name,
+                               { include_blank: "Select a campus", selected: params[:tenant_id] } %>
+    <p>An administrator from this campus must approve your account before you can use it.</p>
+  </div>
+
+  <%= form.submit "Create account" %>
+<% end %>
+
+<p class="auth-switch"><%= link_to "Use a different account", signup_path %></p>

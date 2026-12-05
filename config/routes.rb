@@ -70,6 +70,11 @@ Rails.application.routes.draw do
   post "login", to: "sessions#create"
   delete "logout", to: "sessions#destroy", as: :logout
 
+  # Sign in with Google (OmniAuth handles POST /auth/google_oauth2)
+  get "auth/google_oauth2/callback", to: "google_sessions#create", as: :google_callback
+  get "auth/failure", to: "google_sessions#failure", as: :google_failure
+  resource :google_signup, only: [ :new, :create ], path: "signup/google"
+
   # Older step definitions still call new_user_session_path
   get "users/sign_in", to: "sessions#new", as: :new_user_session
 
