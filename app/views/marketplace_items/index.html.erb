@@ -1,73 +1,71 @@
-
 <% content_for :title, "Marketplace Catalog" %>
 
 <h1>Marketplace Catalog</h1>
 
-<p>
-  Your membership tier:
-  <strong><%= current_user.tier_label %></strong>
-</p>
+<div class="balance-strip">
+  <p>
+    Your membership tier:
+    <strong><%= current_user.tier_label %></strong>
+  </p>
+  <p id="wallet-balance">
+    Your available balance:
+    <strong><%= @wallet&.formatted_balance || "0 credits" %></strong>
+  </p>
+</div>
 
-<p id="wallet-balance">
-  Your available balance:
-  <strong><%= @wallet&.formatted_balance || "0 credits" %></strong>
-</p>
-
-<section id="marketplace-filter">
-  <h2>Filter by tier</h2>
-
-  <%= form_with url: marketplace_items_path, method: :get do |form| %>
-    <%= form.label :tier, "Membership tier" %>
-
-    <%= form.select :tier,
-        options_for_select(
-          [["All tiers", ""]] + User::TIERS.map { |tier| [tier.capitalize, tier] },
-          params[:tier]
-        ) %>
-
-    <%= form.submit "Filter" %>
-  <% end %>
+<section id="marketplace-filter" class="plain">
+  <h2 class="visually-hidden">Filter by tier</h2>
+  <div class="filter-pills" role="group" aria-label="Filter by tier">
+    <% ([ [ "All tiers", nil ] ] + User::TIERS.map { |tier| [ tier == "vip" ? "VIP" : tier.capitalize, tier ] }).each do |label, tier| %>
+      <%= link_to label, marketplace_items_path(tier: tier), aria: { current: (params[:tier].presence == tier ? "true" : nil) } %>
+    <% end %>
+  </div>
 </section>
 
-<section id="marketplace-catalog">
-  <h2>Available marketplace items</h2>
+<section id="marketplace-catalog" class="plain">
+  <h2 class="visually-hidden">Available marketplace items</h2>
 
   <% if @items.empty? %>
     <% if params[:tier].present? %>
-      <p>No matching items found for the selected tier.</p>
+      <p class="empty">No matching items found for the selected tier.</p>
     <% else %>
-      <p>No marketplace items are currently available.</p>
+      <p class="empty">No marketplace items are currently available.</p>
     <% end %>
   <% else %>
-    <ul>
+    <ul class="item-grid">
       <% @items.each do |item| %>
-        <li>
+        <% eligible = item.available_to?(current_user) %>
+        <li class="item-card">
+          <div class="item-art" aria-hidden="true">
+            <span><%= item.name.first.upcase %></span>
+            <% unless eligible %><span class="chip chip-gold item-lock">VIP</span><% end %>
+          </div>
           <h3><%= item.name %></h3>
+          <p class="item-price"><%= item.credit_cost %> credits</p>
 
-          <p>Cost: <%= item.credit_cost %> credits</p>
-
-          <% if item.required_tier.nil? %>
-            <p>No membership tier required.</p>
-          <% else %>
-            <p>Required tier: <%= item.required_tier.capitalize %></p>
-          <% end %>
-
-          <% if item.available_to?(current_user) %>
-            <p class="eligibility-status">Eligible for your membership tier.</p>
-          <% else %>
-            <p class="eligibility-status">
+          <p class="item-meta">
+            <% if item.required_tier.nil? %>
+              No membership tier required.
+            <% else %>
+              Required tier: <%= item.required_tier.capitalize %>
+            <% end %>
+          </p>
+          <p class="item-meta eligibility-status">
+            <% if eligible %>
+              Eligible for your membership tier.
+            <% else %>
               Restricted. Upgrade to <%= item.required_tier.capitalize %> to access this item.
-            </p>
-          <% end %>
+            <% end %>
+          </p>
 
-          <% if item.available_to?(current_user) && @wallet && @wallet.balance >= item.credit_cost %>
+          <% if eligible && @wallet && @wallet.balance >= item.credit_cost %>
             <%= button_to "Redeem reward",
                 marketplace_item_redemption_path(item),
                 method: :post %>
-          <% elsif item.available_to?(current_user) %>
-            <p>Not enough credits to redeem this reward.</p>
+          <% elsif eligible %>
+            <p class="item-blocked">Not enough credits to redeem this reward.</p>
           <% else %>
-            <p>This reward is not available for your membership tier.</p>
+            <p class="item-blocked">VIP only</p>
           <% end %>
         </li>
       <% end %>

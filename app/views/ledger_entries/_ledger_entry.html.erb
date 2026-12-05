@@ -1,5 +1,5 @@
-<tr class="ledger-entry">
-  <td><%= ledger_entry.display_date %></td>
-  <td><%= ledger_entry.description %></td>
-  <td><%= ledger_entry.signed_amount %></td>
+<tr class="ledger-entry" data-direction="<%= entry_direction(ledger_entry) %>" data-kind="<%= ledger_entry.entry_type %>">
+  <td class="entry-date"><%= ledger_entry.display_date %></td>
+  <td class="entry-description"><%= ledger_entry.description %></td>
+  <td class="entry-amount"><%= ledger_entry.signed_amount %></td>
 </tr>

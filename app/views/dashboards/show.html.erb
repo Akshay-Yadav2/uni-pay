@@ -1,46 +1,57 @@
 <% content_for :title, "Dashboard" %>
 
-<h1>Dashboard</h1>
-
-<p class="welcome">Welcome, <%= current_user.display_name %>!</p>
+<header class="page-head home-head">
+  <h1>Dashboard</h1>
+  <p class="welcome">Welcome, <%= current_user.display_name %>!</p>
+</header>
 
 <% if current_user.campus_approval_pending? %>
   <section>
     <p>Your request to join <%= current_user.requested_tenant.name %> is pending approval. You can use campus features once an administrator approves it.</p>
   </section>
 <% else %>
-  <p>Your NYU student account is ready.</p>
-
-  <section id="dashboard-links">
-    <div class="group">
-      <h2>Your credits</h2>
-      <ul>
-        <li><%= link_to "Wallet", wallet_path %></li>
-        <li><%= link_to "Send credits", new_transfer_path %></li>
-        <li><%= link_to "Transaction history", wallet_transactions_path %></li>
-        <% if current_user.vip? %>
-          <li><%= link_to "PayDrop", paydrop_path %></li>
-        <% end %>
-      </ul>
+  <div class="pay-card">
+    <div class="pay-card-top">
+      <span class="pay-card-label">NYU Pay · Credits</span>
+      <span class="chip"><%= current_user.plan_name == "Free" ? "Free plan" : current_user.plan_name %></span>
     </div>
+    <p class="pay-card-balance"><%= @wallet.formatted_balance %></p>
+    <p class="pay-card-meta"><%= @wallet.sent_today %> of <%= @wallet.daily_transfer_limit %> sent today</p>
+    <progress class="meter" value="<%= [ @wallet.sent_today, @wallet.daily_transfer_limit ].min %>" max="<%= @wallet.daily_transfer_limit %>" aria-label="Sent today"></progress>
+  </div>
 
-    <div class="group">
-      <h2>Campus</h2>
-      <ul>
-        <li><%= link_to "Marketplace", marketplace_items_path %></li>
-        <li><%= link_to "Receipts", receipts_path %></li>
-        <% if current_user.event_organizer? %>
-          <li><%= link_to "Create an event", new_event_path %></li>
-        <% end %>
-      </ul>
-    </div>
+  <div id="dashboard-links" class="shortcuts" role="group" aria-label="Shortcuts">
+    <%= link_to "Send credits", new_transfer_path, class: "shortcut shortcut-send" %>
+    <%= link_to "Wallet", wallet_path, class: "shortcut shortcut-wallet" %>
+    <% if current_user.vip? %>
+      <%= link_to "PayDrop", paydrop_path, class: "shortcut shortcut-paydrop" %>
+    <% end %>
+    <%= link_to "Marketplace", marketplace_items_path, class: "shortcut shortcut-market" %>
+    <%= link_to "Receipts", receipts_path, class: "shortcut shortcut-receipts" %>
+    <% if current_user.event_organizer? %>
+      <%= link_to "Create an event", new_event_path, class: "shortcut shortcut-event" %>
+    <% end %>
+  </div>
 
-    <div class="group">
-      <h2>Account</h2>
-      <ul>
-        <li><%= link_to "Membership", membership_path %></li>
-        <li><%= link_to "Profile", profile_path %></li>
-      </ul>
+  <section id="recent-activity" class="list-section">
+    <div class="section-head">
+      <h2>Recent activity</h2>
+      <%= link_to "Transaction history", wallet_transactions_path %>
     </div>
+    <% if @recent_entries.empty? %>
+      <p class="empty">No transactions yet.</p>
+    <% else %>
+      <table class="entries">
+        <thead><tr><th>Date</th><th>Description</th><th>Amount</th></tr></thead>
+        <tbody><%= render @recent_entries %></tbody>
+      </table>
+    <% end %>
   </section>
+
+  <% unless current_user.vip? %>
+    <%= link_to membership_path, class: "vip-banner" do %>
+      <span class="vip-banner-text"><strong>NYU Violet VIP</strong> <span>Send <%= Wallet::DAILY_TRANSFER_LIMITS["vip"] %> a day with no fees</span></span>
+      <span class="vip-banner-go">See plans</span>
+    <% end %>
+  <% end %>
 <% end %>

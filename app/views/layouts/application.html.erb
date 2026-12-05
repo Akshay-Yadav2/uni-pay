@@ -52,7 +52,12 @@
           </div>
         <% end %>
 
-        <%= button_to "Log out", logout_path, method: :delete, class: "logout-button", form: { class: "logout-form" } %>
+        <%= link_to profile_path, class: "nav-avatar", aria: { label: "Your account" } do %><%= initials(current_user) %><% end %>
+
+        <%# The Account page has its own Log out button, so the nav one would be a duplicate there. %>
+        <% unless controller_name == "profiles" && action_name == "show" %>
+          <%= button_to "Log out", logout_path, method: :delete, class: "logout-button", form: { class: "logout-form" } %>
+        <% end %>
       </nav>
 
       <main class="page">
@@ -62,7 +67,8 @@
       </main>
     <% else %>
       <main class="auth-page">
-        <%= link_to "NYU Pay", root_path, class: "brand" %>
+        <%= link_to root_path, class: "brand" do %><span class="brand-mark" aria-hidden="true">NYU</span>NYU Pay<% end %>
+        <p class="auth-tagline">Campus credits, sent in a tap</p>
         <div class="auth-card">
           <% if notice %><p class="notice"><%= notice %></p><% end %>
           <% if alert %><p class="alert"><%= alert %></p><% end %>

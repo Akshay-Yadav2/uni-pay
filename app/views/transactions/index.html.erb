@@ -1,32 +1,36 @@
 <% content_for :title, "Transaction history" %>
 
-<h1>Transaction history</h1>
+<header class="page-head">
+  <%= link_to wallet_path, class: "back-link" do %><span class="visually-hidden">Back to wallet</span><% end %>
+  <h1>Transaction history</h1>
+</header>
 
-<%= form_with url: wallet_transactions_path, method: :get do |form| %>
-  <%= form.label :type, "Type" %>
-  <%= form.select :type,
-        options_for_select([ [ "All", "all" ], [ "Sent", "sent" ], [ "Received", "received" ], [ "Event credits", "event_credit" ] ], @history.filter) %>
-  <%= form.submit "Filter", name: nil %>
-<% end %>
+<div class="filter-pills" role="group" aria-label="Filter by type">
+  <% [ [ "All", "all" ], [ "Sent", "sent" ], [ "Received", "received" ], [ "Event credits", "event_credit" ] ].each do |label, type| %>
+    <%= link_to label, wallet_transactions_path(type: type), aria: { current: ((@history.filter.presence || "all") == type ? "true" : nil) } %>
+  <% end %>
+</div>
 
 <% entries = @history.entries %>
 <% if !@history.any_entries? %>
-  <p>No transactions yet.</p>
+  <p class="empty">No transactions yet.</p>
 <% elsif entries.empty? %>
-  <p>No transactions match this filter.</p>
+  <p class="empty">No transactions match this filter.</p>
 <% else %>
-  <table id="transaction-history">
-    <thead>
-      <tr>
-        <th>Date</th>
-        <th>Description</th>
-        <th>Amount</th>
-      </tr>
-    </thead>
-    <tbody>
-      <%= render entries %>
-    </tbody>
-  </table>
+  <section class="list-section">
+    <table id="transaction-history" class="entries">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Description</th>
+          <th>Amount</th>
+        </tr>
+      </thead>
+      <tbody>
+        <%= render entries %>
+      </tbody>
+    </table>
+  </section>
 
   <nav class="pagination">
     <% if @history.previous_page %>
@@ -37,5 +41,3 @@
     <% end %>
   </nav>
 <% end %>
-
-<%= link_to "Back to wallet", wallet_path %>

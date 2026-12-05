@@ -22,6 +22,18 @@ module ApplicationHelper
     end
   end
 
+  # "Fiona Free" -> "FF", for the round avatar. Falls back to the email's first letter.
+  def initials(user)
+    words = user.name.to_s.split
+    letters = words.any? ? words.first(2).map { |word| word[0] } : [ user.email.to_s[0] ]
+    letters.join.upcase
+  end
+
+  # Whether a wallet entry added credits or took them away, so the list can color it.
+  def entry_direction(entry)
+    entry.amount.negative? ? "out" : "in"
+  end
+
   def nav_icon(key)
     tag.svg(NAV_ICONS.fetch(key).html_safe, class: "tab-icon", viewBox: "0 0 24 24", fill: "none",
             stroke: "currentColor", "stroke-width": 2, "stroke-linecap": "round", "stroke-linejoin": "round",

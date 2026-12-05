@@ -1,19 +1,33 @@
 <% content_for :title, "Membership" %>
 
-<h1>Membership</h1>
+<header class="page-head">
+  <%= link_to profile_path, class: "back-link" do %><span class="visually-hidden">Back to account</span><% end %>
+  <h1>Membership</h1>
+</header>
 
-<p>Your plan: <%= current_user.plan_name %></p>
+<div class="plan-current">
+  <p>Your plan: <%= current_user.plan_name %></p>
+  <span class="chip">
+    <%= Wallet::DAILY_TRANSFER_LIMITS[current_user.tier] %> a day · <%= current_user.vip? ? "no fee" : "#{Transfer::PLATFORM_FEE_PERCENT}% fee" %>
+  </span>
+</div>
 
 <% unless current_user.vip? %>
   <% card_price = number_to_currency(VipCardCheckout::PRICE_CENTS / 100.0) %>
-  <section id="vip-benefits">
-    <h2>NYU Violet VIP</h2>
-    <ul>
-      <li>Send up to <%= Wallet::DAILY_TRANSFER_LIMITS["vip"] %> credits a day</li>
-      <li>No platform fee on sends</li>
-    </ul>
+  <section id="vip-benefits" class="plain">
+    <div class="plan-vip">
+      <div class="plan-vip-head">
+        <h2>NYU Violet VIP</h2>
+        <span class="chip chip-gold">VIP</span>
+      </div>
+      <ul class="check-list">
+        <li>Send up to <%= Wallet::DAILY_TRANSFER_LIMITS["vip"] %> credits a day</li>
+        <li>No platform fee on sends</li>
+        <li>PayDrop and VIP-only rewards</li>
+      </ul>
+    </div>
 
-    <h3>Choose how to pay</h3>
+    <h3 class="section-label">Choose how to pay</h3>
     <div class="pay-options">
       <div class="pay-option">
         <p class="pay-price"><%= card_price %> by card</p>
