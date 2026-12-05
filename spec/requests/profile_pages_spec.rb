@@ -13,7 +13,7 @@ RSpec.describe "Account forms", type: :request do
     expect(page.at_css("title").text).to include("Edit profile")
     expect(page.at_css(".profile-head .avatar")).to be_present
     expect(page.at_css("section.list-section form")).to be_present
-    expect(page.at_css('a[href="/profile"]')&.text).to include("Back to Account")
+    expect(page.at_css('main.page > p > a[href="/profile"]')&.text).to include("Back to Account")
   end
 
   it "shows Change password in the Account page style" do
@@ -23,6 +23,6 @@ RSpec.describe "Account forms", type: :request do
     expect(page.at_css("title").text).to include("Change password")
     expect(page.at_css(".profile-head .avatar")).to be_present
     expect(page.at_css("section.list-section form")).to be_present
-    expect(page.at_css('a[href="/profile"]')&.text).to include("Back to Account")
+    expect(page.at_css('main.page > p > a[href="/profile"]')&.text).to include("Back to Account")
   end
 end
