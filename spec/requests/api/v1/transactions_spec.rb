@@ -37,6 +37,7 @@ RSpec.describe "Transactions API", type: :request do
                 description: "Only show sent credits, received credits or event credits"
       parameter name: :page, in: :query, required: false, schema: { type: :integer, minimum: 1 },
                 description: "Page number, 25 entries per page"
+      description "Newest first and paginated. Filter with type=sent or type=received."
 
       response "200", "transaction history" do
         let(:type) { nil }
@@ -83,6 +84,7 @@ RSpec.describe "Transactions API", type: :request do
       security [ { bearerAuth: [] } ]
       parameter name: :Authorization, in: :header, required: false, schema: { type: :string },
                 description: "Bearer token from POST /api/v1/session"
+      description "Moves credits between wallets on the same campus. Big sends need a verified phone and answer 202 until the SMS code is confirmed."
       parameter name: :body, in: :body, required: true, schema: {
         type: :object,
         required: %w[amount],

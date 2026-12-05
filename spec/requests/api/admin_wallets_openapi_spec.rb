@@ -29,6 +29,8 @@ RSpec.describe "Admin wallets API documentation", type: :request do
       security [ { bearerAuth: [] } ]
       description "Only wallets of students in the signed-in admin's tenant are returned."
 
+      documents_missing_token
+
       response "200", "wallets listed" do
         schema type: :object,
                required: %w[campus wallets],
@@ -55,6 +57,11 @@ RSpec.describe "Admin wallets API documentation", type: :request do
       tags "Admin"
       produces "application/json"
       security [ { bearerAuth: [] } ]
+      description "Admins only. A wallet's balance and its most recent ledger entries."
+
+      let(:id) { student_wallet.id }
+
+      documents_missing_token
 
       response "200", "wallet found" do
         let(:id) { student_wallet.id }

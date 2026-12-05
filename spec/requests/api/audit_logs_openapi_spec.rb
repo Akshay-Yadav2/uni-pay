@@ -35,6 +35,8 @@ RSpec.describe "Audit log API", type: :request do
       security [ { bearerAuth: [] } ]
       description "Newest first, 50 per page."
 
+      documents_missing_token
+
       parameter name: :event, in: :query, required: false, schema: { type: :string }, example: "transfer.sent"
       parameter name: :email, in: :query, required: false, schema: { type: :string }
       parameter name: :from, in: :query, required: false, schema: { type: :string, format: :date }
@@ -90,6 +92,9 @@ RSpec.describe "Audit log API", type: :request do
       tags "Audit log"
       produces "application/json"
       security [ { bearerAuth: [] } ]
+      description "Admins only. Shows who did what, to which record, from which IP, with the before/after values."
+
+      documents_missing_token
 
       let(:id) { AuditLog.create!(event: "auth.login", user: student, ip_address: "10.0.0.1").id }
 

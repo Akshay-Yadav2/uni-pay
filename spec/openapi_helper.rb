@@ -2,7 +2,23 @@
 
 require "rails_helper"
 
+# Shared rswag building blocks for the API docs.
+module OpenapiDocHelpers
+  # Documents (and tests) the 401 every token-protected operation returns
+  # when the Bearer token is missing.
+  def documents_missing_token
+    response "401", "missing or invalid token" do
+      let(:Authorization) { nil }
+
+      schema "$ref" => "#/components/schemas/ErrorResponse"
+      run_test!
+    end
+  end
+end
+
 RSpec.configure do |config|
+  config.extend OpenapiDocHelpers, type: :request
+
   config.openapi_root = Rails.root.join("swagger").to_s
   config.openapi_format = :yaml
   config.openapi_specs = {
@@ -14,7 +30,8 @@ RSpec.configure do |config|
         description: "Versioned JSON API authenticated with Bearer JWTs."
       },
       servers: [
-        { url: "http://localhost:3000" }
+        { url: "/", description: "The server these docs are served from" },
+        { url: "http://localhost:3000", description: "Local development" }
       ],
       tags: [
         { name: "Authentication", description: "Register, sign in, inspect the current user, and revoke access." },
@@ -23,7 +40,14 @@ RSpec.configure do |config|
         { name: "Transactions", description: "Wallet history and sending credits, as in spec section 2.6." },
         { name: "Users", description: "Upgrade the signed-in student to NYU Violet VIP." },
         { name: "Disputes", description: "Dispute a transfer, and let admins or moderators resolve it." },
-        { name: "Audit log", description: "Search the audit trail. Admins only." }
+        { name: "Audit log", description: "Search the audit trail. Admins only." },
+        { name: "Wallet", description: "The signed-in user's balance, limits and recent activity." },
+        { name: "Membership", description: "The signed-in student's plan (Free or NYU Violet VIP) and the VIP offer." },
+        { name: "Marketplace", description: "Browse campus rewards by tier, list new items, and redeem them with credits." },
+        { name: "Events", description: "Create campus events and look them up. Organizers and admins create." },
+        { name: "Event check-in", description: "Check in to an event with the token from its QR code." },
+        { name: "Merchant", description: "Charge a student at a campus merchant and read merchant income metrics." },
+        { name: "Admin", description: "Campus admin tools: student wallets, users, roles and campus approvals." }
       ],
       components: {
         securitySchemes: {
@@ -109,6 +133,47 @@ RSpec.configure do |config|
               name: { type: :string, example: "Hena Patel" },
               payment_id: { type: :string, example: "NXXXXXX7" },
               verified: { type: :boolean, example: true }
+            }
+          },
+          Membership: {
+            type: :object,
+            required: %w[membership],
+            properties: {
+              membership: {
+                type: :object,
+                required: %w[tier plan_name daily_transfer_limit vip_offer],
+                properties: {
+                  tier: { type: :string, enum: %w[free vip], example: "free" },
+                  plan_name: { type: :string, example: "Free" },
+                  daily_transfer_limit: { type: :integer, example: 50 },
+                  vip_offer: {
+                    type: :object,
+                    nullable: true,
+                    description: "Missing (null) for students who are already VIP.",
+                    required: %w[plan_name cost daily_transfer_limit affordable],
+                    properties: {
+                      plan_name: { type: :string, example: "NYU Violet VIP" },
+                      cost: { type: :integer, example: 200, description: "Credits taken from the wallet" },
+                      daily_transfer_limit: { type: :integer, example: 500 },
+                      affordable: { type: :boolean, example: true, description: "Whether the wallet can pay for it now" }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          AdminUser: {
+            type: :object,
+            required: %w[id name email role tier campus requested_campus],
+            properties: {
+              id: { type: :integer, example: 12 },
+              name: { type: :string, example: "Ana Lopez" },
+              email: { type: :string, format: :email, example: "al1234@nyu.edu" },
+              role: { type: :string, enum: User::ROLES, example: "student" },
+              tier: { type: :string, enum: User::TIERS, example: "free" },
+              campus: { type: :string, nullable: true, example: "NYU Tandon" },
+              requested_campus: { type: :string, nullable: true, example: nil,
+                                  description: "Campus the user asked to join, while the request is pending" }
             }
           },
           PaydropSnapshot: {

@@ -22,6 +22,8 @@ RSpec.describe "Event check-in API documentation", type: :request do
       security [ { bearerAuth: [] } ]
       description "status is available, already_checked_in, closed or other_campus."
 
+      documents_missing_token
+
       response "200", "event found" do
         schema type: :object,
                required: %w[event status],
@@ -53,6 +55,7 @@ RSpec.describe "Event check-in API documentation", type: :request do
       tags "Event check-in"
       produces "application/json"
       security [ { bearerAuth: [] } ]
+      description "Gives the signed-in student the event's credits once, while check-in is open and only on the event's campus."
 
       response "201", "credits claimed" do
         before { Wallet.create!(user: student, balance: 100) }

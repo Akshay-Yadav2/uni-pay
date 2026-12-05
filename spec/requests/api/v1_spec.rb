@@ -8,6 +8,7 @@ RSpec.describe "PayDrop API", type: :request do
       tags "Authentication"
       consumes "application/json"
       produces "application/json"
+      description "Sign in with a NetID or NYU email and password. Returns a JWT to send as Authorization: Bearer <token>. Users waiting for campus approval get 403."
       parameter name: :credentials, in: :body, required: true, schema: {
         type: :object,
         required: %w[netid password],
@@ -53,6 +54,7 @@ RSpec.describe "PayDrop API", type: :request do
       tags "Authentication"
       produces "application/json"
       security [ { bearerAuth: [] } ]
+      description "Returns the user the Bearer token belongs to."
 
       response "200", "signed in" do
         let(:user) { User.create!(email: "current@nyu.edu", password: "password123") }
@@ -72,7 +74,9 @@ RSpec.describe "PayDrop API", type: :request do
 
     delete "Sign out" do
       tags "Authentication"
+      produces "application/json"
       security [ { bearerAuth: [] } ]
+      description "Revokes the Bearer token so it cannot be used again."
       response "204", "signed out" do
         let(:user) { User.create!(email: "logout@nyu.edu", password: "password123") }
         let(:Authorization) { "Bearer #{ApiAccessToken.issue(user: user)}" }
@@ -92,6 +96,7 @@ RSpec.describe "PayDrop API", type: :request do
       tags "PayDrop"
       produces "application/json"
       security [ { bearerAuth: [] } ]
+      description "Everything the PayDrop screen needs in one call: user, wallet, recent transactions and nearby recipients."
 
       response "200", "snapshot loaded" do
         let!(:user) do
@@ -120,7 +125,9 @@ RSpec.describe "PayDrop API", type: :request do
     patch "Update the current device location" do
       tags "PayDrop"
       consumes "application/json"
+      produces "application/json"
       security [ { bearerAuth: [] } ]
+      description "Stores the phone's latest position so nearby students can find each other for PayDrop."
       parameter name: :location, in: :body, required: true, schema: {
         type: :object,
         required: %w[latitude longitude],
@@ -160,6 +167,7 @@ RSpec.describe "PayDrop API", type: :request do
       consumes "application/json"
       produces "application/json"
       security [ { bearerAuth: [] } ]
+      description "Sends credits to another student by recipient_id or recipient_name. Daily limits depend on the tier (Free 50, VIP 500)."
       parameter name: :transfer, in: :body, required: true, schema: {
         type: :object,
         required: %w[recipient_name amount],

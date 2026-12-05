@@ -120,6 +120,7 @@ RSpec.describe "Events API", type: :request do
       security [ { bearerAuth: [] } ]
       parameter name: :Authorization, in: :header, required: false, schema: { type: :string },
                 description: "Bearer token from POST /api/v1/session"
+      description "Organizers and admins on the event's campus. Includes the check-in URL and QR code to display."
       parameter name: :id, in: :path, required: true, schema: { type: :integer }, description: "Event id"
 
       let!(:event) do

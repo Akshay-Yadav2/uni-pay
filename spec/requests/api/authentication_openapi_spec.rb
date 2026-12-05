@@ -51,6 +51,7 @@ RSpec.describe "API authentication documentation", type: :request do
       tags "Authentication"
       produces "application/json"
       security [ { bearerAuth: [] } ]
+      description "Alias of GET /api/v1/session for mobile clients: the user the Bearer token belongs to."
 
       response "200", "signed in" do
         let(:user) { User.create!(email: "me@nyu.edu", password: "Password123!") }
