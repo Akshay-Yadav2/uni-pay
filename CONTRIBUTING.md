@@ -10,6 +10,12 @@ For implementation work, follow RED/GREEN/REFACTOR:
 2. **GREEN:** write the smallest change that makes it pass.
 3. **REFACTOR:** improve the code while tests stay green.
 
+Use these prefixes for implementation commits:
+
+- `[RED]` for a failing test or scenario.
+- `[GREEN]` for the change that makes it pass.
+- `[REFACTOR]` for a cleanup that keeps tests passing.
+
 Use TDD for code behavior and Cucumber BDD scenarios for user-facing behavior. Documentation-only changes do not need artificial RED or GREEN commits.
 
 ## Test locally
