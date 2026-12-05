@@ -10,7 +10,7 @@ class SessionsController < ApplicationController
       return
     end
 
-    user = User.find_by(email: params[:email].to_s.strip.downcase)
+    user = User.active.find_by(email: params[:email].to_s.strip.downcase)
 
     if user&.authenticate(params[:password])
       reset_session

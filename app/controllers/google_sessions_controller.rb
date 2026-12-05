@@ -15,7 +15,7 @@ class GoogleSessionsController < ApplicationController
       return redirect_to login_path, alert: "Use your @nyu.edu Google account to sign in."
     end
 
-    user = User.find_by(email: email)
+    user = User.active.find_by(email: email)
     reset_session
 
     if user

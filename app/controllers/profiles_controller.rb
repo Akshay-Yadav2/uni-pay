@@ -14,6 +14,22 @@ class ProfilesController < ApplicationController
     @user = current_user
   end
 
+  def delete
+    @user = current_user
+  end
+
+  def destroy
+    @user = current_user
+    unless params[:confirm_deletion] == "1" && @user.authenticate(params[:current_password])
+      @user.errors.add(:base, "Confirm deletion and enter your current password")
+      return render :delete, status: :unprocessable_content
+    end
+
+    @user.close_account!
+    reset_session
+    redirect_to login_path, notice: "Your account has been deleted."
+  end
+
   def update
     @user = current_user
 
@@ -51,7 +67,7 @@ class ProfilesController < ApplicationController
   private
 
   def require_profile_sign_in
-    require_sign_in("Please sign in to view your profile.")
+    require_sign_in("Please sign in to view your profile.", allow_pending: true)
   end
 
   def invalid_display_name?
