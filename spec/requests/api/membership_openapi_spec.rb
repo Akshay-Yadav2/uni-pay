@@ -12,7 +12,7 @@ RSpec.describe "Membership API documentation", type: :request do
     get "Show the signed-in student's plan and the VIP offer" do
       tags "Membership"
       produces "application/json"
-      security [ { bearerAuth: [] } ]
+      security [ { bearerAuth: [] }, { oauth2: [] } ]
       description "Returns the current tier with its daily send limit, and what upgrading to " \
                   "NYU Violet VIP costs. Upgrade with PATCH /api/v1/users/{id}."
 

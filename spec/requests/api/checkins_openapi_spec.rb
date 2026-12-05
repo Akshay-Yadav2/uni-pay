@@ -19,7 +19,7 @@ RSpec.describe "Event check-in API documentation", type: :request do
     get "Look up an event from its QR code" do
       tags "Event check-in"
       produces "application/json"
-      security [ { bearerAuth: [] } ]
+      security [ { bearerAuth: [] }, { oauth2: [] } ]
       description "status is available, already_checked_in, closed or other_campus."
 
       documents_missing_token
@@ -54,7 +54,7 @@ RSpec.describe "Event check-in API documentation", type: :request do
     post "Claim the event's credits" do
       tags "Event check-in"
       produces "application/json"
-      security [ { bearerAuth: [] } ]
+      security [ { bearerAuth: [] }, { oauth2: [] } ]
       description "Gives the signed-in student the event's credits once, while check-in is open and only on the event's campus."
 
       response "201", "credits claimed" do

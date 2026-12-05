@@ -13,6 +13,7 @@ RSpec.describe "OpenAPI contract" do
     end
   end
   let(:secured_operations) { operations.select { |_, _, operation| operation["security"].present? } }
+  let(:oauth_token_path) { "/api/v1/oauth/token" }
 
   it "documents every API route" do
     api_routes = Rails.application.routes.routes.filter_map do |route|
@@ -54,15 +55,33 @@ RSpec.describe "OpenAPI contract" do
 
   it "describes error responses with the shared ErrorResponse schema" do
     loose = operations.flat_map do |verb, path, operation|
+      # The OAuth token endpoint answers in the RFC 6749 error shape instead.
+      expected = path == oauth_token_path ? "OAuthError" : "ErrorResponse"
+
       operation.fetch("responses").filter_map do |code, response|
         next unless code.to_i >= 400
 
         schema = response.dig("content", "application/json", "schema")
-        "#{verb} #{path} #{code}" unless schema == { "$ref" => "#/components/schemas/ErrorResponse" }
+        "#{verb} #{path} #{code}" unless schema == { "$ref" => "#/components/schemas/#{expected}" }
       end
     end
 
     expect(loose).to be_empty
+  end
+
+  it "lets every signed-in operation take a Bearer token or an OAuth login" do
+    single = secured_operations.reject do |_, _, operation|
+      operation["security"].flat_map(&:keys).sort == %w[bearerAuth oauth2]
+    end
+
+    expect(single.map { |verb, path, _| "#{verb} #{path}" }).to be_empty
+  end
+
+  it "points the OAuth password flow at the documented token endpoint" do
+    flow = document.dig("components", "securitySchemes", "oauth2", "flows", "password")
+
+    expect(flow["tokenUrl"]).to eq(oauth_token_path)
+    expect(document.dig("paths", oauth_token_path, "post")).to be_present
   end
 
   it "only references schemas that exist" do

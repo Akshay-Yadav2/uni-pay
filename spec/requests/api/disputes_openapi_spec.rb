@@ -50,7 +50,7 @@ RSpec.describe "Disputes API", type: :request do
       tags "Disputes"
       consumes "application/json"
       produces "application/json"
-      security [ { bearerAuth: [] } ]
+      security [ { bearerAuth: [] }, { oauth2: [] } ]
       description "The sender of a transfer can open one dispute with a reason. Moderators and admins then reverse or reject it."
 
       documents_missing_token
@@ -87,7 +87,7 @@ RSpec.describe "Disputes API", type: :request do
     get "List open disputes (admins and moderators)" do
       tags "Disputes"
       produces "application/json"
-      security [ { bearerAuth: [] } ]
+      security [ { bearerAuth: [] }, { oauth2: [] } ]
       description "Disputes waiting for review, with the transfer and who opened them."
 
       documents_missing_token
@@ -116,7 +116,7 @@ RSpec.describe "Disputes API", type: :request do
       tags "Disputes"
       consumes "application/json"
       produces "application/json"
-      security [ { bearerAuth: [] } ]
+      security [ { bearerAuth: [] }, { oauth2: [] } ]
       description "Admins and moderators. Moves the credits back to the sender, closes the dispute and writes the resolution to the audit log."
 
       documents_missing_token
@@ -153,7 +153,7 @@ RSpec.describe "Disputes API", type: :request do
       tags "Disputes"
       consumes "application/json"
       produces "application/json"
-      security [ { bearerAuth: [] } ]
+      security [ { bearerAuth: [] }, { oauth2: [] } ]
       description "Admins and moderators. Closes the dispute with a resolution note; the transfer stands."
 
       documents_missing_token

@@ -52,7 +52,7 @@ RSpec.describe "Metrics API", type: :request do
       description "Completed sales for the merchant's own campus day(s). With no dates the report covers " \
                   "today; with only an end date it covers just that day."
       produces "application/json"
-      security [ { bearerAuth: [] } ]
+      security [ { bearerAuth: [] }, { oauth2: [] } ]
       parameter name: :Authorization, in: :header, required: false, schema: { type: :string },
                 description: "Bearer token from POST /api/v1/session"
       parameter name: :start_date, in: :query, required: false,

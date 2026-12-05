@@ -32,7 +32,7 @@ RSpec.describe "Audit log API", type: :request do
     get "Search the audit log (admins only)" do
       tags "Audit log"
       produces "application/json"
-      security [ { bearerAuth: [] } ]
+      security [ { bearerAuth: [] }, { oauth2: [] } ]
       description "Newest first, 50 per page."
 
       documents_missing_token
@@ -91,7 +91,7 @@ RSpec.describe "Audit log API", type: :request do
     get "One audit log entry" do
       tags "Audit log"
       produces "application/json"
-      security [ { bearerAuth: [] } ]
+      security [ { bearerAuth: [] }, { oauth2: [] } ]
       description "Admins only. Shows who did what, to which record, from which IP, with the before/after values."
 
       documents_missing_token

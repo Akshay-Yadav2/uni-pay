@@ -18,7 +18,7 @@ RSpec.describe "Admin users API documentation", type: :request do
     get "List users and pending campus requests on the admin's campus" do
       tags "Admin"
       produces "application/json"
-      security [ { bearerAuth: [] } ]
+      security [ { bearerAuth: [] }, { oauth2: [] } ]
       description "Admins only. Users from other campuses are never included."
 
       response "200", "users listed" do
@@ -69,7 +69,7 @@ RSpec.describe "Admin users API documentation", type: :request do
       tags "Admin"
       consumes "application/json"
       produces "application/json"
-      security [ { bearerAuth: [] } ]
+      security [ { bearerAuth: [] }, { oauth2: [] } ]
       description "Admins only. Allowed roles are student, organizer, merchant and moderator; " \
                   "nobody can be made admin, and admins cannot be changed. The change is audit-logged."
       parameter name: :body, in: :body, required: true, schema: {
@@ -140,7 +140,7 @@ RSpec.describe "Admin users API documentation", type: :request do
     post "Approve a pending campus request" do
       tags "Admin"
       produces "application/json"
-      security [ { bearerAuth: [] } ]
+      security [ { bearerAuth: [] }, { oauth2: [] } ]
       description "Admins only. Moves a user who asked to join the admin's campus onto it, " \
                   "and records campus.approved in the audit log."
 

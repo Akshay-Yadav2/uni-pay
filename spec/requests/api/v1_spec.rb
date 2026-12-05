@@ -53,7 +53,7 @@ RSpec.describe "PayDrop API", type: :request do
     get "Inspect the current user" do
       tags "Authentication"
       produces "application/json"
-      security [ { bearerAuth: [] } ]
+      security [ { bearerAuth: [] }, { oauth2: [] } ]
       description "Returns the user the Bearer token belongs to."
 
       response "200", "signed in" do
@@ -75,7 +75,7 @@ RSpec.describe "PayDrop API", type: :request do
     delete "Sign out" do
       tags "Authentication"
       produces "application/json"
-      security [ { bearerAuth: [] } ]
+      security [ { bearerAuth: [] }, { oauth2: [] } ]
       description "Revokes the Bearer token so it cannot be used again."
       response "204", "signed out" do
         let(:user) { User.create!(email: "logout@nyu.edu", password: "password123") }
@@ -95,7 +95,7 @@ RSpec.describe "PayDrop API", type: :request do
     get "Load the PayDrop wallet snapshot" do
       tags "PayDrop"
       produces "application/json"
-      security [ { bearerAuth: [] } ]
+      security [ { bearerAuth: [] }, { oauth2: [] } ]
       description "Everything the PayDrop screen needs in one call: user, wallet, recent transactions and nearby recipients."
 
       response "200", "snapshot loaded" do
@@ -126,7 +126,7 @@ RSpec.describe "PayDrop API", type: :request do
       tags "PayDrop"
       consumes "application/json"
       produces "application/json"
-      security [ { bearerAuth: [] } ]
+      security [ { bearerAuth: [] }, { oauth2: [] } ]
       description "Stores the phone's latest position so nearby students can find each other for PayDrop."
       parameter name: :location, in: :body, required: true, schema: {
         type: :object,
@@ -166,7 +166,7 @@ RSpec.describe "PayDrop API", type: :request do
       tags "Transfers"
       consumes "application/json"
       produces "application/json"
-      security [ { bearerAuth: [] } ]
+      security [ { bearerAuth: [] }, { oauth2: [] } ]
       description "Sends credits to another student by recipient_id or recipient_name. Daily limits depend on the tier (Free 50, VIP 500)."
       parameter name: :transfer, in: :body, required: true, schema: {
         type: :object,

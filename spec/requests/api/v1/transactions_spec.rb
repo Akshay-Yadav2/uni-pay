@@ -29,7 +29,7 @@ RSpec.describe "Transactions API", type: :request do
     get "List the signed-in student's transaction history" do
       tags "Transactions"
       produces "application/json"
-      security [ { bearerAuth: [] } ]
+      security [ { bearerAuth: [] }, { oauth2: [] } ]
       parameter name: :Authorization, in: :header, required: false, schema: { type: :string },
                 description: "Bearer token from POST /api/v1/session"
       parameter name: :type, in: :query, required: false,
@@ -81,7 +81,7 @@ RSpec.describe "Transactions API", type: :request do
       tags "Transactions"
       consumes "application/json"
       produces "application/json"
-      security [ { bearerAuth: [] } ]
+      security [ { bearerAuth: [] }, { oauth2: [] } ]
       parameter name: :Authorization, in: :header, required: false, schema: { type: :string },
                 description: "Bearer token from POST /api/v1/session"
       description "Moves credits between wallets on the same campus. Big sends need a verified phone and answer 202 until the SMS code is confirmed."

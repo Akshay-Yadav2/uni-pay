@@ -62,7 +62,7 @@ RSpec.describe "Events API", type: :request do
       description "Creates an event on the organizer's campus. Check-in stays open for three hours after the start."
       consumes "application/json"
       produces "application/json"
-      security [ { bearerAuth: [] } ]
+      security [ { bearerAuth: [] }, { oauth2: [] } ]
       parameter name: :Authorization, in: :header, required: false, schema: { type: :string },
                 description: "Bearer token from POST /api/v1/session"
       parameter name: :body, in: :body, required: true, schema: {
@@ -117,7 +117,7 @@ RSpec.describe "Events API", type: :request do
     get "Event details and QR check-in link (organizers only)" do
       tags "Events"
       produces "application/json"
-      security [ { bearerAuth: [] } ]
+      security [ { bearerAuth: [] }, { oauth2: [] } ]
       parameter name: :Authorization, in: :header, required: false, schema: { type: :string },
                 description: "Bearer token from POST /api/v1/session"
       description "Organizers and admins on the event's campus. Includes the check-in URL and QR code to display."

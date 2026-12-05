@@ -54,10 +54,38 @@ RSpec.configure do |config|
           bearerAuth: {
             type: :http,
             scheme: :bearer,
-            bearerFormat: "JWT"
+            bearerFormat: "JWT",
+            description: "Paste the token from POST /api/v1/session or POST /api/v1/oauth/token."
+          },
+          oauth2: {
+            type: :oauth2,
+            description: "Sign in with a NetID or @nyu.edu email and password (@nyu.edu accounts only). Leave client_id and client_secret empty.",
+            flows: {
+              password: {
+                tokenUrl: "/api/v1/oauth/token",
+                scopes: {}
+              }
+            }
           }
         },
         schemas: {
+          OAuthToken: {
+            type: :object,
+            required: %w[access_token token_type expires_in],
+            properties: {
+              access_token: { type: :string, description: "Bearer JWT for the API" },
+              token_type: { type: :string, enum: %w[Bearer], example: "Bearer" },
+              expires_in: { type: :integer, example: 3600, description: "Seconds until the token expires" }
+            }
+          },
+          OAuthError: {
+            type: :object,
+            required: %w[error],
+            properties: {
+              error: { type: :string, enum: %w[invalid_request invalid_grant unsupported_grant_type], example: "invalid_grant" },
+              error_description: { type: :string, example: "NetID or password is incorrect" }
+            }
+          },
           ErrorResponse: {
             type: :object,
             required: %w[error],

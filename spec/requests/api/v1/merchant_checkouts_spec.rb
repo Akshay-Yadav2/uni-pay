@@ -42,7 +42,7 @@ RSpec.describe "Merchant checkouts API", type: :request do
                   "The student is charged and the token is spent in one step."
       consumes "application/json"
       produces "application/json"
-      security [ { bearerAuth: [] } ]
+      security [ { bearerAuth: [] }, { oauth2: [] } ]
       parameter name: :Authorization, in: :header, required: false, schema: { type: :string },
                 description: "Bearer token from POST /api/v1/session"
       parameter name: :body, in: :body, required: true, schema: {
