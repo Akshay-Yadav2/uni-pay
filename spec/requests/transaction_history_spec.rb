@@ -67,7 +67,7 @@ RSpec.describe "Transaction history", type: :request do
       it "keeps the chosen filter selected" do
         get wallet_transactions_path, params: { type: "received" }
 
-        expect(response.body).to include('<option selected="selected" value="received">Received</option>')
+        expect(response.body).to match(%r{<a aria-current="true"[^>]*href="#{Regexp.escape(wallet_transactions_path(type: "received"))}">Received</a>})
       end
 
       it "says so when nothing matches the filter" do

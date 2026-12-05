@@ -6,6 +6,7 @@ class TransfersController < ApplicationController
 
   def new
     @transfer = Transfer.new
+    @wallet = current_wallet
     @query = params[:query]
     @results = User.recipients_for(current_user, @query) if @query
   end
@@ -77,6 +78,7 @@ class TransfersController < ApplicationController
 
   def reject(message)
     flash.now[:alert] = message
+    @wallet = current_wallet
     render :new, status: :unprocessable_entity
   end
 end
