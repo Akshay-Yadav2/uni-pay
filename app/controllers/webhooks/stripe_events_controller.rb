@@ -1,6 +1,6 @@
 module Webhooks
-  # Stripe calls this after a Checkout finishes, so a student who paid for VIP gets it even if
-  # they never come back to the success page.
+  # Stripe calls this after a Checkout finishes, so a student who paid for VIP or added money
+  # gets it even if they never come back to the success page.
   class StripeEventsController < ActionController::API
     def create
       event = verified_event
@@ -10,7 +10,9 @@ module Webhooks
       end
 
       if event.type == "checkout.session.completed"
+        # Each one ignores checkouts that are not its own.
         VipCardCheckout.new(gateway: nil).fulfill(event.data.object, ip_address: request.remote_ip)
+        CardTopUp.new(gateway: nil).fulfill(event.data.object)
       end
       head :ok
     end

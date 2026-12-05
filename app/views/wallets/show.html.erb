@@ -28,10 +28,13 @@
 
 <div class="action-row">
   <%= link_to "Send credits", new_transfer_path, class: "button" %>
-  <% unless current_user.vip? %>
-    <%= link_to "Go VIP", membership_path, class: "button button-ghost" %>
-  <% end %>
+  <%= link_to "Add money", new_wallet_top_up_path, class: "button" %>
 </div>
+<% unless current_user.vip? %>
+  <div class="action-row">
+    <%= link_to "Go VIP", membership_path, class: "button button-ghost" %>
+  </div>
+<% end %>
 
 <section id="recent-transactions" class="list-section">
   <div class="section-head">

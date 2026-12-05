@@ -357,6 +357,7 @@ dd { margin: 0; }
 /* Icons are inline SVGs so the markup the tests read stays plain text links. */
 :root {
   --icon-send-violet: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a00d8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E");
+  --icon-plus-violet: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a00d8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E");
   --icon-wallet-violet: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a00d8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='6' width='18' height='14' rx='3'/%3E%3Cpath d='M3 10h18M16 15h2'/%3E%3C/svg%3E");
   --icon-bag-violet: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a00d8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 8h14l-1 13H6z'/%3E%3Cpath d='M9 8a3 3 0 016 0'/%3E%3C/svg%3E");
   --icon-receipt-violet: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a00d8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3h12v18l-3-2-3 2-3-2-3 2z'/%3E%3Cpath d='M9 8h6M9 12h6'/%3E%3C/svg%3E");
@@ -492,6 +493,7 @@ progress.meter::-moz-progress-bar { background: #ffffff; border-radius: 6px; }
 .shortcut:hover { color: var(--text); }
 .shortcut:hover::before { transform: translateY(-2px); }
 .shortcut-wallet { --shortcut-icon: var(--icon-wallet-violet); }
+.shortcut-add { --shortcut-icon: var(--icon-plus-violet); }
 .shortcut-market { --shortcut-icon: var(--icon-bag-violet); }
 .shortcut-receipts { --shortcut-icon: var(--icon-receipt-violet); }
 .shortcut-paydrop { --shortcut-icon: var(--icon-drop-violet); }
@@ -531,11 +533,11 @@ table.entries tr.ledger-entry::before {
 .entry-date { grid-area: date; font-size: 12.5px; color: var(--text-muted); }
 .entry-amount { grid-area: amount; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
 tr.ledger-entry[data-direction="in"] .entry-amount { color: var(--mint); }
-tr.ledger-entry[data-direction="in"]::before { background-color: rgba(126, 240, 192, 0.18); background-image: var(--icon-in-mint); }
-tr.ledger-entry[data-kind="event_credit"]::before { background-image: var(--icon-gift-mint); }
-tr.ledger-entry[data-kind="reversal"]::before { background-image: var(--icon-undo-mint); }
-tr.ledger-entry[data-kind="redemption"]::before { background-image: var(--icon-bag); }
-tr.ledger-entry[data-kind="vip_upgrade"]::before { background-image: var(--icon-star); }
+table.entries tr.ledger-entry[data-direction="in"]::before { background-color: rgba(126, 240, 192, 0.18); background-image: var(--icon-in-mint); }
+table.entries tr.ledger-entry[data-kind="event_credit"]::before { background-image: var(--icon-gift-mint); }
+table.entries tr.ledger-entry[data-kind="reversal"]::before { background-image: var(--icon-undo-mint); }
+table.entries tr.ledger-entry[data-kind="redemption"]::before { background-image: var(--icon-bag); }
+table.entries tr.ledger-entry[data-kind="vip_upgrade"]::before { background-image: var(--icon-star); }
 
 /* Home VIP banner */
 .vip-banner {
@@ -603,6 +605,49 @@ tr.ledger-entry[data-kind="vip_upgrade"]::before { background-image: var(--icon-
 .recipient-option input[type="radio"]:checked + label { border-color: rgba(255, 255, 255, 0.7); background: rgba(255, 255, 255, 0.18); }
 .recipient-option input[type="radio"]:checked + label::after { content: ""; margin-left: auto; width: 20px; height: 20px; background: var(--icon-check-mint) center / contain no-repeat; }
 .recipient-option input[type="radio"]:focus-visible + label { outline: 3px solid var(--focus); outline-offset: 2px; }
+/* Add money */
+.top-up-amounts { margin: 0 0 12px; padding: 0; border: 0; min-width: 0; }
+.top-up-amounts legend { padding: 0; margin-bottom: 10px; }
+.amount-pick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0 0 12px; }
+.amount-pick input[type="radio"],
+.amount-other input[type="radio"] { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+.amount-pick input[type="radio"] + label {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: 66px; margin: 0; border-radius: 18px;
+  border: 1.5px solid transparent; background: rgba(255, 255, 255, 0.12);
+  color: var(--text); font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.amount-pick label small { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+.amount-pick input[type="radio"]:checked + label { background: #ffffff; color: var(--violet); }
+.amount-pick input[type="radio"]:checked + label small { color: #7b5aa3; }
+.amount-other {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px 10px 14px; border-radius: 18px;
+  border: 1.5px solid transparent; background: rgba(255, 255, 255, 0.12);
+}
+.amount-other input[type="radio"] + label {
+  display: flex; align-items: center; gap: 10px; flex: none;
+  margin: 0; color: var(--text); font-size: 14px; font-weight: 700; cursor: pointer;
+}
+.amount-other input[type="radio"] + label::before {
+  content: ""; width: 20px; height: 20px; border-radius: 50%;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.7);
+}
+.amount-other:has(input[type="radio"]:checked) { border-color: rgba(255, 255, 255, 0.7); background: rgba(255, 255, 255, 0.18); }
+.amount-other input[type="radio"]:checked + label::before { background: #ffffff; box-shadow: inset 0 0 0 5px var(--violet), 0 0 0 2px #ffffff; }
+.amount-pick input[type="radio"]:focus-visible + label,
+.amount-other input[type="radio"]:focus-visible + label { outline: 3px solid var(--focus); outline-offset: 2px; }
+.amount-other-box {
+  flex: 1; display: flex; align-items: center; gap: 4px;
+  padding: 0 0 0 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.95);
+  color: var(--violet-ink); font-weight: 700;
+}
+.amount-other-box input[type="number"] { min-height: 42px; padding: 8px 12px 8px 0; background: transparent; border: 0; box-shadow: none; }
+.top-up-form .hint { margin: 0 2px 16px; font-size: 13px; color: var(--text-muted); }
+.top-up-form input[type="submit"] { width: 100%; }
+.fine-print { margin: 0; text-align: center; font-size: 12px; line-height: 1.5; color: var(--text-muted); }
+
 .amount-field input { max-width: none; min-height: 64px; font-size: 28px; font-weight: 800; text-align: center; font-variant-numeric: tabular-nums; }
 .amount-field .hint { margin: 8px 0 0; }
 .send-form input[type="submit"], .account-logout-form button { width: 100%; }

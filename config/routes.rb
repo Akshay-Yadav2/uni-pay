@@ -116,6 +116,10 @@ Rails.application.routes.draw do
   post "webhooks/sendgrid/events", to: "webhooks/sendgrid_events#create", as: :webhooks_sendgrid_events
   resource :wallet, only: [ :show ] do
     resources :transactions, only: [ :index ]
+    # Add money: buy credits by card on Stripe Checkout
+    resource :top_up, only: [ :new, :create ], path: "add-money" do
+      get "success"
+    end
   end
   resources :transfers, only: [ :new, :create ] do
     member do

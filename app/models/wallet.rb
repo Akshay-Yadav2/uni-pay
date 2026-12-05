@@ -54,4 +54,20 @@ class Wallet < ApplicationRecord
       entry
     end
   end
+
+  # Adds credits bought by card. A Stripe payment is only ever credited once, so the return
+  # page and the webhook can both call this safely. Returns the credits for that payment.
+  def add_card_top_up!(credits, dollars:, stripe_session_id:)
+    transaction do
+      lock!
+      unless LedgerEntry.exists?(stripe_session_id: stripe_session_id)
+        ledger_entries.create!(amount: credits, description: "Added money by card ($#{dollars})",
+                               entry_type: "card_top_up", stripe_session_id: stripe_session_id)
+        update!(balance: balance + credits)
+        AuditLog.record!("wallet.card_top_up", user: user, record: self,
+                         changes: { "credits" => credits, "amount_cents" => dollars * 100, "stripe_session" => stripe_session_id })
+      end
+    end
+    credits
+  end
 end

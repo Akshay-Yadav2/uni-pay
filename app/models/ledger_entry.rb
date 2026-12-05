@@ -1,7 +1,7 @@
 class LedgerEntry < ApplicationRecord
-  ENTRY_TYPES = %w[event_credit transfer_in transfer_out platform_fee redemption reversal vip_upgrade].freeze
-  # History page filter value => entry type it keeps.
-  HISTORY_FILTERS = { "sent" => "transfer_out", "received" => "transfer_in", "event_credit" => "event_credit" }.freeze
+  ENTRY_TYPES = %w[event_credit transfer_in transfer_out platform_fee redemption reversal vip_upgrade card_top_up].freeze
+  # History page filter value => entry types it keeps. Money added by card counts as received.
+  HISTORY_FILTERS = { "sent" => "transfer_out", "received" => %w[transfer_in card_top_up], "event_credit" => "event_credit" }.freeze
 
   belongs_to :wallet
 

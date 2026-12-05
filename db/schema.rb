@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_04_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_05_000000) do
   create_table "audit_logs", force: :cascade do |t|
     t.integer "user_id"
     t.string "event", null: false
@@ -114,6 +114,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_000000) do
     t.string "entry_type", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "stripe_session_id"
+    t.index ["stripe_session_id"], name: "index_ledger_entries_on_stripe_session_id", unique: true
     t.index ["wallet_id", "created_at"], name: "index_ledger_entries_on_wallet_id_and_created_at"
     t.index ["wallet_id"], name: "index_ledger_entries_on_wallet_id"
   end
