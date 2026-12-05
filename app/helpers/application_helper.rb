@@ -2,7 +2,7 @@ module ApplicationHelper
   # The four main tabs and the controllers that count as being "in" each one.
   NAV_TABS = {
     home: { label: "Home", controllers: %w[dashboards] },
-    wallet: { label: "Wallet", controllers: %w[wallets transfers transactions ledger_entries paydrop paydrop_requests sms_verifications] },
+    wallet: { label: "Wallet", controllers: %w[wallets top_ups transfers transactions ledger_entries paydrop paydrop_requests sms_verifications] },
     campus: { label: "Campus", controllers: %w[marketplace_items redemptions receipts events checkins] },
     account: { label: "Account", controllers: %w[profiles memberships phone_verifications] }
   }.freeze

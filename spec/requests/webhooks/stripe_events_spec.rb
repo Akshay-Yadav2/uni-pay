@@ -35,6 +35,23 @@ RSpec.describe "Stripe event webhook", type: :request do
     expect(student.reload).to be_vip
   end
 
+  it "adds the credits when Stripe reports a paid Add money checkout" do
+    post_event(event_for(FakeStripeGateway.top_up_session(id: "cs_test_top_up", user: student, dollars: 5)))
+
+    expect(response).to have_http_status(:ok)
+    expect(student.wallet!.reload.balance).to eq(50)
+    expect(student.reload).not_to be_vip
+  end
+
+  it "adds the credits only once when the student also came back to the success page" do
+    session = FakeStripeGateway.top_up_session(id: "cs_test_top_up", user: student, dollars: 5)
+    CardTopUp.new(gateway: nil).fulfill(session)
+
+    post_event(event_for(session))
+
+    expect(student.wallet!.reload.balance).to eq(50)
+  end
+
   it "accepts other events without changing anyone" do
     post_event(event_for(FakeStripeGateway.session(id: "cs_test_paid", user: student), type: "checkout.session.expired"))
 

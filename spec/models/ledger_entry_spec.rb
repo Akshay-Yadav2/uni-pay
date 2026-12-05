@@ -50,6 +50,12 @@ RSpec.describe LedgerEntry, type: :model do
       expect(descriptions("received")).to eq([ "Received from Fiona Free" ])
     end
 
+    it "counts money added by card as Received" do
+      entry(description: "Added money by card ($10)", amount: 100, entry_type: "card_top_up").save!
+
+      expect(descriptions("received")).to contain_exactly("Received from Fiona Free", "Added money by card ($10)")
+    end
+
     it "keeps only event credits for Event credits" do
       expect(descriptions("event_credit")).to eq([ "Event: HackNYU check-in" ])
     end

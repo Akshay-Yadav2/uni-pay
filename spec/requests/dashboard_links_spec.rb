@@ -17,12 +17,19 @@ RSpec.describe "Dashboard links", type: :request do
   it "links a student to every page they can use" do
     sign_in_as
 
-    expect(link?("Wallet", wallet_path)).to be(true)
+    expect(response.body).to include(%(href="#{wallet_path}"))
     expect(link?("Send credits", new_transfer_path)).to be(true)
+    expect(link?("Add money", new_wallet_top_up_path)).to be(true)
     expect(link?("Transaction history", wallet_transactions_path)).to be(true)
     expect(link?("Marketplace", marketplace_items_path)).to be(true)
     expect(link?("Receipts", receipts_path)).to be(true)
     expect(response.body).to include(%(href="#{membership_path}"), %(href="#{profile_path}"))
+  end
+
+  it "leaves the Wallet shortcut to the tab bar" do
+    sign_in_as
+
+    expect(link?("Wallet", wallet_path)).to be(false)
   end
 
   it "only shows PayDrop to VIP students" do
@@ -44,7 +51,8 @@ RSpec.describe "Dashboard links", type: :request do
     sign_in_as(tenant: nil, requested_tenant: tandon)
 
     expect(response.body).to include("pending approval")
-    expect(link?("Wallet", wallet_path)).to be(false)
+    expect(response.body).not_to include(%(href="#{wallet_path}"))
     expect(link?("Send credits", new_transfer_path)).to be(false)
+    expect(link?("Add money", new_wallet_top_up_path)).to be(false)
   end
 end
