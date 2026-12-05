@@ -3,7 +3,9 @@ class Transfer < ApplicationRecord
 
   belongs_to :sender, class_name: "User"
   belongs_to :recipient, class_name: "User"
-  has_one :sms_verification, dependent: :destroy
+  # A resend adds a new code; the newest one is the one that counts.
+  has_many :sms_verifications, dependent: :destroy
+  has_one :sms_verification, -> { order(created_at: :desc, id: :desc) }, inverse_of: :transfer
   has_many :disputes, dependent: :destroy
   has_one :paydrop_request, dependent: :nullify
 

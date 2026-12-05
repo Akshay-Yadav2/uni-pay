@@ -1,9 +1,9 @@
 # Helpers for posting SendGrid event webhooks at the app the way SendGrid would.
 #
-# Signs the way the app verifies: HMAC-SHA256 over "#{timestamp}#{payload}"
-# with the webhook signing key, which is injected below for the scenarios.
+# Signs the way SendGrid does: ECDSA P-256 over "#{timestamp}#{payload}". The
+# scenarios use a throwaway key pair and give the app its public key below.
 module WebhookHelpers
-  TEST_SIGNING_KEY = 'cucumber-test-signing-key'.freeze
+  SIGNER = Sendgrid::EventSigner.generate
 
   def post_sendgrid_events(events, signed: true, signature: nil, timestamp: Time.current)
     payload = events.to_json
@@ -31,16 +31,16 @@ module WebhookHelpers
   private
 
   def test_signature(payload, timestamp)
-    OpenSSL::HMAC.hexdigest('SHA256', TEST_SIGNING_KEY, "#{timestamp.to_i}#{payload}")
+    SIGNER.sign(payload, timestamp.to_i)
   end
 end
 
 World(WebhookHelpers)
 
 Before do
-  Sendgrid::SignatureVerifier.signing_key = WebhookHelpers::TEST_SIGNING_KEY
+  Sendgrid::SignatureVerifier.public_key = WebhookHelpers::SIGNER.public_key
 end
 
 After do
-  Sendgrid::SignatureVerifier.signing_key = nil
+  Sendgrid::SignatureVerifier.public_key = nil
 end

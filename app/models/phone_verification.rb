@@ -3,8 +3,6 @@
 class PhoneVerification < ApplicationRecord
   include OneTimeCode
 
-  RESEND_WAIT = 1.minute
-
   belongs_to :user
 
   validates :phone_number, presence: true

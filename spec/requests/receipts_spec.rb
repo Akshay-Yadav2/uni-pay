@@ -61,6 +61,39 @@ RSpec.describe "Receipts", type: :request do
     end
   end
 
+  context "delivery status from SendGrid" do
+    before { sign_in(student) }
+
+    def receipt_with(delivery_status, at: nil)
+      Receipt.create!(payment_transaction: transaction, recipient_email: student.email, status: "sent",
+                      sent_at: Time.current, delivery_status: delivery_status, delivery_status_at: at)
+    end
+
+    it "shows when the receipt was delivered, in the campus time zone" do
+      receipt_with("delivered", at: Time.utc(2026, 11, 25, 20, 4))
+
+      get receipts_path
+
+      expect(response.body).to include("Delivered Nov 25, 3:04 PM")
+    end
+
+    it "shows a bounced receipt" do
+      receipt_with("bounced", at: Time.utc(2026, 11, 25, 20, 4))
+
+      get receipts_path
+
+      expect(response.body).to include("Bounced Nov 25, 3:04 PM")
+    end
+
+    it "says a sent receipt is waiting for its delivery report" do
+      receipt_with("unknown")
+
+      get receipts_path
+
+      expect(response.body).to include("Sent, waiting for a delivery report")
+    end
+  end
+
   context "re-sending a receipt" do
     before { sign_in(student) }
 
@@ -82,6 +115,18 @@ RSpec.describe "Receipts", type: :request do
       end
 
       expect(flash[:alert]).to eq("You have re-sent this receipt too many times today.")
+      expect(client.sent).to be_empty
+    end
+
+    it "does not claim to have sent a receipt to an unconfirmed address" do
+      student.update!(email_confirmed_at: nil)
+
+      perform_enqueued_jobs do
+        post transaction_receipts_path(transaction)
+      end
+
+      expect(flash[:notice]).not_to eq("Receipt sent to rs10248@nyu.edu")
+      expect(flash[:alert]).to eq("Confirm your email address before asking for receipts.")
       expect(client.sent).to be_empty
     end
   end

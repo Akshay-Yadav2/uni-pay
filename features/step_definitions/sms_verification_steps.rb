@@ -62,6 +62,10 @@ Given('the verification code was sent {int} minutes ago') do |minutes|
   @transfer.sms_verification.update!(expires_at: minutes.minutes.ago)
 end
 
+Given('the last code was sent {int} minutes ago') do |minutes|
+  @transfer.sms_verification.update!(created_at: minutes.minutes.ago)
+end
+
 When('I fill in {string} with the code from the SMS') do |field|
   fill_in field, with: FakeTwilio.last_code
 end
@@ -76,6 +80,10 @@ end
 Then('{int} SMS should have been sent to my phone number') do |count|
   sent = FakeTwilio.messages.select { |m| m.to == @user.phone_number }
   expect(sent.size).to eq(count)
+end
+
+Then('I should see a(n) {string} button') do |label|
+  expect(page).to have_button(label)
 end
 
 Then('no SMS should have been sent') do

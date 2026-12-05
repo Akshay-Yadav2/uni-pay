@@ -56,3 +56,12 @@ Feature: SendGrid delivery-status webhooks
     When a receipt email is delivered for that student
     Then the newest receipt should be marked "failed"
     And the newest receipt error should mention "address suppressed"
+
+  # Story 1, criterion 3: the student can see what happened to their receipt
+  Scenario: The student sees that their receipt was delivered
+    When SendGrid posts a signed "delivered" event for "msg-abc-123"
+    Then that student should see "Delivered" on the receipts page
+
+  Scenario: The student sees that their receipt bounced
+    When SendGrid posts a signed "bounce" event for "msg-abc-123" with reason "550 mailbox unavailable"
+    Then that student should see "Bounced" on the receipts page

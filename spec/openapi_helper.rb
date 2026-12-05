@@ -47,7 +47,9 @@ RSpec.configure do |config|
         { name: "Events", description: "Create campus events and look them up. Organizers and admins create." },
         { name: "Event check-in", description: "Check in to an event with the token from its QR code." },
         { name: "Merchant", description: "Charge a student at a campus merchant and read merchant income metrics." },
-        { name: "Admin", description: "Campus admin tools: student wallets, users, roles and campus approvals." }
+        { name: "Admin", description: "Campus admin tools: student wallets, users, roles and campus approvals." },
+        { name: "SMS verification", description: "Confirm or resend the texted code for a transfer above the campus SMS threshold." },
+        { name: "Receipts", description: "A student's payments with their emailed receipt and delivery status, and resending one." }
       ],
       components: {
         securitySchemes: {

@@ -57,7 +57,7 @@ Feature: SMS verification for high-value transfers
     When I fill in "Verification code" with the code from the SMS
     And I press "Verify"
     Then I should see "That code has expired."
-    And I should see a "Resend code" link
+    And I should see a "Resend code" button
     And the transfer should still be "pending_verification"
 
   Scenario: Twilio is unavailable when the code is requested
@@ -87,3 +87,22 @@ Feature: SMS verification for high-value transfers
     Then I should be on the phone verification page
     And I should see "Verify a phone number before sending large transfers."
     And no SMS should have been sent
+
+  # Story 3, criterion 4
+  Scenario: Sender asks for a new code
+    Given I have a transfer of 400 credits to "Hena Patel" awaiting SMS verification
+    And the last code was sent 2 minutes ago
+    And I am on the SMS verification page for that transfer
+    When I press "Resend code"
+    Then I should see "A new code was sent to ***-***-1234"
+    And 2 SMS should have been sent to my phone number
+    When I fill in "Verification code" with the code from the SMS
+    And I press "Verify"
+    Then I should see "Transfer completed"
+
+  Scenario: Asking for a new code within a minute is refused
+    Given I have a transfer of 400 credits to "Hena Patel" awaiting SMS verification
+    And I am on the SMS verification page for that transfer
+    When I press "Resend code"
+    Then I should see "Please wait a minute before asking for another code."
+    And 1 SMS should have been sent to my phone number

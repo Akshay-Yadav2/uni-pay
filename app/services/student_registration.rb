@@ -9,6 +9,9 @@ class StudentRegistration
   def save
     user.valid?
     user.errors.add(:requested_tenant, "must be selected") if user.requested_tenant.nil?
-    user.errors.empty? && user.save
+    saved = user.errors.empty? && user.save
+    # Receipts only go to a confirmed address, so ask the student to confirm it.
+    DeliverEmailConfirmationJob.perform_later(user.id) if saved
+    saved
   end
 end
