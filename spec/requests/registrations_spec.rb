@@ -12,6 +12,17 @@ RSpec.describe "Student registration", type: :request do
       expect(response.body).to include("Sign up")
       expect(response.body).to include("NYU Tandon")
     end
+
+    it "uses the same account card and field behavior as login" do
+      get signup_path
+
+      page = response.parsed_body
+      expect(page.at_css("title").text).to include("Sign up")
+      expect(page.at_css(".auth-card h1").text).to eq("Sign up for NYU Pay")
+      expect(page.at_css('input[name="user[email]"][autocomplete="email"]')).to be_present
+      expect(page.at_css('input[name="user[password]"][autocomplete="new-password"]')).to be_present
+      expect(page.at_css('a[href="/login"]')&.text).to include("Log in")
+    end
   end
 
   describe "POST /signup" do
