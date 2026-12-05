@@ -2,6 +2,7 @@
 
 ```mermaid
 erDiagram
+  TENANT ||--o{ USER : has
   USER ||--|| WALLET : owns
   WALLET ||--o{ LEDGER_ENTRY : records
   USER ||--o{ TRANSFER : sends
