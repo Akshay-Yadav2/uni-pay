@@ -46,7 +46,50 @@ components:
       type: http
       scheme: bearer
       bearerFormat: JWT
+      description: Paste the token from POST /api/v1/session or POST /api/v1/oauth/token.
+    oauth2:
+      type: oauth2
+      description: Sign in with a NetID or @nyu.edu email and password (@nyu.edu accounts
+        only). Leave client_id and client_secret empty.
+      flows:
+        password:
+          tokenUrl: "/api/v1/oauth/token"
+          scopes: {}
   schemas:
+    OAuthToken:
+      type: object
+      required:
+      - access_token
+      - token_type
+      - expires_in
+      properties:
+        access_token:
+          type: string
+          description: Bearer JWT for the API
+        token_type:
+          type: string
+          enum:
+          - Bearer
+          example: Bearer
+        expires_in:
+          type: integer
+          example: 3600
+          description: Seconds until the token expires
+    OAuthError:
+      type: object
+      required:
+      - error
+      properties:
+        error:
+          type: string
+          enum:
+          - invalid_request
+          - invalid_grant
+          - unsupported_grant_type
+          example: invalid_grant
+        error_description:
+          type: string
+          example: NetID or password is incorrect
     ErrorResponse:
       type: object
       required:
@@ -307,6 +350,7 @@ paths:
       - Admin
       security:
       - bearerAuth: []
+      - oauth2: []
       description: Admins only. Users from other campuses are never included.
       responses:
         '200':
@@ -357,6 +401,7 @@ paths:
       - Admin
       security:
       - bearerAuth: []
+      - oauth2: []
       description: Admins only. Allowed roles are student, organizer, merchant and
         moderator; nobody can be made admin, and admins cannot be changed. The change
         is audit-logged.
@@ -438,6 +483,7 @@ paths:
       - Admin
       security:
       - bearerAuth: []
+      - oauth2: []
       description: Admins only. Moves a user who asked to join the admin's campus
         onto it, and records campus.approved in the audit log.
       responses:
@@ -477,6 +523,7 @@ paths:
       - Admin
       security:
       - bearerAuth: []
+      - oauth2: []
       description: Only wallets of students in the signed-in admin's tenant are returned.
       responses:
         '401':
@@ -541,6 +588,7 @@ paths:
       - Admin
       security:
       - bearerAuth: []
+      - oauth2: []
       description: Admins only. A wallet's balance and its most recent ledger entries.
       responses:
         '401':
@@ -597,6 +645,7 @@ paths:
       - Audit log
       security:
       - bearerAuth: []
+      - oauth2: []
       description: Newest first, 50 per page.
       parameters:
       - name: event
@@ -720,6 +769,7 @@ paths:
       - Audit log
       security:
       - bearerAuth: []
+      - oauth2: []
       description: Admins only. Shows who did what, to which record, from which IP,
         with the before/after values.
       responses:
@@ -847,6 +897,7 @@ paths:
       - Authentication
       security:
       - bearerAuth: []
+      - oauth2: []
       description: 'Alias of GET /api/v1/session for mobile clients: the user the
         Bearer token belongs to.'
       responses:
@@ -881,6 +932,7 @@ paths:
       - Event check-in
       security:
       - bearerAuth: []
+      - oauth2: []
       description: status is available, already_checked_in, closed or other_campus.
       responses:
         '401':
@@ -939,6 +991,7 @@ paths:
       - Event check-in
       security:
       - bearerAuth: []
+      - oauth2: []
       description: Gives the signed-in student the event's credits once, while check-in
         is open and only on the event's campus.
       responses:
@@ -1004,6 +1057,7 @@ paths:
       - Disputes
       security:
       - bearerAuth: []
+      - oauth2: []
       description: The sender of a transfer can open one dispute with a reason. Moderators
         and admins then reverse or reject it.
       parameters: []
@@ -1092,6 +1146,7 @@ paths:
       - Disputes
       security:
       - bearerAuth: []
+      - oauth2: []
       description: Disputes waiting for review, with the transfer and who opened them.
       responses:
         '401':
@@ -1168,6 +1223,7 @@ paths:
       - Disputes
       security:
       - bearerAuth: []
+      - oauth2: []
       description: Admins and moderators. Moves the credits back to the sender, closes
         the dispute and writes the resolution to the audit log.
       parameters: []
@@ -1256,6 +1312,7 @@ paths:
       - Disputes
       security:
       - bearerAuth: []
+      - oauth2: []
       description: Admins and moderators. Closes the dispute with a resolution note;
         the transfer stands.
       parameters: []
@@ -1338,6 +1395,7 @@ paths:
       - Marketplace
       security:
       - bearerAuth: []
+      - oauth2: []
       description: Returns listed marketplace items belonging to the signed-in user's
         campus.
       parameters:
@@ -1399,6 +1457,7 @@ paths:
       - Marketplace
       security:
       - bearerAuth: []
+      - oauth2: []
       description: Creates a marketplace item for the current campus. Requires an
         administrator.
       parameters: []
@@ -1494,6 +1553,7 @@ paths:
       - Marketplace
       security:
       - bearerAuth: []
+      - oauth2: []
       description: Redeems an eligible reward, deducts credits, and records a wallet
         ledger entry.
       parameters:
@@ -1574,6 +1634,7 @@ paths:
       - Membership
       security:
       - bearerAuth: []
+      - oauth2: []
       description: Returns the current tier with its daily send limit, and what upgrading
         to NYU Violet VIP costs. Upgrade with PATCH /api/v1/users/{id}.
       responses:
@@ -1589,6 +1650,74 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/ErrorResponse"
+  "/api/v1/oauth/token":
+    post:
+      summary: Get an access token (OAuth 2.0 password grant)
+      tags:
+      - Authentication
+      description: 'OAuth 2.0 token endpoint (RFC 6749, password grant). Only @nyu.edu
+        accounts: send a NetID or an @nyu.edu email as username. The access_token
+        is the same Bearer JWT that POST /api/v1/session returns, and lasts one hour.
+        This is what the Authorize button uses for oauth2.'
+      parameters: []
+      responses:
+        '200':
+          description: token issued
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/OAuthToken"
+        '400':
+          description: wrong password (invalid_grant)
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/OAuthError"
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required:
+              - grant_type
+              - username
+              - password
+              properties:
+                grant_type:
+                  type: string
+                  enum:
+                  - password
+                  example: password
+                username:
+                  type: string
+                  example: al1234
+                  description: NetID, or an @nyu.edu email. Other domains are refused.
+                password:
+                  type: string
+                  format: password
+                  example: password123
+          application/json:
+            schema:
+              type: object
+              required:
+              - grant_type
+              - username
+              - password
+              properties:
+                grant_type:
+                  type: string
+                  enum:
+                  - password
+                  example: password
+                username:
+                  type: string
+                  example: al1234
+                  description: NetID, or an @nyu.edu email. Other domains are refused.
+                password:
+                  type: string
+                  format: password
+                  example: password123
+        required: true
   "/api/v1/paydrop_requests":
     post:
       summary: Start a PayDrop to someone nearby
@@ -1596,6 +1725,7 @@ paths:
       - PayDrop
       security:
       - bearerAuth: []
+      - oauth2: []
       description: VIP only. The recipient must be close by. Credits move once the
         sender confirms the recipient's code.
       parameters: []
@@ -1688,6 +1818,7 @@ paths:
       - PayDrop
       security:
       - bearerAuth: []
+      - oauth2: []
       description: 'The recipient''s view of a pending PayDrop: who is sending, how
         much, and the code to show the sender.'
       responses:
@@ -1756,6 +1887,7 @@ paths:
       - PayDrop
       security:
       - bearerAuth: []
+      - oauth2: []
       description: The sender polls this to see whether the PayDrop is pending, confirmed,
         expired or cancelled.
       responses:
@@ -1831,6 +1963,7 @@ paths:
       - PayDrop
       security:
       - bearerAuth: []
+      - oauth2: []
       description: Over 100 credits this answers 202 and texts the sender an SMS code,
         which is entered on the transfer's verify step.
       parameters: []
@@ -1972,6 +2105,7 @@ paths:
         for three hours after the start.
       security:
       - bearerAuth: []
+      - oauth2: []
       parameters:
       - name: Authorization
         in: header
@@ -2078,6 +2212,7 @@ paths:
       - Events
       security:
       - bearerAuth: []
+      - oauth2: []
       parameters:
       - name: Authorization
         in: header
@@ -2166,6 +2301,7 @@ paths:
         redemption token. The student is charged and the token is spent in one step.
       security:
       - bearerAuth: []
+      - oauth2: []
       parameters:
       - name: Authorization
         in: header
@@ -2252,6 +2388,7 @@ paths:
         the report covers today; with only an end date it covers just that day.
       security:
       - bearerAuth: []
+      - oauth2: []
       parameters:
       - name: Authorization
         in: header
@@ -2384,6 +2521,7 @@ paths:
       - Transactions
       security:
       - bearerAuth: []
+      - oauth2: []
       parameters:
       - name: Authorization
         in: header
@@ -2450,6 +2588,7 @@ paths:
       - Transactions
       security:
       - bearerAuth: []
+      - oauth2: []
       parameters:
       - name: Authorization
         in: header
@@ -2528,6 +2667,7 @@ paths:
       - Users
       security:
       - bearerAuth: []
+      - oauth2: []
       parameters:
       - name: Authorization
         in: header
@@ -2650,6 +2790,7 @@ paths:
       - Authentication
       security:
       - bearerAuth: []
+      - oauth2: []
       description: Returns the user the Bearer token belongs to.
       responses:
         '200':
@@ -2675,6 +2816,7 @@ paths:
       - Authentication
       security:
       - bearerAuth: []
+      - oauth2: []
       description: Revokes the Bearer token so it cannot be used again.
       responses:
         '204':
@@ -2692,6 +2834,7 @@ paths:
       - PayDrop
       security:
       - bearerAuth: []
+      - oauth2: []
       description: 'Everything the PayDrop screen needs in one call: user, wallet,
         recent transactions and nearby recipients.'
       responses:
@@ -2714,6 +2857,7 @@ paths:
       - PayDrop
       security:
       - bearerAuth: []
+      - oauth2: []
       description: Stores the phone's latest position so nearby students can find
         each other for PayDrop.
       parameters: []
@@ -2751,6 +2895,7 @@ paths:
       - Transfers
       security:
       - bearerAuth: []
+      - oauth2: []
       description: Sends credits to another student by recipient_id or recipient_name.
         Daily limits depend on the tier (Free 50, VIP 500).
       parameters: []
@@ -2816,6 +2961,7 @@ paths:
       - Wallet
       security:
       - bearerAuth: []
+      - oauth2: []
       description: Returns the balance, tier, today's transfer allowance and the 10
         most recent transactions. A wallet with 0 credits is created the first time
         it is requested.
