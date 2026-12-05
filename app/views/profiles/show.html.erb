@@ -50,4 +50,10 @@
   </ul>
 </section>
 
+<section class="list-section">
+  <h2>Delete account</h2>
+  <p>Delete your sign-in details and close your account. Transaction records are kept for the audit trail.</p>
+  <%= link_to "Delete my account", delete_profile_path %>
+</section>
+
 <%= button_to "Log out", logout_path, method: :delete, class: "account-logout", form: { class: "account-logout-form" } %>

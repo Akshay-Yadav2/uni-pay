@@ -129,7 +129,9 @@ Rails.application.routes.draw do
   # Student profile management
   get "profile", to: "profiles#show", as: :profile
   get "profile/edit", to: "profiles#edit", as: :edit_profile
+  get "profile/delete", to: "profiles#delete", as: :delete_profile
   patch "profile", to: "profiles#update"
+  delete "profile", to: "profiles#destroy"
   get "profile/password", to: "profiles#password"
   patch "profile/password", to: "profiles#update_password"
   # VIP membership: see your plan and upgrade with credits or by card (Stripe Checkout)

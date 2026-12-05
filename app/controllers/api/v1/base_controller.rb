@@ -35,7 +35,7 @@ module Api
       def verify_sign_in(identity, password)
         identity = identity.to_s.strip.downcase
         email = identity.include?("@") ? identity : "#{identity}@nyu.edu"
-        user = User.find_by(email: email)
+        user = User.active.find_by(email: email)
 
         unless user&.authenticate(password.to_s)
           AuditLog.record!("auth.login_failed", user: user, changes: user ? {} : { "email" => identity })

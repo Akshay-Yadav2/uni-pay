@@ -52,11 +52,11 @@ module Admin
     private
 
     def users_in_current_tenant
-      User.where(tenant: current_user.tenant)
+      User.active.where(tenant: current_user.tenant)
     end
 
     def pending_campus_requests
-      users = User.where(tenant_id: nil).where.not(requested_tenant_id: nil)
+      users = User.active.where(tenant_id: nil).where.not(requested_tenant_id: nil)
       current_user.tenant ? users.where(requested_tenant: current_user.tenant) : users
     end
 

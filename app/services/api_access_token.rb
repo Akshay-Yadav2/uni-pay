@@ -34,7 +34,7 @@ class ApiAccessToken
     id = Integer(claims.fetch("sub"), 10)
     raise InvalidToken if id <= 0
 
-    user = User.find_by(id: id)
+    user = User.active.find_by(id: id)
     raise InvalidToken unless user && claims.fetch("ver") == user.api_token_version
 
     user

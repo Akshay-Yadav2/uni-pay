@@ -12,7 +12,7 @@ class ApplicationController < ActionController::Base
   private
 
   def current_user
-    @current_user ||= User.find_by(id: session[:user_id]) if session[:user_id]
+    @current_user ||= User.active.find_by(id: session[:user_id]) if session[:user_id]
   end
 
   # The signed-in student's wallet, created empty the first time it is needed.

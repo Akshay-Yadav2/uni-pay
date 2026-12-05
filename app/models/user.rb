@@ -31,20 +31,36 @@ class User < ApplicationRecord
   validates :email, format: {
     with: NYU_EMAIL_FORMAT,
     message: "must be a valid NYU email address"
-  }, allow_blank: true
+  }, allow_blank: true, unless: :deleted_at?
 
   validates :tier, inclusion: { in: TIERS }
   validates :role, inclusion: { in: ROLES }
+
+  scope :active, -> { where(deleted_at: nil) }
+
+  # Keep ledger and transfer records while removing this account's sign-in details.
+  def close_account!
+    transaction do
+      update!(deleted_at: Time.current, name: "Deleted account",
+              email: "deleted-#{SecureRandom.hex(16)}@nyu-pay.invalid",
+              password: SecureRandom.base58(40), phone_number: nil, phone_verified_at: nil,
+              email_confirmed_at: nil, role: "student", tier: "free", merchant: nil,
+              requested_tenant: nil, api_token_version: api_token_version + 1)
+      paydrop_presence&.destroy!
+      PhoneVerification.where(user: self).delete_all
+      AuditLog.record!("account.deleted", user: self, record: self)
+    end
+  end
 
   # Looks a student up by display name, never crossing a tenant boundary.
   def self.named_within_tenant(name, tenant)
     return nil if name.blank?
 
-    where(tenant: tenant).find_by(name: name)
+    active.where(tenant: tenant).find_by(name: name)
   end
 
   # Everyone the sender is allowed to send credits to: same tenant, never the sender.
-  scope :sendable_by, ->(sender) { where(tenant_id: sender.tenant_id).where.not(id: sender.id) }
+  scope :sendable_by, ->(sender) { active.where(tenant_id: sender.tenant_id).where.not(id: sender.id) }
 
   # Sendable users whose name contains the search, ignoring case.
   def self.recipients_for(sender, query)
