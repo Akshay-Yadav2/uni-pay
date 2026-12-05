@@ -228,7 +228,8 @@ Use Stripe test keys during local development.
 
 - `SENDGRID_API_KEY` enables email services.
 - `SENDGRID_FROM_EMAIL` specifies the sender email address.
-- Set `APP_HOST` to the deployed site's domain so password reset links point to the app.
+- Reset and email confirmation links use `https://nyu-pay.vercel.app` in production.
+  Set `APP_HOST` to the deployed domain if it changes.
 - `SENDGRID_WEBHOOK_SIGNING_KEY` verifies delivery webhooks.
 
 The `.env` file is ignored by Git.
