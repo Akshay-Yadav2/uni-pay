@@ -112,6 +112,21 @@ class User < ApplicationRecord
     true
   end
 
+  # VIP paid by card through Stripe (see VipCardCheckout), so no credits move. Stripe can confirm
+  # the same payment twice (the return page and the webhook), so an existing VIP is left as is.
+  def upgrade_to_vip_by_card(stripe_session_id:, ip_address:)
+    with_lock do
+      next if vip?
+
+      update!(tier: "vip")
+      AuditLog.create!(user: self, event: "user.tier_change", record_type: "User", record_id: id,
+                       audited_changes: { "tier" => %w[free vip], "paid_with" => "card", "stripe_session" => stripe_session_id },
+                       ip_address: ip_address)
+    end
+
+    true
+  end
+
   def plan_name
     vip? ? "NYU Violet VIP" : "Free"
   end
