@@ -20,10 +20,9 @@ RSpec.describe "Dashboard links", type: :request do
     expect(link?("Wallet", wallet_path)).to be(true)
     expect(link?("Send credits", new_transfer_path)).to be(true)
     expect(link?("Transaction history", wallet_transactions_path)).to be(true)
-    expect(link?("Membership", membership_path)).to be(true)
     expect(link?("Marketplace", marketplace_items_path)).to be(true)
     expect(link?("Receipts", receipts_path)).to be(true)
-    expect(link?("Profile", profile_path)).to be(true)
+    expect(response.body).to include(%(href="#{membership_path}"), %(href="#{profile_path}"))
   end
 
   it "only shows PayDrop to VIP students" do

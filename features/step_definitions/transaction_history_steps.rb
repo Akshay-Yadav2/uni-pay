@@ -47,8 +47,7 @@ When("I visit my transaction history page") do
 end
 
 When("I filter the history by {string}") do |type|
-  select type, from: "Type"
-  click_button "Filter"
+  within(".filter-pills") { click_link type }
 end
 
 # ---------- Assertions ----------
