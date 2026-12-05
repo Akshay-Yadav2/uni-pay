@@ -1,5 +1,8 @@
 
 class SessionsController < ApplicationController
+  rate_limit to: 10, within: 1.minute, only: :create, scope: "password_login",
+             with: -> { render plain: "Too many login attempts. Try again in a minute.", status: :too_many_requests }
+
   def new
   end
 
