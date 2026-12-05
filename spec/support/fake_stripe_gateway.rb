@@ -31,4 +31,17 @@ class FakeStripeGateway
       metadata: { purpose: purpose, user_id: user.id.to_s }
     )
   end
+
+  # Records what Stripe would report for a finished "Add money" checkout.
+  def add_top_up_session(id:, user:, dollars:, payment_status: "paid")
+    @sessions[id] = self.class.top_up_session(id: id, user: user, dollars: dollars, payment_status: payment_status)
+  end
+
+  def self.top_up_session(id:, user:, dollars:, payment_status: "paid")
+    Stripe::Checkout::Session.construct_from(
+      id: id, object: "checkout.session", payment_status: payment_status,
+      client_reference_id: user.id.to_s, amount_total: dollars * 100, currency: "usd",
+      metadata: { purpose: "credit_top_up", user_id: user.id.to_s, credits: (dollars * 10).to_s }
+    )
+  end
 end
