@@ -69,6 +69,7 @@ Rails.application.routes.draw do
   get "login", to: "sessions#new", as: :login
   post "login", to: "sessions#create"
   delete "logout", to: "sessions#destroy", as: :logout
+  resource :password_reset, only: [ :new, :create, :edit, :update ]
 
   # Sign in with Google (OmniAuth handles POST /auth/google_oauth2)
   get "auth/google_oauth2/callback", to: "google_sessions#create", as: :google_callback
