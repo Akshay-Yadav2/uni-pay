@@ -14,7 +14,11 @@ Rails.application.routes.draw do
       post "checkins/:token", to: "checkins#create"
       scope "admin", as: "admin" do
         resources :wallets, only: [ :index, :show ], controller: "admin_wallets"
+        resources :users, only: [ :index, :update ], controller: "admin_users" do
+          post :approve_campus, on: :member
+        end
       end
+      resource :membership, only: [ :show ]
       get "me", to: "sessions#show"
       resources :registrations, only: [ :create ]
       resource :paydrop, only: [ :show ], controller: "paydrop" do

@@ -5,7 +5,10 @@ info:
   version: v1
   description: Versioned JSON API authenticated with Bearer JWTs.
 servers:
+- url: "/"
+  description: The server these docs are served from
 - url: http://localhost:3000
+  description: Local development
 tags:
 - name: Authentication
   description: Register, sign in, inspect the current user, and revoke access.
@@ -22,6 +25,21 @@ tags:
   description: Dispute a transfer, and let admins or moderators resolve it.
 - name: Audit log
   description: Search the audit trail. Admins only.
+- name: Wallet
+  description: The signed-in user's balance, limits and recent activity.
+- name: Membership
+  description: The signed-in student's plan (Free or NYU Violet VIP) and the VIP offer.
+- name: Marketplace
+  description: Browse campus rewards by tier, list new items, and redeem them with
+    credits.
+- name: Events
+  description: Create campus events and look them up. Organizers and admins create.
+- name: Event check-in
+  description: Check in to an event with the token from its QR code.
+- name: Merchant
+  description: Charge a student at a campus merchant and read merchant income metrics.
+- name: Admin
+  description: 'Campus admin tools: student wallets, users, roles and campus approvals.'
 components:
   securitySchemes:
     bearerAuth:
@@ -167,6 +185,100 @@ components:
         verified:
           type: boolean
           example: true
+    Membership:
+      type: object
+      required:
+      - membership
+      properties:
+        membership:
+          type: object
+          required:
+          - tier
+          - plan_name
+          - daily_transfer_limit
+          - vip_offer
+          properties:
+            tier:
+              type: string
+              enum:
+              - free
+              - vip
+              example: free
+            plan_name:
+              type: string
+              example: Free
+            daily_transfer_limit:
+              type: integer
+              example: 50
+            vip_offer:
+              type: object
+              nullable: true
+              description: Missing (null) for students who are already VIP.
+              required:
+              - plan_name
+              - cost
+              - daily_transfer_limit
+              - affordable
+              properties:
+                plan_name:
+                  type: string
+                  example: NYU Violet VIP
+                cost:
+                  type: integer
+                  example: 200
+                  description: Credits taken from the wallet
+                daily_transfer_limit:
+                  type: integer
+                  example: 500
+                affordable:
+                  type: boolean
+                  example: true
+                  description: Whether the wallet can pay for it now
+    AdminUser:
+      type: object
+      required:
+      - id
+      - name
+      - email
+      - role
+      - tier
+      - campus
+      - requested_campus
+      properties:
+        id:
+          type: integer
+          example: 12
+        name:
+          type: string
+          example: Ana Lopez
+        email:
+          type: string
+          format: email
+          example: al1234@nyu.edu
+        role:
+          type: string
+          enum:
+          - student
+          - organizer
+          - merchant
+          - moderator
+          - admin
+          example: student
+        tier:
+          type: string
+          enum:
+          - free
+          - vip
+          example: free
+        campus:
+          type: string
+          nullable: true
+          example: NYU Tandon
+        requested_campus:
+          type: string
+          nullable: true
+          example:
+          description: Campus the user asked to join, while the request is pending
     PaydropSnapshot:
       type: object
       required:
@@ -188,6 +300,296 @@ components:
           items:
             "$ref": "#/components/schemas/Recipient"
 paths:
+  "/api/v1/admin/users":
+    get:
+      summary: List users and pending campus requests on the admin's campus
+      tags:
+      - Admin
+      security:
+      - bearerAuth: []
+      description: Admins only. Users from other campuses are never included.
+      responses:
+        '200':
+          description: users listed
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - campus
+                - users
+                - pending_campus_requests
+                properties:
+                  campus:
+                    type: string
+                    nullable: true
+                    example: NYU Tandon
+                  users:
+                    type: array
+                    items:
+                      "$ref": "#/components/schemas/AdminUser"
+                  pending_campus_requests:
+                    type: array
+                    items:
+                      "$ref": "#/components/schemas/AdminUser"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '403':
+          description: not an admin
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+  "/api/v1/admin/users/{id}":
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    patch:
+      summary: Change a user's role
+      tags:
+      - Admin
+      security:
+      - bearerAuth: []
+      description: Admins only. Allowed roles are student, organizer, merchant and
+        moderator; nobody can be made admin, and admins cannot be changed. The change
+        is audit-logged.
+      parameters: []
+      responses:
+        '200':
+          description: role changed
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - user
+                properties:
+                  user:
+                    "$ref": "#/components/schemas/AdminUser"
+        '400':
+          description: user.role missing
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '403':
+          description: not an admin
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '404':
+          description: user is on another campus or does not exist
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '422':
+          description: role is admin or not a known role
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - user
+              properties:
+                user:
+                  type: object
+                  required:
+                  - role
+                  properties:
+                    role:
+                      type: string
+                      enum:
+                      - student
+                      - organizer
+                      - merchant
+                      - moderator
+                      example: moderator
+        required: true
+  "/api/v1/admin/users/{id}/approve_campus":
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    post:
+      summary: Approve a pending campus request
+      tags:
+      - Admin
+      security:
+      - bearerAuth: []
+      description: Admins only. Moves a user who asked to join the admin's campus
+        onto it, and records campus.approved in the audit log.
+      responses:
+        '200':
+          description: campus approved
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - user
+                properties:
+                  user:
+                    "$ref": "#/components/schemas/AdminUser"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '403':
+          description: not an admin
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '404':
+          description: no pending request for this campus
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+  "/api/v1/admin/wallets":
+    get:
+      summary: List student wallets on the admin's campus
+      tags:
+      - Admin
+      security:
+      - bearerAuth: []
+      description: Only wallets of students in the signed-in admin's tenant are returned.
+      responses:
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '200':
+          description: wallets listed
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - campus
+                - wallets
+                properties:
+                  campus:
+                    type: string
+                    nullable: true
+                    example: NYU Tandon
+                  wallets:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                      - id
+                      - name
+                      - email
+                      - balance
+                      properties:
+                        id:
+                          type: integer
+                          example: 3
+                        name:
+                          type: string
+                          example: Ana Lopez
+                        email:
+                          type: string
+                          format: email
+                          example: ana@nyu.edu
+                        balance:
+                          type: integer
+                          example: 120
+        '403':
+          description: not an admin
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+  "/api/v1/admin/wallets/{id}":
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    get:
+      summary: Show one student wallet on the admin's campus
+      tags:
+      - Admin
+      security:
+      - bearerAuth: []
+      description: Admins only. A wallet's balance and its most recent ledger entries.
+      responses:
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '200':
+          description: wallet found
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - wallet
+                properties:
+                  wallet:
+                    type: object
+                    required:
+                    - id
+                    - name
+                    - email
+                    - balance
+                    - recent_transactions
+                    properties:
+                      id:
+                        type: integer
+                        example: 3
+                      name:
+                        type: string
+                        example: Ana Lopez
+                      email:
+                        type: string
+                        format: email
+                        example: ana@nyu.edu
+                      balance:
+                        type: integer
+                        example: 120
+                      recent_transactions:
+                        type: array
+                        items:
+                          type: object
+        '404':
+          description: wallet is on another campus or does not exist
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
   "/api/v1/audit_logs":
     get:
       summary: Search the audit log (admins only)
@@ -227,6 +629,12 @@ paths:
           type: integer
           minimum: 1
       responses:
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
         '200':
           description: matching entries
           content:
@@ -312,7 +720,15 @@ paths:
       - Audit log
       security:
       - bearerAuth: []
+      description: Admins only. Shows who did what, to which record, from which IP,
+        with the before/after values.
       responses:
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
         '200':
           description: entry found
           content:
@@ -431,6 +847,8 @@ paths:
       - Authentication
       security:
       - bearerAuth: []
+      description: 'Alias of GET /api/v1/session for mobile clients: the user the
+        Bearer token belongs to.'
       responses:
         '200':
           description: signed in
@@ -443,6 +861,130 @@ paths:
                 properties:
                   user:
                     "$ref": "#/components/schemas/User"
+        '401':
+          description: not signed in
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+  "/api/v1/checkins/{token}":
+    parameters:
+    - name: token
+      in: path
+      required: true
+      description: The check-in token from the event's QR code.
+      schema:
+        type: string
+    get:
+      summary: Look up an event from its QR code
+      tags:
+      - Event check-in
+      security:
+      - bearerAuth: []
+      description: status is available, already_checked_in, closed or other_campus.
+      responses:
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '200':
+          description: event found
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - event
+                - status
+                properties:
+                  event:
+                    type: object
+                    required:
+                    - title
+                    - credit_amount
+                    - campus
+                    - checkin_closes_at
+                    properties:
+                      title:
+                        type: string
+                        example: HackNYU
+                      credit_amount:
+                        type: integer
+                        example: 25
+                      campus:
+                        type: string
+                        nullable: true
+                        example: NYU Tandon
+                      checkin_closes_at:
+                        type: string
+                        format: date-time
+                  status:
+                    type: string
+                    enum:
+                    - available
+                    - already_checked_in
+                    - closed
+                    - other_campus
+        '404':
+          description: invalid QR code
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+    post:
+      summary: Claim the event's credits
+      tags:
+      - Event check-in
+      security:
+      - bearerAuth: []
+      description: Gives the signed-in student the event's credits once, while check-in
+        is open and only on the event's campus.
+      responses:
+        '201':
+          description: credits claimed
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - checkin
+                properties:
+                  checkin:
+                    type: object
+                    required:
+                    - event_title
+                    - credits_earned
+                    - balance
+                    properties:
+                      event_title:
+                        type: string
+                        example: HackNYU
+                      credits_earned:
+                        type: integer
+                        example: 25
+                      balance:
+                        type: integer
+                        example: 125
+        '409':
+          description: already checked in
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '422':
+          description: check-in closed
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '403':
+          description: event belongs to another campus
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
         '401':
           description: not signed in
           content:
@@ -462,8 +1004,16 @@ paths:
       - Disputes
       security:
       - bearerAuth: []
+      description: The sender of a transfer can open one dispute with a reason. Moderators
+        and admins then reverse or reject it.
       parameters: []
       responses:
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
         '201':
           description: dispute opened
           content:
@@ -542,7 +1092,14 @@ paths:
       - Disputes
       security:
       - bearerAuth: []
+      description: Disputes waiting for review, with the transfer and who opened them.
       responses:
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
         '200':
           description: open disputes, oldest first
           content:
@@ -611,8 +1168,16 @@ paths:
       - Disputes
       security:
       - bearerAuth: []
+      description: Admins and moderators. Moves the credits back to the sender, closes
+        the dispute and writes the resolution to the audit log.
       parameters: []
       responses:
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
         '200':
           description: transfer reversed
           content:
@@ -691,8 +1256,16 @@ paths:
       - Disputes
       security:
       - bearerAuth: []
+      description: Admins and moderators. Closes the dispute with a resolution note;
+        the transfer stands.
       parameters: []
       responses:
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
         '200':
           description: dispute rejected
           content:
@@ -994,6 +1567,28 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/ErrorResponse"
+  "/api/v1/membership":
+    get:
+      summary: Show the signed-in student's plan and the VIP offer
+      tags:
+      - Membership
+      security:
+      - bearerAuth: []
+      description: Returns the current tier with its daily send limit, and what upgrading
+        to NYU Violet VIP costs. Upgrade with PATCH /api/v1/users/{id}.
+      responses:
+        '200':
+          description: membership shown
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Membership"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
   "/api/v1/paydrop_requests":
     post:
       summary: Start a PayDrop to someone nearby
@@ -1093,7 +1688,15 @@ paths:
       - PayDrop
       security:
       - bearerAuth: []
+      description: 'The recipient''s view of a pending PayDrop: who is sending, how
+        much, and the code to show the sender.'
       responses:
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
         '200':
           description: the newest pending PayDrop for the signed in user, or null
           content:
@@ -1153,7 +1756,15 @@ paths:
       - PayDrop
       security:
       - bearerAuth: []
+      description: The sender polls this to see whether the PayDrop is pending, confirmed,
+        expired or cancelled.
       responses:
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
         '200':
           description: PayDrop found
           content:
@@ -1224,6 +1835,12 @@ paths:
         which is entered on the transfer's verify step.
       parameters: []
       responses:
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
         '200':
           description: credits sent
           content:
@@ -1346,76 +1963,13 @@ paths:
                   type: string
                   example: '482913'
         required: true
-  "/api/v1/transactions":
-    get:
-      summary: List the signed-in student's transaction history
-      tags:
-      - Transactions
-      security:
-      - bearerAuth: []
-      parameters:
-      - name: Authorization
-        in: header
-        required: false
-        schema:
-          type: string
-        description: Bearer token from POST /api/v1/session
-      - name: type
-        in: query
-        required: false
-        schema:
-          type: string
-          enum:
-          - all
-          - sent
-          - received
-          - event_credit
-        description: Only show sent credits, received credits or event credits
-      - name: page
-        in: query
-        required: false
-        schema:
-          type: integer
-          minimum: 1
-        description: Page number, 25 entries per page
-      responses:
-        '200':
-          description: transaction history
-          content:
-            application/json:
-              schema:
-                type: object
-                required:
-                - transactions
-                - page
-                - next_page
-                - previous_page
-                properties:
-                  transactions:
-                    type: array
-                    items:
-                      "$ref": "#/components/schemas/Transaction"
-                  page:
-                    type: integer
-                    example: 1
-                  next_page:
-                    type: integer
-                    nullable: true
-                    example: 2
-                  previous_page:
-                    type: integer
-                    nullable: true
-                    example:
-        '401':
-          description: not signed in
-          content:
-            application/json:
-              schema:
-                "$ref": "#/components/schemas/ErrorResponse"
+  "/api/v1/events":
     post:
-      summary: Send credits to another student on the same campus
+      summary: Create a campus event (organizers only)
       tags:
-      - Transactions
+      - Events
+      description: Creates an event on the organizer's campus. Check-in stays open
+        for three hours after the start.
       security:
       - bearerAuth: []
       parameters:
@@ -1427,23 +1981,50 @@ paths:
         description: Bearer token from POST /api/v1/session
       responses:
         '201':
-          description: credits sent
+          description: event created
           content:
             application/json:
               schema:
                 type: object
                 required:
-                - transaction
-                - wallet
-        '202':
-          description: waiting for the SMS code (amount at or above the campus threshold)
-          content:
-            application/json:
-              schema:
-                type: object
-                required:
-                - transaction
-                - wallet
+                - event
+                properties:
+                  event:
+                    type: object
+                    required:
+                    - id
+                    - title
+                    - description
+                    - event_date
+                    - credit_amount
+                    - checkin_url
+                    - qr_code
+                    properties:
+                      id:
+                        type: integer
+                        example: 3
+                      title:
+                        type: string
+                        example: Fall Festival
+                      description:
+                        type: string
+                        nullable: true
+                        example: Food and music
+                      event_date:
+                        type: string
+                        format: date_time
+                      credit_amount:
+                        type: integer
+                        example: 25
+                        description: Credits paid for checking in
+                      checkin_url:
+                        type: string
+                        example: http://localhost:3000/checkin/AbC123
+                        description: The link students scan
+                      qr_code:
+                        type: string
+                        description: 'The check-in link as a PNG QR code, in a data:
+                          URL'
         '401':
           description: not signed in
           content:
@@ -1451,19 +2032,14 @@ paths:
               schema:
                 "$ref": "#/components/schemas/ErrorResponse"
         '403':
-          description: over the daily limit, or a big send without a verified phone
-          content:
-            application/json:
-              schema:
-                "$ref": "#/components/schemas/ErrorResponse"
-        '404':
-          description: recipient not found on this campus
+          description: the signed-in user is not an organizer
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/ErrorResponse"
         '422':
-          description: balance too low or invalid amount
+          description: missing title or date, a date in the past, or a bad credit
+            amount
           content:
             application/json:
               schema:
@@ -1474,24 +2050,32 @@ paths:
             schema:
               type: object
               required:
-              - amount
+              - title
+              - event_date
               properties:
-                recipient_id:
-                  type: integer
-                  example: 7
-                recipient_name:
+                title:
                   type: string
-                  example: Abhigam Shah
-                amount:
+                  example: Fall Festival
+                description:
+                  type: string
+                  example: Food and music
+                event_date:
+                  type: string
+                  format: date_time
+                  example: '2026-12-05T18:00:00-05:00'
+                  description: Must be in the future
+                credit_amount:
                   type: integer
                   minimum: 1
-                  example: 50
+                  maximum: 500
+                  example: 25
+                  description: Credits for checking in (defaults to 10)
         required: true
-  "/api/v1/users/{id}":
-    patch:
-      summary: Upgrade the signed-in student to NYU Violet VIP for 200 credits
+  "/api/v1/events/{id}":
+    get:
+      summary: Event details and QR check-in link (organizers only)
       tags:
-      - Users
+      - Events
       security:
       - bearerAuth: []
       parameters:
@@ -1506,569 +2090,73 @@ paths:
         required: true
         schema:
           type: integer
+        description: Event id
+      description: Organizers and admins on the event's campus. Includes the check-in
+        URL and QR code to display.
       responses:
         '200':
-          description: upgraded to VIP
-          content:
-            application/json:
-              schema:
-                type: object
-                required:
-                - user
-                - wallet
-                properties:
-                  user:
-                    "$ref": "#/components/schemas/User"
-                  wallet:
-                    "$ref": "#/components/schemas/Wallet"
-        '401':
-          description: not signed in
-          content:
-            application/json:
-              schema:
-                "$ref": "#/components/schemas/ErrorResponse"
-        '403':
-          description: changing another student's tier
-          content:
-            application/json:
-              schema:
-                "$ref": "#/components/schemas/ErrorResponse"
-        '404':
-          description: user not found
-          content:
-            application/json:
-              schema:
-                "$ref": "#/components/schemas/ErrorResponse"
-        '422':
-          description: not enough credits, already VIP, or an unsupported tier
-          content:
-            application/json:
-              schema:
-                "$ref": "#/components/schemas/ErrorResponse"
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: object
-              required:
-              - user
-              properties:
-                user:
-                  type: object
-                  required:
-                  - tier
-                  properties:
-                    tier:
-                      type: string
-                      enum:
-                      - vip
-        required: true
-  "/api/v1/session":
-    post:
-      summary: Sign in
-      tags:
-      - Authentication
-      parameters: []
-      responses:
-        '200':
-          description: signed in
-          content:
-            application/json:
-              schema:
-                "$ref": "#/components/schemas/AuthResponse"
-        '401':
-          description: invalid credentials
-          content:
-            application/json:
-              schema:
-                "$ref": "#/components/schemas/ErrorResponse"
-        '403':
-          description: campus approval pending
-          content:
-            application/json:
-              schema:
-                "$ref": "#/components/schemas/ErrorResponse"
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: object
-              required:
-              - netid
-              - password
-              properties:
-                netid:
-                  type: string
-                  example: as1234
-                password:
-                  type: string
-                  format: password
-                  example: password123
-        required: true
-    get:
-      summary: Inspect the current user
-      tags:
-      - Authentication
-      security:
-      - bearerAuth: []
-      responses:
-        '200':
-          description: signed in
-          content:
-            application/json:
-              schema:
-                type: object
-                required:
-                - user
-                properties:
-                  user:
-                    "$ref": "#/components/schemas/User"
-        '401':
-          description: not signed in
-          content:
-            application/json:
-              schema:
-                "$ref": "#/components/schemas/ErrorResponse"
-    delete:
-      summary: Sign out
-      tags:
-      - Authentication
-      security:
-      - bearerAuth: []
-      responses:
-        '204':
-          description: signed out
-        '401':
-          description: not signed in
-  "/api/v1/wallet":
-    get:
-      summary: Load the signed-in student's wallet
-      tags:
-      - Wallet
-      security:
-      - bearerAuth: []
-      description: Returns the balance, tier, today's transfer allowance and the 10
-        most recent transactions. A wallet with 0 credits is created the first time
-        it is requested.
-      responses:
-        '200':
-          description: wallet loaded
-          content:
-            application/json:
-              schema:
-                type: object
-                required:
-                - wallet
-                properties:
-                  wallet:
-                    type: object
-                    required:
-                    - balance
-                    - formatted_balance
-                    - tier
-                    - tier_label
-                    - daily_limit
-                    - remaining_daily_allowance
-                    - daily_limit_reached
-                    - recent_transactions
-                    - more_transactions
-                    properties:
-                      balance:
-                        type: integer
-                        example: 1250
-                      formatted_balance:
-                        type: string
-                        example: 1,250 credits
-                      tier:
-                        type: string
-                        enum:
-                        - free
-                        - vip
-                        example: free
-                      tier_label:
-                        type: string
-                        example: Free
-                      daily_limit:
-                        type: integer
-                        example: 50
-                      remaining_daily_allowance:
-                        type: integer
-                        example: 30
-                      daily_limit_reached:
-                        type: boolean
-                        example: false
-                      recent_transactions:
-                        type: array
-                        items:
-                          type: object
-                          required:
-                          - id
-                          - title
-                          - amount
-                          - entry_type
-                          - created_at
-                          properties:
-                            id:
-                              type: integer
-                              example: 7
-                            title:
-                              type: string
-                              example: 'Event: HackNYU check-in'
-                            amount:
-                              type: integer
-                              example: 25
-                            entry_type:
-                              type: string
-                              example: event_credit
-                            created_at:
-                              type: string
-                              format: date-time
-                      more_transactions:
-                        type: boolean
-                        example: false
-        '401':
-          description: not signed in
-          content:
-            application/json:
-              schema:
-                "$ref": "#/components/schemas/ErrorResponse"
-  "/api/v1/checkins/{token}":
-    parameters:
-    - name: token
-      in: path
-      description: The check-in token from the event's QR code.
-      required: true
-      schema:
-        type: string
-    get:
-      summary: Look up an event from its QR code
-      tags:
-      - Event check-in
-      security:
-      - bearerAuth: []
-      description: status is available, already_checked_in, closed or other_campus.
-      responses:
-        '200':
-          description: event found
+          description: event details
           content:
             application/json:
               schema:
                 type: object
                 required:
                 - event
-                - status
                 properties:
                   event:
                     type: object
                     required:
-                    - title
-                    - credit_amount
-                    - campus
-                    - checkin_closes_at
-                    properties:
-                      title:
-                        type: string
-                        example: HackNYU
-                      credit_amount:
-                        type: integer
-                        example: 25
-                      campus:
-                        type: string
-                        nullable: true
-                        example: NYU Tandon
-                      checkin_closes_at:
-                        type: string
-                        format: date-time
-                  status:
-                    type: string
-                    enum:
-                    - available
-                    - already_checked_in
-                    - closed
-                    - other_campus
-        '404':
-          description: invalid QR code
-          content:
-            application/json:
-              schema:
-                "$ref": "#/components/schemas/ErrorResponse"
-    post:
-      summary: Claim the event's credits
-      tags:
-      - Event check-in
-      security:
-      - bearerAuth: []
-      responses:
-        '201':
-          description: credits claimed
-          content:
-            application/json:
-              schema:
-                type: object
-                required:
-                - checkin
-                properties:
-                  checkin:
-                    type: object
-                    required:
-                    - event_title
-                    - credits_earned
-                    - balance
-                    properties:
-                      event_title:
-                        type: string
-                        example: HackNYU
-                      credits_earned:
-                        type: integer
-                        example: 25
-                      balance:
-                        type: integer
-                        example: 125
-        '409':
-          description: already checked in
-          content:
-            application/json:
-              schema:
-                "$ref": "#/components/schemas/ErrorResponse"
-        '422':
-          description: check-in closed
-          content:
-            application/json:
-              schema:
-                "$ref": "#/components/schemas/ErrorResponse"
-        '403':
-          description: event belongs to another campus
-          content:
-            application/json:
-              schema:
-                "$ref": "#/components/schemas/ErrorResponse"
-        '401':
-          description: not signed in
-          content:
-            application/json:
-              schema:
-                "$ref": "#/components/schemas/ErrorResponse"
-  "/api/v1/admin/wallets":
-    get:
-      summary: List student wallets on the admin's campus
-      tags:
-      - Admin
-      security:
-      - bearerAuth: []
-      description: Only wallets of students in the signed-in admin's tenant are returned.
-      responses:
-        '200':
-          description: wallets listed
-          content:
-            application/json:
-              schema:
-                type: object
-                required:
-                - campus
-                - wallets
-                properties:
-                  campus:
-                    type: string
-                    nullable: true
-                    example: NYU Tandon
-                  wallets:
-                    type: array
-                    items:
-                      type: object
-                      required:
-                      - id
-                      - name
-                      - email
-                      - balance
-                      properties:
-                        id:
-                          type: integer
-                          example: 3
-                        name:
-                          type: string
-                          example: Ana Lopez
-                        email:
-                          type: string
-                          format: email
-                          example: ana@nyu.edu
-                        balance:
-                          type: integer
-                          example: 120
-        '403':
-          description: not an admin
-          content:
-            application/json:
-              schema:
-                "$ref": "#/components/schemas/ErrorResponse"
-  "/api/v1/admin/wallets/{id}":
-    parameters:
-    - name: id
-      in: path
-      required: true
-      schema:
-        type: integer
-    get:
-      summary: Show one student wallet on the admin's campus
-      tags:
-      - Admin
-      security:
-      - bearerAuth: []
-      responses:
-        '200':
-          description: wallet found
-          content:
-            application/json:
-              schema:
-                type: object
-                required:
-                - wallet
-                properties:
-                  wallet:
-                    type: object
-                    required:
                     - id
-                    - name
-                    - email
-                    - balance
-                    - recent_transactions
+                    - title
+                    - description
+                    - event_date
+                    - credit_amount
+                    - checkin_url
+                    - qr_code
                     properties:
                       id:
                         type: integer
                         example: 3
-                      name:
+                      title:
                         type: string
-                        example: Ana Lopez
-                      email:
+                        example: Fall Festival
+                      description:
                         type: string
-                        format: email
-                        example: ana@nyu.edu
-                      balance:
+                        nullable: true
+                        example: Food and music
+                      event_date:
+                        type: string
+                        format: date_time
+                      credit_amount:
                         type: integer
-                        example: 120
-                      recent_transactions:
-                        type: array
-                        items:
-                          type: object
+                        example: 25
+                        description: Credits paid for checking in
+                      checkin_url:
+                        type: string
+                        example: http://localhost:3000/checkin/AbC123
+                        description: The link students scan
+                      qr_code:
+                        type: string
+                        description: 'The check-in link as a PNG QR code, in a data:
+                          URL'
+        '401':
+          description: not signed in
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '403':
+          description: the signed-in user is not an organizer
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
         '404':
-          description: wallet is on another campus or does not exist
+          description: no such event on the organizer's campus
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/ErrorResponse"
-  "/api/v1/paydrop":
-    get:
-      summary: Load the PayDrop wallet snapshot
-      tags:
-      - PayDrop
-      security:
-      - bearerAuth: []
-      responses:
-        '200':
-          description: snapshot loaded
-          content:
-            application/json:
-              schema:
-                "$ref": "#/components/schemas/PaydropSnapshot"
-        '401':
-          description: not signed in
-          content:
-            application/json:
-              schema:
-                "$ref": "#/components/schemas/ErrorResponse"
-  "/api/v1/paydrop/location":
-    patch:
-      summary: Update the current device location
-      tags:
-      - PayDrop
-      security:
-      - bearerAuth: []
-      parameters: []
-      responses:
-        '204':
-          description: location updated
-        '401':
-          description: not signed in
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: object
-              required:
-              - latitude
-              - longitude
-              properties:
-                latitude:
-                  type: number
-                  format: double
-                  example: 40.729513
-                longitude:
-                  type: number
-                  format: double
-                  example: -73.996461
-        required: true
-  "/api/v1/transfers":
-    post:
-      summary: Send credits
-      tags:
-      - Transfers
-      security:
-      - bearerAuth: []
-      parameters: []
-      responses:
-        '201':
-          description: transfer created
-          content:
-            application/json:
-              schema:
-                type: object
-                required:
-                - transfer
-                - wallet
-                properties:
-                  transfer:
-                    type: object
-                    required:
-                    - id
-                    - reference
-                    - amount
-                    - recipient
-                    - status
-                    properties:
-                      id:
-                        type: integer
-                      reference:
-                        type: string
-                      amount:
-                        type: integer
-                      recipient:
-                        type: string
-                      status:
-                        type: string
-                  wallet:
-                    "$ref": "#/components/schemas/Wallet"
-        '401':
-          description: not signed in
-          content:
-            application/json:
-              schema:
-                "$ref": "#/components/schemas/ErrorResponse"
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: object
-              required:
-              - recipient_name
-              - amount
-              properties:
-                recipient_name:
-                  type: string
-                  example: Hena Patel
-                amount:
-                  type: integer
-                  minimum: 1
-                  example: 25
-        required: true
   "/api/v1/merchant_checkouts":
     post:
       summary: Redeem a student's token at the merchant checkout
@@ -2289,13 +2377,11 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/ErrorResponse"
-  "/api/v1/events":
-    post:
-      summary: Create a campus event (organizers only)
+  "/api/v1/transactions":
+    get:
+      summary: List the signed-in student's transaction history
       tags:
-      - Events
-      description: Creates an event on the organizer's campus. Check-in stays open
-        for three hours after the start.
+      - Transactions
       security:
       - bearerAuth: []
       parameters:
@@ -2305,52 +2391,93 @@ paths:
         schema:
           type: string
         description: Bearer token from POST /api/v1/session
+      - name: type
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - all
+          - sent
+          - received
+          - event_credit
+        description: Only show sent credits, received credits or event credits
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+        description: Page number, 25 entries per page
+      description: Newest first and paginated. Filter with type=sent or type=received.
       responses:
-        '201':
-          description: event created
+        '200':
+          description: transaction history
           content:
             application/json:
               schema:
                 type: object
                 required:
-                - event
+                - transactions
+                - page
+                - next_page
+                - previous_page
                 properties:
-                  event:
-                    type: object
-                    required:
-                    - id
-                    - title
-                    - description
-                    - event_date
-                    - credit_amount
-                    - checkin_url
-                    - qr_code
-                    properties:
-                      id:
-                        type: integer
-                        example: 3
-                      title:
-                        type: string
-                        example: Fall Festival
-                      description:
-                        type: string
-                        nullable: true
-                        example: Food and music
-                      event_date:
-                        type: string
-                        format: date_time
-                      credit_amount:
-                        type: integer
-                        example: 25
-                        description: Credits paid for checking in
-                      checkin_url:
-                        type: string
-                        example: http://localhost:3000/checkin/AbC123
-                        description: The link students scan
-                      qr_code:
-                        type: string
-                        description: 'The check-in link as a PNG QR code, in a data:
-                          URL'
+                  transactions:
+                    type: array
+                    items:
+                      "$ref": "#/components/schemas/Transaction"
+                  page:
+                    type: integer
+                    example: 1
+                  next_page:
+                    type: integer
+                    nullable: true
+                    example: 2
+                  previous_page:
+                    type: integer
+                    nullable: true
+                    example:
+        '401':
+          description: not signed in
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+    post:
+      summary: Send credits to another student on the same campus
+      tags:
+      - Transactions
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: Authorization
+        in: header
+        required: false
+        schema:
+          type: string
+        description: Bearer token from POST /api/v1/session
+      description: Moves credits between wallets on the same campus. Big sends need
+        a verified phone and answer 202 until the SMS code is confirmed.
+      responses:
+        '201':
+          description: credits sent
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - transaction
+                - wallet
+        '202':
+          description: waiting for the SMS code (amount at or above the campus threshold)
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - transaction
+                - wallet
         '401':
           description: not signed in
           content:
@@ -2358,14 +2485,19 @@ paths:
               schema:
                 "$ref": "#/components/schemas/ErrorResponse"
         '403':
-          description: the signed-in user is not an organizer
+          description: over the daily limit, or a big send without a verified phone
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '404':
+          description: recipient not found on this campus
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/ErrorResponse"
         '422':
-          description: missing title or date, a date in the past, or a bad credit
-            amount
+          description: balance too low or invalid amount
           content:
             application/json:
               schema:
@@ -2376,32 +2508,24 @@ paths:
             schema:
               type: object
               required:
-              - title
-              - event_date
+              - amount
               properties:
-                title:
+                recipient_id:
+                  type: integer
+                  example: 7
+                recipient_name:
                   type: string
-                  example: Fall Festival
-                description:
-                  type: string
-                  example: Food and music
-                event_date:
-                  type: string
-                  format: date_time
-                  example: '2026-12-05T18:00:00-05:00'
-                  description: Must be in the future
-                credit_amount:
+                  example: Abhigam Shah
+                amount:
                   type: integer
                   minimum: 1
-                  maximum: 500
-                  example: 25
-                  description: Credits for checking in (defaults to 10)
+                  example: 50
         required: true
-  "/api/v1/events/{id}":
-    get:
-      summary: Event details and QR check-in link (organizers only)
+  "/api/v1/users/{id}":
+    patch:
+      summary: Upgrade the signed-in student to NYU Violet VIP for 200 credits
       tags:
-      - Events
+      - Users
       security:
       - bearerAuth: []
       parameters:
@@ -2416,53 +2540,23 @@ paths:
         required: true
         schema:
           type: integer
-        description: Event id
+      description: 'Pays 200 credits from the wallet and switches the tier to vip.
+        Only {"user": {"tier": "vip"}} on your own id is accepted.'
       responses:
         '200':
-          description: event details
+          description: upgraded to VIP
           content:
             application/json:
               schema:
                 type: object
                 required:
-                - event
+                - user
+                - wallet
                 properties:
-                  event:
-                    type: object
-                    required:
-                    - id
-                    - title
-                    - description
-                    - event_date
-                    - credit_amount
-                    - checkin_url
-                    - qr_code
-                    properties:
-                      id:
-                        type: integer
-                        example: 3
-                      title:
-                        type: string
-                        example: Fall Festival
-                      description:
-                        type: string
-                        nullable: true
-                        example: Food and music
-                      event_date:
-                        type: string
-                        format: date_time
-                      credit_amount:
-                        type: integer
-                        example: 25
-                        description: Credits paid for checking in
-                      checkin_url:
-                        type: string
-                        example: http://localhost:3000/checkin/AbC123
-                        description: The link students scan
-                      qr_code:
-                        type: string
-                        description: 'The check-in link as a PNG QR code, in a data:
-                          URL'
+                  user:
+                    "$ref": "#/components/schemas/User"
+                  wallet:
+                    "$ref": "#/components/schemas/Wallet"
         '401':
           description: not signed in
           content:
@@ -2470,13 +2564,339 @@ paths:
               schema:
                 "$ref": "#/components/schemas/ErrorResponse"
         '403':
-          description: the signed-in user is not an organizer
+          description: changing another student's tier
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/ErrorResponse"
         '404':
-          description: no such event on the organizer's campus
+          description: user not found
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '422':
+          description: not enough credits, already VIP, or an unsupported tier
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - user
+              properties:
+                user:
+                  type: object
+                  required:
+                  - tier
+                  properties:
+                    tier:
+                      type: string
+                      enum:
+                      - vip
+        required: true
+  "/api/v1/session":
+    post:
+      summary: Sign in
+      tags:
+      - Authentication
+      description: 'Sign in with a NetID or NYU email and password. Returns a JWT
+        to send as Authorization: Bearer <token>. Users waiting for campus approval
+        get 403.'
+      parameters: []
+      responses:
+        '200':
+          description: signed in
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/AuthResponse"
+        '401':
+          description: invalid credentials
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '403':
+          description: campus approval pending
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - netid
+              - password
+              properties:
+                netid:
+                  type: string
+                  example: as1234
+                password:
+                  type: string
+                  format: password
+                  example: password123
+        required: true
+    get:
+      summary: Inspect the current user
+      tags:
+      - Authentication
+      security:
+      - bearerAuth: []
+      description: Returns the user the Bearer token belongs to.
+      responses:
+        '200':
+          description: signed in
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - user
+                properties:
+                  user:
+                    "$ref": "#/components/schemas/User"
+        '401':
+          description: not signed in
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+    delete:
+      summary: Sign out
+      tags:
+      - Authentication
+      security:
+      - bearerAuth: []
+      description: Revokes the Bearer token so it cannot be used again.
+      responses:
+        '204':
+          description: signed out
+        '401':
+          description: not signed in
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+  "/api/v1/paydrop":
+    get:
+      summary: Load the PayDrop wallet snapshot
+      tags:
+      - PayDrop
+      security:
+      - bearerAuth: []
+      description: 'Everything the PayDrop screen needs in one call: user, wallet,
+        recent transactions and nearby recipients.'
+      responses:
+        '200':
+          description: snapshot loaded
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/PaydropSnapshot"
+        '401':
+          description: not signed in
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+  "/api/v1/paydrop/location":
+    patch:
+      summary: Update the current device location
+      tags:
+      - PayDrop
+      security:
+      - bearerAuth: []
+      description: Stores the phone's latest position so nearby students can find
+        each other for PayDrop.
+      parameters: []
+      responses:
+        '204':
+          description: location updated
+        '401':
+          description: not signed in
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - latitude
+              - longitude
+              properties:
+                latitude:
+                  type: number
+                  format: double
+                  example: 40.729513
+                longitude:
+                  type: number
+                  format: double
+                  example: -73.996461
+        required: true
+  "/api/v1/transfers":
+    post:
+      summary: Send credits
+      tags:
+      - Transfers
+      security:
+      - bearerAuth: []
+      description: Sends credits to another student by recipient_id or recipient_name.
+        Daily limits depend on the tier (Free 50, VIP 500).
+      parameters: []
+      responses:
+        '201':
+          description: transfer created
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - transfer
+                - wallet
+                properties:
+                  transfer:
+                    type: object
+                    required:
+                    - id
+                    - reference
+                    - amount
+                    - recipient
+                    - status
+                    properties:
+                      id:
+                        type: integer
+                      reference:
+                        type: string
+                      amount:
+                        type: integer
+                      recipient:
+                        type: string
+                      status:
+                        type: string
+                  wallet:
+                    "$ref": "#/components/schemas/Wallet"
+        '401':
+          description: not signed in
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - recipient_name
+              - amount
+              properties:
+                recipient_name:
+                  type: string
+                  example: Hena Patel
+                amount:
+                  type: integer
+                  minimum: 1
+                  example: 25
+        required: true
+  "/api/v1/wallet":
+    get:
+      summary: Load the signed-in student's wallet
+      tags:
+      - Wallet
+      security:
+      - bearerAuth: []
+      description: Returns the balance, tier, today's transfer allowance and the 10
+        most recent transactions. A wallet with 0 credits is created the first time
+        it is requested.
+      responses:
+        '200':
+          description: wallet loaded
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - wallet
+                properties:
+                  wallet:
+                    type: object
+                    required:
+                    - balance
+                    - formatted_balance
+                    - tier
+                    - tier_label
+                    - daily_limit
+                    - remaining_daily_allowance
+                    - daily_limit_reached
+                    - recent_transactions
+                    - more_transactions
+                    properties:
+                      balance:
+                        type: integer
+                        example: 1250
+                      formatted_balance:
+                        type: string
+                        example: 1,250 credits
+                      tier:
+                        type: string
+                        enum:
+                        - free
+                        - vip
+                        example: free
+                      tier_label:
+                        type: string
+                        example: Free
+                      daily_limit:
+                        type: integer
+                        example: 50
+                      remaining_daily_allowance:
+                        type: integer
+                        example: 30
+                      daily_limit_reached:
+                        type: boolean
+                        example: false
+                      recent_transactions:
+                        type: array
+                        items:
+                          type: object
+                          required:
+                          - id
+                          - title
+                          - amount
+                          - entry_type
+                          - created_at
+                          properties:
+                            id:
+                              type: integer
+                              example: 7
+                            title:
+                              type: string
+                              example: 'Event: HackNYU check-in'
+                            amount:
+                              type: integer
+                              example: 25
+                            entry_type:
+                              type: string
+                              example: event_credit
+                            created_at:
+                              type: string
+                              format: date-time
+                      more_transactions:
+                        type: boolean
+                        example: false
+        '401':
+          description: not signed in
           content:
             application/json:
               schema:
