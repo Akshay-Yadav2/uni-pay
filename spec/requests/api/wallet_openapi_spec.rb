@@ -19,7 +19,7 @@ RSpec.describe "Wallet API documentation", type: :request do
     get "Load the signed-in student's wallet" do
       tags "Wallet"
       produces "application/json"
-      security [ { bearerAuth: [] } ]
+      security [ { bearerAuth: [] }, { oauth2: [] } ]
       description "Returns the balance, tier, today's transfer allowance and the 10 most recent " \
                   "transactions. A wallet with 0 credits is created the first time it is requested."
 

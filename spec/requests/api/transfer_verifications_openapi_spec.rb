@@ -48,7 +48,7 @@ RSpec.describe "Transfer SMS verification API", type: :request do
       tags "SMS verification"
       consumes "application/json"
       produces "application/json"
-      security [ { bearerAuth: [] } ]
+      security [ { bearerAuth: [] }, { oauth2: [] } ]
       description "Transfers at or above the campus SMS threshold wait in pending_verification until the " \
                   "sender enters the 6-digit code texted to their verified phone. A code lasts 10 minutes; " \
                   "three wrong codes cancel the transfer."
@@ -165,7 +165,7 @@ RSpec.describe "Transfer SMS verification API", type: :request do
     post "Text a new SMS code for a large transfer" do
       tags "SMS verification"
       produces "application/json"
-      security [ { bearerAuth: [] } ]
+      security [ { bearerAuth: [] }, { oauth2: [] } ]
       description "Sends a fresh code and replaces the old one. Allowed once a minute, and at most " \
                   "three times per transfer."
 

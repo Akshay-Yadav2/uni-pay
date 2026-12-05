@@ -9,12 +9,17 @@ Rails.application.routes.draw do
   namespace :api do
     namespace :v1 do
       resource :session, only: [ :show, :create, :destroy ], controller: "sessions"
+      post "oauth/token", to: "oauth_tokens#create", as: :oauth_token
       resource :wallet, only: [ :show ]
       get "checkins/:token", to: "checkins#show", as: :checkin
       post "checkins/:token", to: "checkins#create"
       scope "admin", as: "admin" do
         resources :wallets, only: [ :index, :show ], controller: "admin_wallets"
+        resources :users, only: [ :index, :update ], controller: "admin_users" do
+          post :approve_campus, on: :member
+        end
       end
+      resource :membership, only: [ :show ]
       get "me", to: "sessions#show"
       resources :registrations, only: [ :create ]
       resource :paydrop, only: [ :show ], controller: "paydrop" do

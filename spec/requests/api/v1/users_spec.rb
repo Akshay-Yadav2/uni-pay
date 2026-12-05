@@ -34,9 +34,10 @@ RSpec.describe "Users API", type: :request do
       tags "Users"
       consumes "application/json"
       produces "application/json"
-      security [ { bearerAuth: [] } ]
+      security [ { bearerAuth: [] }, { oauth2: [] } ]
       parameter name: :Authorization, in: :header, required: false, schema: { type: :string },
                 description: "Bearer token from POST /api/v1/session"
+      description "Pays 200 credits from the wallet and switches the tier to vip. Only {\"user\": {\"tier\": \"vip\"}} on your own id is accepted."
       parameter name: :id, in: :path, type: :integer, required: true
       parameter name: :body, in: :body, required: true, schema: {
         type: :object, required: %w[user],

@@ -30,6 +30,27 @@ module Api
         render_api_error("You are not authorized to access this resource", status: :forbidden, code: "forbidden")
       end
 
+      # Checks a NetID (or NYU email) and password for the session and OAuth token
+      # endpoints, and writes the audit entry. Returns [:ok | :pending | :invalid, user].
+      def verify_sign_in(identity, password)
+        identity = identity.to_s.strip.downcase
+        email = identity.include?("@") ? identity : "#{identity}@nyu.edu"
+        user = User.find_by(email: email)
+
+        unless user&.authenticate(password.to_s)
+          AuditLog.record!("auth.login_failed", user: user, changes: user ? {} : { "email" => identity })
+          return [ :invalid, user ]
+        end
+
+        if user.campus_approval_pending?
+          AuditLog.record!("auth.login_pending", user: user)
+          return [ :pending, user ]
+        end
+
+        AuditLog.record!("auth.login", user: user)
+        [ :ok, user ]
+      end
+
       private
 
       # API authentication is independent of the HTML site's Rails session.

@@ -59,7 +59,7 @@ RSpec.describe "Receipts API", type: :request do
     get "List the signed-in student's payments and their email receipts" do
       tags "Receipts"
       produces "application/json"
-      security [ { bearerAuth: [] } ]
+      security [ { bearerAuth: [] }, { oauth2: [] } ]
       description "One row per payment, newest first, with the status of its latest emailed receipt."
 
       response "200", "receipts listed" do
@@ -92,7 +92,7 @@ RSpec.describe "Receipts API", type: :request do
       tags "Receipts"
       consumes "application/json"
       produces "application/json"
-      security [ { bearerAuth: [] } ]
+      security [ { bearerAuth: [] }, { oauth2: [] } ]
       description "Queues a fresh receipt to the student's confirmed email address. Capped at " \
                   "#{Receipt::MAX_RESENDS_PER_DAY} resends per payment per day."
       parameter name: :body, in: :body, schema: {

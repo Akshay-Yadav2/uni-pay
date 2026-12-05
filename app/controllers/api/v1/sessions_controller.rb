@@ -8,22 +8,14 @@ module Api
       end
 
       def create
-        identity = (params[:netid].presence || params[:email].presence).to_s.strip.downcase
-        email = identity.include?("@") ? identity : "#{identity}@nyu.edu"
-        user = User.find_by(email: email)
+        result, user = verify_sign_in(params[:netid].presence || params[:email].presence, params[:password])
 
-        if user&.authenticate(params[:password].to_s)
-          if user.campus_approval_pending?
-            AuditLog.record!("auth.login_pending", user: user)
-            render_api_error("Campus approval pending", status: :forbidden, code: "campus_pending")
-            return
-          end
-
-          AuditLog.record!("auth.login", user: user)
+        case result
+        when :ok
           render json: { user: user_payload(user), token: ApiAccessToken.issue(user: user) }
+        when :pending
+          render_api_error("Campus approval pending", status: :forbidden, code: "campus_pending")
         else
-          AuditLog.record!("auth.login_failed", user: user,
-                           changes: user ? {} : { "email" => identity })
           render_api_error(
             "NetID or password is incorrect",
             status: :unauthorized,

@@ -70,7 +70,7 @@ RSpec.describe "Marketplace API documentation", type: :request do
     get "Browse marketplace items" do
       tags "Marketplace"
       produces "application/json"
-      security [ { bearerAuth: [] } ]
+      security [ { bearerAuth: [] }, { oauth2: [] } ]
 
       description "Returns listed marketplace items belonging to the signed-in user's campus."
 
@@ -113,7 +113,7 @@ RSpec.describe "Marketplace API documentation", type: :request do
       tags "Marketplace"
       consumes "application/json"
       produces "application/json"
-      security [ { bearerAuth: [] } ]
+      security [ { bearerAuth: [] }, { oauth2: [] } ]
 
       description "Creates a marketplace item for the current campus. Requires an administrator."
 
@@ -213,7 +213,7 @@ RSpec.describe "Marketplace API documentation", type: :request do
     post "Redeem a marketplace reward" do
       tags "Marketplace"
       produces "application/json"
-      security [ { bearerAuth: [] } ]
+      security [ { bearerAuth: [] }, { oauth2: [] } ]
 
       description "Redeems an eligible reward, deducts credits, and records a wallet ledger entry."
 

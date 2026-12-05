@@ -42,7 +42,7 @@ RSpec.describe "PayDrop requests API", type: :request do
       tags "PayDrop"
       consumes "application/json"
       produces "application/json"
-      security [ { bearerAuth: [] } ]
+      security [ { bearerAuth: [] }, { oauth2: [] } ]
       description "VIP only. The recipient must be close by. Credits move once the sender confirms the recipient's code."
 
       parameter name: :payload, in: :body, required: true, schema: {
@@ -91,7 +91,10 @@ RSpec.describe "PayDrop requests API", type: :request do
     get "See the PayDrop someone is sending you, with its code" do
       tags "PayDrop"
       produces "application/json"
-      security [ { bearerAuth: [] } ]
+      security [ { bearerAuth: [] }, { oauth2: [] } ]
+      description "The recipient's view of a pending PayDrop: who is sending, how much, and the code to show the sender."
+
+      documents_missing_token
 
       response "200", "the newest pending PayDrop for the signed in user, or null" do
         before do
@@ -115,7 +118,10 @@ RSpec.describe "PayDrop requests API", type: :request do
     get "Check on a PayDrop you sent" do
       tags "PayDrop"
       produces "application/json"
-      security [ { bearerAuth: [] } ]
+      security [ { bearerAuth: [] }, { oauth2: [] } ]
+      description "The sender polls this to see whether the PayDrop is pending, confirmed, expired or cancelled."
+
+      documents_missing_token
 
       let(:paydrop) { PaydropRequest.create!(sender: akshay, recipient: maya, amount: 40) }
       let(:id) { paydrop.id }
@@ -141,8 +147,10 @@ RSpec.describe "PayDrop requests API", type: :request do
       tags "PayDrop"
       consumes "application/json"
       produces "application/json"
-      security [ { bearerAuth: [] } ]
+      security [ { bearerAuth: [] }, { oauth2: [] } ]
       description "Over 100 credits this answers 202 and texts the sender an SMS code, which is entered on the transfer's verify step."
+
+      documents_missing_token
 
       parameter name: :payload, in: :body, required: true, schema: {
         type: :object, required: %w[code], properties: { code: { type: :string, example: "482913" } }
