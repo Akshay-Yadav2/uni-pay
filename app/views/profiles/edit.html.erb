@@ -1,5 +1,5 @@
-
-<h1>Edit profile</h1>
+<% content_for :title, "Edit profile" %>
+<%= render "form_header", title: "Edit profile" %>
 
 <% if @user.errors.any? %>
   <div class="profile-errors" role="alert">
@@ -11,13 +11,16 @@
   </div>
 <% end %>
 
-<%= form_with model: @user, url: profile_path, method: :patch do |form| %>
-  <div>
-    <%= form.label :name, "Display name" %>
-    <%= form.text_field :name, required: true, autocomplete: "name" %>
-  </div>
+<section class="list-section profile-form-card">
+  <h2>Your details</h2>
+  <%= form_with model: @user, url: profile_path, method: :patch do |form| %>
+    <div>
+      <%= form.label :name, "Display name" %>
+      <%= form.text_field :name, required: true, autocomplete: "name" %>
+    </div>
 
-  <%= form.submit "Save changes" %>
-<% end %>
+    <%= form.submit "Save changes" %>
+  <% end %>
+</section>
 
-<p><%= link_to "Back to profile", profile_path %></p>
+<p><%= link_to "Back to Account", profile_path %></p>
