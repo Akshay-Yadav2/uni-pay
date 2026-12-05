@@ -308,43 +308,10 @@ No external API keys are required to run these tests.
 GitHub Actions runs these checks on every pull request.
 We also run the tests locally before pushing changes.
 
-## Development Workflow
-
-Our team follows Test-Driven Development (TDD) and
-Behavior-Driven Development (BDD).
-
-We use the RED-GREEN-REFACTOR approach.
-
-- **RED:** Write a test that fails.
-- **GREEN:** Write the code needed to pass the test.
-- **REFACTOR:** Improve the code while keeping the tests passing.
-
-We use the following prefixes in our commit messages:
-
-```text
-[RED] Add failing tests
-[GREEN] Implement feature
-[REFACTOR] Improve code structure
-```
-
-This approach helps us maintain code quality.
-It also makes changes easier to review and test.
-
 ## Contributing
 
-We follow a branch-based development workflow.
-
-1. Create a new branch from `main`.
-2. Follow the branch naming convention:
-
-   `feature/<netid>/<short-name>`
-
-3. Implement the feature and add relevant tests.
-4. Run the tests locally.
-5. Push the changes to GitHub.
-6. Open a pull request against `main`.
-7. Request a review from the team.
-8. Merge only after approval and successful CI checks.
+Read [CONTRIBUTING.md](CONTRIBUTING.md) for the team's development workflow,
+testing practices and pull request process.
 
 ## API Documentation
 
