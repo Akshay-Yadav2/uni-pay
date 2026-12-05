@@ -17,8 +17,8 @@ Live Application: https://nyu-pay.vercel.app
 
 ### Students
 
-- Sign up and log in using an NYU email address.
-- Manage personal profiles.
+- Sign up using an NYU email address or Google.
+- Log in and manage personal profiles.
 - View wallet balance and transaction history.
 - Send credits to other students.
 - Filter previous transactions.
@@ -52,6 +52,7 @@ We used the following technologies to build and test NYU Pay.
 - Ruby 3.4.9 as the programming language.
 - Ruby on Rails as the application framework.
 - SQLite 3 for database management.
+- Google OAuth for Google sign-in.
 - Stripe for card payments.
 - Twilio for SMS and phone verification.
 - SendGrid for email receipts.
@@ -89,7 +90,7 @@ of the application.
   credits and tenant isolation.
 
 - **Akshay Yadav:** Developed PayDrop, admin audit
-  logs and dispute management.
+  logs, dispute management and Google sign-in.
 
 Detailed feature documentation can be found in the
 [Team Feature Index](docs/team_feature_index.md).
@@ -139,6 +140,12 @@ Open the application at:
 
 http://localhost:3000
 
+New users can sign up using their nyu.edu email address
+or Google.
+
+Google sign-in requires the OAuth credentials mentioned
+in the Environment Variables section.
+
 To reset the database and reload the seed data, run:
 
 ```bash
@@ -147,13 +154,13 @@ bin/rails db:reset
 
 Note that this removes existing local database records.
 
-## Demo Accounts
+## Test Accounts (Local Only)
 
-We have included demo accounts to make testing easier.
-These accounts allow users to explore different roles
+We have included test accounts to make local testing easier.
+These accounts allow developers to explore different roles
 and features.
 
-All demo accounts use the password `password123`.
+All test accounts use the password `password123`.
 
 - `free.student@nyu.edu` - Free student with 300 credits.
 - `vip.student@nyu.edu` - VIP student with 600 credits.
@@ -163,11 +170,11 @@ All demo accounts use the password `password123`.
 - `moderator@nyu.edu` - Moderator.
 - `admin@nyu.edu` - Administrator.
 
-The login page also includes a **Try the demo** option
-in development mode.
+These accounts are only seeded in the development environment.
+They are not available in production.
 
-These accounts are intended for local testing and demos.
-Do not use these credentials for real production accounts.
+Real users must create their own accounts using an NYU
+email address or Google.
 
 ## Environment Variables
 
@@ -175,6 +182,32 @@ The application can run locally without external API keys.
 These keys are only needed to enable specific integrations.
 
 Create a `.env` file in the root directory of the project.
+
+### Google OAuth
+
+- `GOOGLE_CLIENT_ID` identifies the Google OAuth application.
+- `GOOGLE_CLIENT_SECRET` is used for Google OAuth authentication.
+
+These credentials are required to enable Google sign-in.
+
+Configure the following authorized redirect URI in the
+Google Cloud Console:
+
+```text
+<host>/auth/google_oauth2/callback
+```
+
+For local development, use:
+
+```text
+http://localhost:3000/auth/google_oauth2/callback
+```
+
+For production, use:
+
+```text
+https://nyu-pay.vercel.app/auth/google_oauth2/callback
+```
 
 ### Stripe
 
@@ -197,15 +230,6 @@ Use Stripe test keys during local development.
 - `SENDGRID_FROM_EMAIL` specifies the sender email address.
 - `SENDGRID_WEBHOOK_SIGNING_KEY` verifies delivery webhooks.
 
-### Demo Login
-
-- `DEMO_LOGIN_EMAIL` specifies the default demo account.
-
-The default demo account is `free.student@nyu.edu`
-in development mode.
-
-Demo login is disabled in production unless configured.
-
 The `.env` file is ignored by Git.
 Never commit API keys or sensitive information.
 
@@ -224,7 +248,7 @@ Copy the generated webhook signing secret into
 `STRIPE_WEBHOOK_SECRET`.
 
 Restart the application and log in using the free
-student demo account.
+student test account.
 
 Go to the Membership page and select
 **Pay $1.99 with card**.
@@ -277,7 +301,7 @@ bin/brakeman
 ```
 
 Our tests use fake gateways for Stripe, Twilio and SendGrid.
-No external API keys are required to run the tests.
+No external API keys are required to run these tests.
 
 GitHub Actions runs these checks on every pull request.
 We also run the tests locally before pushing changes.
@@ -354,7 +378,7 @@ Production environment variables are configured through
 the hosting dashboard.
 
 These include `RAILS_MASTER_KEY` and any required
-Stripe, Twilio or SendGrid keys.
+Google OAuth, Stripe, Twilio or SendGrid keys.
 
 Sensitive information should never be stored in
 the GitHub repository.
