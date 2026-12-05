@@ -5,6 +5,10 @@ module Api
     # the same JWT that POST /api/v1/session issues. Errors use the OAuth shape
     # ({ error:, error_description: }) instead of the API's ErrorResponse, as the RFC requires.
     class OauthTokensController < BaseController
+      rate_limit to: 10, within: 1.minute, only: :create, scope: "password_login",
+                 with: -> { render_oauth_error("slow_down", "Too many login attempts. Try again in a minute.",
+                                              status: :too_many_requests) }
+
       skip_before_action :require_api_sign_in
 
       # POST /api/v1/oauth/token with grant_type=password&username=...&password=...
@@ -44,8 +48,8 @@ module Api
 
       private
 
-      def render_oauth_error(code, description)
-        render json: { error: code, error_description: description }, status: :bad_request
+      def render_oauth_error(code, description, status: :bad_request)
+        render json: { error: code, error_description: description }, status: status
       end
     end
   end

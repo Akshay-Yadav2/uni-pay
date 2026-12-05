@@ -1,6 +1,10 @@
 module Api
   module V1
     class SessionsController < BaseController
+      rate_limit to: 10, within: 1.minute, only: :create, scope: "password_login",
+                 with: -> { render_api_error("Too many login attempts. Try again in a minute.",
+                                            status: :too_many_requests, code: "rate_limited") }
+
       skip_before_action :require_api_sign_in, only: :create
 
       def show

@@ -1,5 +1,8 @@
 
 class RegistrationsController < ApplicationController
+  rate_limit to: 10, within: 1.minute, only: :create, scope: "signup",
+             with: -> { render plain: "Too many signup attempts. Try again in a minute.", status: :too_many_requests }
+
   def new
     @user = User.new
     @tenants = Tenant.order(:name)
