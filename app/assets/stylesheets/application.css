@@ -381,3 +381,29 @@ dd { margin: 0; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
+
+/* ── Sign in with Google ──────────────────────────────── */
+
+.google-sign-in { margin: 0 0 18px; }
+.google-sign-in .google-button { width: 100%; max-width: 480px; color: #1f1f1f; }
+.google-sign-in .google-button:disabled { background: rgba(255, 255, 255, 0.55); color: #3c3c3c; }
+.google-logo { flex: none; }
+.google-hint { margin: 8px 0 0; font-size: 13px; color: var(--text-muted); }
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 18px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.auth-divider::before,
+.auth-divider::after { content: ""; flex: 1; height: 1px; background: var(--glass-border); }
+
+.auth-switch { margin: 8px 0 0; font-size: 14px; }
+.auth-switch a { font-weight: 700; color: inherit; }
+
+.google-identity { margin: 0 0 18px; }
+.google-identity dt { font-size: 13px; font-weight: 700; color: var(--text-muted); }
+.google-identity dd { margin: 0 0 10px; font-weight: 600; }

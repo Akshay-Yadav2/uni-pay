@@ -3,6 +3,10 @@
 
 <p>Create your NYU student account.</p>
 
+<%= google_sign_in_button "Sign up with Google" %>
+
+<p class="auth-divider"><span>or sign up with a password</span></p>
+
 <% if @user.errors.any? %>
   <div id="signup-errors" role="alert">
     <h2>Please correct the following errors:</h2>
@@ -44,3 +48,5 @@
 
   <%= form.submit "Sign up" %>
 <% end %>
+
+<p class="auth-switch">Already have an account? <%= link_to "Log in", login_path %></p>
