@@ -11,7 +11,7 @@ to a phone's home screen.
 We developed this project as Team G2 for the CS-GY 6063
 Software Engineering course (Fall 2026).
 
-Live Application: https://nyu-pay.vercel.app
+Live Application: https://nyu-pay.vercel.app · [![CI](https://github.com/NYU-CSE-Software-Engineering/cs-gy-6063-f26-team-g2/actions/workflows/ci.yml/badge.svg)](https://github.com/NYU-CSE-Software-Engineering/cs-gy-6063-f26-team-g2/actions/workflows/ci.yml)
 
 ## Features
 
@@ -72,13 +72,14 @@ of the application.
   logout and profile management.
 
 - **Jayant Katiyar:** Implemented credit transfers,
-  VIP membership upgrades and transaction history.
+  VIP membership upgrades, transaction history, Stripe card
+  payments and the UI redesign.
 
 - **Vansh Mehta:** Developed the marketplace catalog,
   reward redemption and marketplace item creation.
 
-- **Abhigam Shah:** Worked on POS payments and
-  payment receipts.
+- **Abhigam Shah:** Worked on POS payments, payment
+  receipts, ID card authentication and PayDrop designs.
 
 - **Manoj Patil:** Developed merchant checkout,
   merchant metrics and campus events.
@@ -90,10 +91,24 @@ of the application.
   credits and tenant isolation.
 
 - **Akshay Yadav:** Developed PayDrop, admin audit
-  logs, dispute management and Google sign-in.
+  logs, dispute management, Swagger documentation and
+  Google sign-in.
 
 Detailed feature documentation can be found in the
 [Team Feature Index](docs/team_feature_index.md).
+
+## Roles
+
+| Role | What the role can do |
+|---|---|
+| Student | Use a wallet, send credits, redeem marketplace items and manage membership. |
+| Organizer | Create campus events and issue event check-ins. Administrators also have this access. |
+| Merchant | Use the checkout terminal and view merchant metrics when linked to a merchant record. |
+| Moderator | Review and resolve transfer disputes. |
+| Admin | Manage campus users, wallets, tenants, system parameters, marketplace items, audit logs and disputes. |
+
+The main model relationships are shown in the
+[data model diagram](docs/data_model.md).
 
 ## Getting Started
 
@@ -263,6 +278,15 @@ Use the following Stripe test card details:
 
 Always use test keys when testing payments locally.
 
+## Troubleshooting
+
+| Problem | What to check |
+|---|---|
+| Local database needs a fresh start | Run `bin/rails db:reset`. This deletes existing local database data and reloads the seed data. |
+| Stripe webhook does not fire locally | Run `stripe listen --events checkout.session.completed --forward-to localhost:3000/webhooks/stripe`, then put its generated signing secret in `STRIPE_WEBHOOK_SECRET` and restart the app. |
+| Google shows `redirect_uri_mismatch` | Add the exact callback URL, `<host>/auth/google_oauth2/callback`, to the Google OAuth application's authorized redirect URIs. Use `http://localhost:3000/auth/google_oauth2/callback` locally. |
+| An integration feature is unavailable | Check that its required environment variables are present, then restart the app. Google sign-in needs `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`; card payments need `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET`. Never commit these values. |
+
 ## Running Tests
 
 Testing was an important part of our development process.
@@ -369,6 +393,27 @@ spec/requests/api/
 
 The Swagger documentation is generated from the API
 request specs.
+
+### Main API endpoints
+
+All endpoints below are under `/api/v1`. API endpoints use a Bearer token unless noted.
+
+| Method | Endpoint | Purpose | Authentication required |
+|---|---|---|---|
+| POST | `/session` | Sign in and create an API session. | No |
+| DELETE | `/session` | Sign out of the API session. | Bearer token |
+| POST | `/oauth/token` | Obtain an API access token with NYU credentials. | No |
+| GET | `/wallet` | Get the signed-in user's wallet. | Bearer token |
+| POST | `/transfers` | Send credits to another user. | Bearer token |
+| GET | `/transactions` | List the signed-in user's transactions. | Bearer token |
+| GET / POST | `/checkins/:token` | View or complete an event check-in. | Bearer token |
+| GET / POST | `/marketplace_items` | Browse marketplace items or create one. | Bearer token; POST is admin-only |
+| POST | `/merchant_checkouts` | Process a merchant checkout. | Bearer token; merchant staff only |
+| GET | `/metrics` | View merchant metrics. | Bearer token; merchant staff only |
+| GET / POST | `/events/:id`, `/events` | View an event or create one. | Bearer token; POST is organizer or admin only |
+| GET | `/admin/wallets` | List campus wallets. | Bearer token; admin only |
+| GET | `/audit_logs` | View audit records. | Bearer token; admin only |
+| GET / POST | `/disputes`, `/disputes/:id/reverse`, `/disputes/:id/reject` | Review and resolve transfer disputes. | Bearer token; dispute actions are moderator or admin only |
 
 ## Deployment
 

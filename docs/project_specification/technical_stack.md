@@ -8,5 +8,7 @@
 | **In-Memory Cache** | Redis 7.0+ | Fast ephemeral session storage, PayDrop WebSocket matchmaking, Sidekiq job queues. |
 | **External APIs** | Twilio & SendGrid | Industry standards for a reliable SMS dispatch and transactional email/PDF distribution. |
 | **Authentication** | Devise + `devise-jwt` | Battle-tested security framework implementing standard JWT lifecycle management. |
+| **Google Sign-In** | OmniAuth Google OAuth2 | Lets eligible NYU users sign in through Google OAuth. |
+| **Card Payments** | Stripe Checkout | Processes the $1.99 VIP card upgrade and verifies its completion by webhook. |
 | **Documentation** | Rswag (OpenAPI 3.0) | Automated spec creation driven directly by Rails controller integration tests. |
 | **Testing Framework** | RSpec & FactoryBot | Expressive unit, request, and policy testing suite with the automated code coverage tracking. |
