@@ -713,6 +713,8 @@ tr.ledger-entry[data-kind="vip_upgrade"]::before { background-image: var(--icon-
 }
 .auth-tagline { margin: -10px 0 4px; color: var(--text-muted); }
 .auth-card input[type="submit"] { width: 100%; }
+.auth-intro { color: var(--text-muted); }
+.auth-field-hint { margin: 7px 0 0; color: var(--text-muted); font-size: 13px; }
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
