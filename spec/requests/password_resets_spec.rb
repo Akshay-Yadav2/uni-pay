@@ -25,6 +25,10 @@ RSpec.describe "Password reset", type: :request do
     expect(response).to redirect_to(login_path)
     expect(flash[:notice]).to eq(known_notice)
     expect(enqueued_jobs.size).to eq(1)
+
+    post password_reset_path, params: { email: student.email }
+    expect(response).to redirect_to(login_path)
+    expect(enqueued_jobs.size).to eq(1)
   end
 
   it "changes the password using a valid link and cannot use that link again" do
@@ -61,6 +65,10 @@ RSpec.describe "Password reset", type: :request do
                                          password_confirmation: "different" }
     expect(response).to have_http_status(:unprocessable_content)
     expect(response.body).to include("Password confirmation")
+    expect(student.reload.authenticate("OldPassword123!")).to be_truthy
+
+    patch password_reset_path, params: { token: token, password: "NewPassword456!" }
+    expect(response).to have_http_status(:unprocessable_content)
     expect(student.reload.authenticate("OldPassword123!")).to be_truthy
   end
 end

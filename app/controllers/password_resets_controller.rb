@@ -3,7 +3,10 @@ class PasswordResetsController < ApplicationController
 
   def create
     user = User.find_by(email: params[:email].to_s.strip.downcase)
-    DeliverPasswordResetJob.perform_later(user.id) if user
+    if user && !PasswordReset.too_soon_for?(user)
+      PasswordReset.record_request(user)
+      DeliverPasswordResetJob.perform_later(user.id)
+    end
     redirect_to login_path, notice: "If that email is registered, we sent a password reset link."
   end
 
@@ -19,8 +22,8 @@ class PasswordResetsController < ApplicationController
     user = PasswordReset.user_for(@token)
     return invalid_link unless user
 
-    if params[:password].blank?
-      user.errors.add(:password, "can't be blank")
+    if params[:password].blank? || params[:password_confirmation].blank?
+      user.errors.add(:base, "Enter and confirm your new password")
     elsif user.update(password: params[:password], password_confirmation: params[:password_confirmation],
                       api_token_version: user.api_token_version + 1)
       reset_session
