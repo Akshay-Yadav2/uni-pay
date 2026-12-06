@@ -12,48 +12,55 @@
   </div>
 <% end %>
 
-<div class="profile-head">
-  <span class="avatar avatar-lg" aria-hidden="true"><%= initials(@user) %></span>
-  <p class="profile-name">Signed in as <%= @user.display_name %>.</p>
-  <p class="profile-email">NYU Email: <%= @user.email %></p>
-  <span class="chip"><%= @user.vip? ? @user.plan_name : "Free plan" %></span>
+<div class="page-grid account-grid">
+  <aside class="stack">
+    <section class="profile-card">
+      <div class="profile-head">
+        <span class="avatar avatar-lg" aria-hidden="true"><%= initials(@user) %></span>
+        <p class="profile-name">Signed in as <%= @user.display_name %>.</p>
+        <p class="profile-email">NYU Email: <%= @user.email %></p>
+        <span class="chip"><%= @user.vip? ? @user.plan_name : "Free plan" %></span>
+      </div>
+      <%= button_to "Log out", logout_path, method: :delete, class: "account-logout", form: { class: "account-logout-form" } %>
+    </section>
+  </aside>
+
+  <div class="stack">
+    <section class="list-section">
+      <h2>Account</h2>
+      <ul class="settings-list">
+        <li><%= link_to "Edit profile", edit_profile_path, class: "setting setting-edit" %></li>
+        <li>
+          <% if @user.phone_verified? %>
+            <%= link_to new_phone_verification_path, class: "setting setting-phone" do %>
+              <span>Change phone number <small class="setting-note ok">Phone number verified.</small></span>
+            <% end %>
+          <% else %>
+            <%= link_to new_phone_verification_path, class: "setting setting-phone" do %>
+              <span>Verify a phone number <small class="setting-note warn">Not verified yet</small></span>
+            <% end %>
+          <% end %>
+        </li>
+        <li><%= link_to "Change password", "/profile/password", class: "setting setting-password" %></li>
+      </ul>
+    </section>
+
+    <section class="list-section">
+      <h2>Membership and receipts</h2>
+      <ul class="settings-list">
+        <li>
+          <%= link_to membership_path, class: "setting setting-membership" do %>
+            <span>Membership <small class="setting-note"><%= @user.vip? ? @user.plan_name : "Free · Upgrade to VIP" %></small></span>
+          <% end %>
+        </li>
+        <li><%= link_to "Receipts", receipts_path, class: "setting setting-receipts" %></li>
+      </ul>
+    </section>
+
+    <section class="danger-zone">
+      <h2>Delete account</h2>
+      <p>Delete your sign-in details and close your account. Transaction records are kept for the audit trail.</p>
+      <%= link_to "Delete my account", delete_profile_path, class: "link-danger" %>
+    </section>
+  </div>
 </div>
-
-<section class="list-section">
-  <h2>Account</h2>
-  <ul class="settings-list">
-    <li><%= link_to "Edit profile", edit_profile_path, class: "setting setting-edit" %></li>
-    <li>
-      <% if @user.phone_verified? %>
-        <%= link_to new_phone_verification_path, class: "setting setting-phone" do %>
-          <span>Change phone number <small class="setting-note ok">Phone number verified.</small></span>
-        <% end %>
-      <% else %>
-        <%= link_to new_phone_verification_path, class: "setting setting-phone" do %>
-          <span>Verify a phone number <small class="setting-note warn">Not verified yet</small></span>
-        <% end %>
-      <% end %>
-    </li>
-    <li><%= link_to "Change password", "/profile/password", class: "setting setting-password" %></li>
-  </ul>
-</section>
-
-<section class="list-section">
-  <h2>Membership and receipts</h2>
-  <ul class="settings-list">
-    <li>
-      <%= link_to membership_path, class: "setting setting-membership" do %>
-        <span>Membership <small class="setting-note"><%= @user.vip? ? @user.plan_name : "Free · Upgrade to VIP" %></small></span>
-      <% end %>
-    </li>
-    <li><%= link_to "Receipts", receipts_path, class: "setting setting-receipts" %></li>
-  </ul>
-</section>
-
-<section class="list-section">
-  <h2>Delete account</h2>
-  <p>Delete your sign-in details and close your account. Transaction records are kept for the audit trail.</p>
-  <%= link_to "Delete my account", delete_profile_path %>
-</section>
-
-<%= button_to "Log out", logout_path, method: :delete, class: "account-logout", form: { class: "account-logout-form" } %>

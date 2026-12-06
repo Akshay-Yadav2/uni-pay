@@ -12,34 +12,51 @@
   </span>
 </div>
 
-<% unless current_user.vip? %>
-  <% card_price = number_to_currency(VipCardCheckout::PRICE_CENTS / 100.0) %>
-  <section id="vip-benefits" class="plain">
-    <div class="plan-vip">
-      <div class="plan-vip-head">
-        <h2>NYU Violet VIP</h2>
-        <span class="chip chip-gold">VIP</span>
-      </div>
-      <ul class="check-list">
-        <li>Send up to <%= Wallet::DAILY_TRANSFER_LIMITS["vip"] %> credits a day</li>
-        <li>No platform fee on sends</li>
-        <li>PayDrop and VIP-only rewards</li>
-      </ul>
-    </div>
-
-    <h3 class="section-label">Choose how to pay</h3>
-    <div class="pay-options">
-      <div class="pay-option">
-        <p class="pay-price"><%= card_price %> by card</p>
-        <p class="pay-note">Less than a subway ride</p>
-        <%= button_to "Pay #{card_price} with card", checkout_membership_path %>
-      </div>
-
-      <div class="pay-option">
-        <p class="pay-price"><%= User::VIP_UPGRADE_COST %> credits</p>
-        <p class="pay-note">Paid from your wallet</p>
-        <%= button_to "Pay #{User::VIP_UPGRADE_COST} credits", upgrade_membership_path, class: "pay-secondary" %>
-      </div>
-    </div>
+<div class="split-grid membership-grid">
+  <section class="table-card compare-plans">
+    <h2>Compare plans</h2>
+    <table>
+      <thead>
+        <tr><th>Feature</th><th class="num">Free</th><th class="num"><span class="chip chip-gold">VIP</span></th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Daily sending limit</td><td class="num"><%= Wallet::DAILY_TRANSFER_LIMITS["free"] %> cr</td><td class="num plan-yes"><%= Wallet::DAILY_TRANSFER_LIMITS["vip"] %> cr</td></tr>
+        <tr><td>Platform fee on sends</td><td class="num"><%= Transfer::PLATFORM_FEE_PERCENT %>%</td><td class="num plan-yes">None</td></tr>
+        <tr><td>PayDrop nearby payments</td><td class="num plan-no">—</td><td class="num plan-yes">✓</td></tr>
+        <tr><td>VIP-only marketplace rewards</td><td class="num plan-no">—</td><td class="num plan-yes">✓</td></tr>
+      </tbody>
+    </table>
   </section>
-<% end %>
+
+  <% unless current_user.vip? %>
+    <% card_price = number_to_currency(VipCardCheckout::PRICE_CENTS / 100.0) %>
+    <section id="vip-benefits" class="plain">
+      <div class="plan-vip">
+        <div class="plan-vip-head">
+          <h2>NYU Violet VIP</h2>
+          <span class="chip chip-gold">VIP</span>
+        </div>
+        <ul class="check-list">
+          <li>Send up to <%= Wallet::DAILY_TRANSFER_LIMITS["vip"] %> credits a day</li>
+          <li>No platform fee on sends</li>
+          <li>PayDrop and VIP-only rewards</li>
+        </ul>
+
+        <h3 class="section-label">Choose how to pay</h3>
+        <div class="pay-options">
+          <div class="pay-option">
+            <p class="pay-price"><%= card_price %> by card</p>
+            <p class="pay-note">Less than a subway ride</p>
+            <%= button_to "Pay #{card_price} with card", checkout_membership_path %>
+          </div>
+
+          <div class="pay-option">
+            <p class="pay-price"><%= User::VIP_UPGRADE_COST %> credits</p>
+            <p class="pay-note">Paid from your wallet</p>
+            <%= button_to "Pay #{User::VIP_UPGRADE_COST} credits", upgrade_membership_path, class: "pay-secondary" %>
+          </div>
+        </div>
+      </div>
+    </section>
+  <% end %>
+</div>
