@@ -15,7 +15,7 @@
     <% else %>
       <table class="entries">
         <tbody>
-          <%= render @recent_entries %>
+          <%= render partial: "ledger_entries/ledger_entry", collection: @recent_entries %>
         </tbody>
       </table>
     <% end %>
