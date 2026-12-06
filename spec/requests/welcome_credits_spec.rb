@@ -49,11 +49,54 @@ RSpec.describe "Welcome credits on first login", type: :request do
   end
 
   describe "signing up" do
-    it "gives 100 credits to a new account, which is signed in straight away" do
+    it "waits for the campus to be approved before paying a new account" do
       post "/signup", params: { user: { name: "New Student", email: "ns1234@nyu.edu", password: password,
                                         password_confirmation: password, tenant_id: tandon.id } }
 
-      expect(balance_of(User.find_by!(email: "ns1234@nyu.edu"))).to eq(100)
+      expect(balance_of(User.find_by!(email: "ns1234@nyu.edu"))).to eq(0)
+    end
+  end
+
+  describe "campus approval" do
+    let!(:pending_student) do
+      User.create!(name: "Pat Pending", email: "pp1234@nyu.edu", password: password, requested_tenant: tandon)
+    end
+    let!(:admin) do
+      User.create!(name: "Ada Admin", email: "ada@nyu.edu", password: password, role: "admin", tenant: tandon)
+    end
+
+    it "pays nothing when a student logs in while their campus is pending" do
+      post "/login", params: { email: pending_student.email, password: password }
+
+      expect(balance_of(pending_student)).to eq(0)
+    end
+
+    it "pays 100 credits when an admin approves the campus" do
+      post "/login", params: { email: admin.email, password: password }
+      patch approve_campus_admin_user_path(pending_student)
+
+      expect(balance_of(pending_student)).to eq(100)
+      expect(pending_student.wallet.ledger_entries.where(entry_type: "welcome_bonus").count).to eq(1)
+    end
+
+    it "pays 100 credits when an admin approves the campus through the API" do
+      post "/api/v1/session", params: { email: admin.email, password: password }, as: :json
+      token = response.parsed_body.fetch("token")
+
+      post "/api/v1/admin/users/#{pending_student.id}/approve_campus", headers: { "Authorization" => "Bearer #{token}" }
+
+      expect(response).to have_http_status(:ok)
+      expect(balance_of(pending_student)).to eq(100)
+    end
+
+    it "still pays only once when the student logs in after approval" do
+      post "/login", params: { email: admin.email, password: password }
+      patch approve_campus_admin_user_path(pending_student)
+      delete "/logout"
+
+      post "/login", params: { email: pending_student.email, password: password }
+
+      expect(balance_of(pending_student)).to eq(100)
     end
   end
 
@@ -81,11 +124,11 @@ RSpec.describe "Welcome credits on first login", type: :request do
       expect(balance_of(student)).to eq(100)
     end
 
-    it "gives 100 credits to an account created with Google" do
+    it "waits for the campus to be approved before paying an account created with Google" do
       google_returns("gs1234@nyu.edu")
       post google_signup_path, params: { tenant_id: tandon.id }
 
-      expect(balance_of(User.find_by!(email: "gs1234@nyu.edu"))).to eq(100)
+      expect(balance_of(User.find_by!(email: "gs1234@nyu.edu"))).to eq(0)
     end
   end
 
