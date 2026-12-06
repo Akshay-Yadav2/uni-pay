@@ -9,7 +9,7 @@ RSpec.describe "db/seeds.rb" do
     User.find_by!(email: email)
   end
 
-  before { run_seeds }
+  before { |example| run_seeds unless example.metadata[:production_seeds] }
 
   it "creates the NYU campuses" do
     expect(Tenant.pluck(:name)).to include("NYU Tandon", "NYU CAS", "NYU Stern", "NYU Abu Dhabi")
@@ -21,6 +21,21 @@ RSpec.describe "db/seeds.rb" do
       demo = User.where(tenant: tandon, role: role).first
       expect(demo).to be_present, "missing a #{role}"
       expect(demo.authenticate("password123")).to be_truthy
+    end
+  end
+
+  it "gives every other campus its own demo admin, so students who request that campus can be approved" do
+    { "NYU CAS" => "admin.cas@nyu.edu", "NYU Stern" => "admin.stern@nyu.edu",
+      "NYU Abu Dhabi" => "admin.abudhabi@nyu.edu" }.each do |campus, email|
+      admin = user(email)
+      expect(admin).to have_attributes(role: "admin", tenant: Tenant.find_by!(name: campus))
+      expect(admin.authenticate("password123")).to be_truthy
+    end
+  end
+
+  it "gives every campus at least one admin" do
+    Tenant.find_each do |campus|
+      expect(User.where(tenant: campus, role: "admin")).to exist, "#{campus.name} has no admin"
     end
   end
 
@@ -46,5 +61,23 @@ RSpec.describe "db/seeds.rb" do
 
   it "can run again without creating duplicates" do
     expect { run_seeds }.not_to change { [ User.count, Merchant.count, MarketplaceItem.count, Event.count, LedgerEntry.count ] }
+  end
+
+  describe "in production", :production_seeds do
+    before { allow(Rails).to receive(:env).and_return(ActiveSupport::EnvironmentInquirer.new("production")) }
+
+    after { ENV.delete("SEED_DEMO_DATA") }
+
+    it "leaves out the demo accounts by default" do
+      run_seeds
+      expect(User.count).to eq(0)
+    end
+
+    it "loads the demo accounts when SEED_DEMO_DATA is true, for the class demo on Heroku" do
+      ENV["SEED_DEMO_DATA"] = "true"
+      run_seeds
+      expect(user("admin@nyu.edu")).to be_present
+      expect(user("admin.cas@nyu.edu")).to be_present
+    end
   end
 end

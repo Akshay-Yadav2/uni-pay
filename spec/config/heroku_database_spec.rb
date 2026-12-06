@@ -25,13 +25,13 @@ RSpec.describe "Heroku database setup" do
     expect(Rails.root.join("Gemfile.lock").read).to match(/^    pg \(/)
   end
 
-  it "starts Puma and migrates the database on every Heroku release" do
+  it "starts Puma, migrates and seeds the database on every Heroku release" do
     procfile = Rails.root.join("Procfile")
 
     expect(procfile).to exist
     expect(procfile.read.lines.map(&:strip)).to include(
       "web: bundle exec puma -C config/puma.rb",
-      "release: bundle exec rails db:migrate"
+      "release: bundle exec rails db:migrate && bundle exec rails db:seed"
     )
   end
 end
