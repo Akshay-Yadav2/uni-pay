@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_05_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_06_000000) do
   create_table "audit_logs", force: :cascade do |t|
     t.integer "user_id"
     t.string "event", null: false
@@ -24,15 +24,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_000000) do
     t.index ["event"], name: "index_audit_logs_on_event"
     t.index ["record_type", "record_id"], name: "index_audit_logs_on_record_type_and_record_id"
     t.index ["user_id"], name: "index_audit_logs_on_user_id"
-  end
-
-  create_table "courses", force: :cascade do |t|
-    t.string "title"
-    t.string "code"
-    t.text "description"
-    t.integer "credits"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
   end
 
   create_table "delivery_events", force: :cascade do |t|
@@ -64,16 +55,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_000000) do
     t.index ["transfer_id"], name: "index_disputes_one_open_per_transfer", unique: true, where: "status = 'open'"
   end
 
-  create_table "enrollments", force: :cascade do |t|
-    t.integer "student_id", null: false
-    t.integer "course_id", null: false
-    t.string "grade"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["course_id"], name: "index_enrollments_on_course_id"
-    t.index ["student_id"], name: "index_enrollments_on_student_id"
-  end
-
   create_table "event_checkins", force: :cascade do |t|
     t.integer "user_id", null: false
     t.integer "event_id", null: false
@@ -96,15 +77,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_000000) do
     t.integer "tenant_id"
     t.index ["checkin_token"], name: "index_events_on_checkin_token", unique: true
     t.index ["tenant_id"], name: "index_events_on_tenant_id"
-  end
-
-  create_table "instructors", force: :cascade do |t|
-    t.string "name"
-    t.string "email"
-    t.string "department"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["email"], name: "index_instructors_on_email", unique: true
   end
 
   create_table "ledger_entries", force: :cascade do |t|
@@ -240,15 +212,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_000000) do
     t.index ["transfer_id"], name: "index_sms_verifications_on_transfer_id"
   end
 
-  create_table "students", force: :cascade do |t|
-    t.string "name"
-    t.string "email"
-    t.integer "age"
-    t.boolean "active"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-  end
-
   create_table "suppressed_emails", force: :cascade do |t|
     t.string "address", null: false
     t.string "reason"
@@ -340,8 +303,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_000000) do
   add_foreign_key "disputes", "transfers"
   add_foreign_key "disputes", "users", column: "opened_by_id"
   add_foreign_key "disputes", "users", column: "resolved_by_id"
-  add_foreign_key "enrollments", "courses"
-  add_foreign_key "enrollments", "students"
   add_foreign_key "event_checkins", "events"
   add_foreign_key "event_checkins", "users"
   add_foreign_key "events", "tenants"

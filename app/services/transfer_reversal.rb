@@ -1,4 +1,4 @@
-# Undoes a disputed transfer: the credits go back to the sender, the transfer is
+# Undoes a disputed transfer: the credits and the fee go back to the sender, the transfer is
 # marked reversed, the dispute resolved, and the admin's action lands in the audit log.
 # Either all of that happens or none of it does.
 class TransferReversal
@@ -59,5 +59,15 @@ class TransferReversal
     recipient_wallet.update!(balance: recipient_wallet.balance - amount)
     sender_wallet.ledger_entries.create!(amount: amount, description: description, entry_type: "reversal")
     sender_wallet.update!(balance: sender_wallet.balance + amount)
+    refund_fee(sender_wallet)
+  end
+
+  # The 2% fee came out of the sender's wallet, so a reversal hands it back too.
+  def refund_fee(sender_wallet)
+    return unless @transfer.fee.positive?
+
+    sender_wallet.ledger_entries.create!(amount: @transfer.fee, description: "Fee refund for transfer #{@transfer.reference}",
+                                         entry_type: "reversal")
+    sender_wallet.update!(balance: sender_wallet.balance + @transfer.fee)
   end
 end
