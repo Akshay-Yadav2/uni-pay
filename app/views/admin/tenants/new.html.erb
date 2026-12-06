@@ -1,18 +1,21 @@
 <% content_for :title, "New tenant" %>
 
-<h1>New tenant</h1>
+<section class="focus-card">
+  <h1>New tenant</h1>
+  <p>Add a campus. Its students, wallets and events stay separate from every other campus.</p>
 
-<% if @tenant.errors.any? %>
-  <div class="alert">
-    <%= @tenant.errors.full_messages.to_sentence %>
-  </div>
-<% end %>
+  <% if @tenant.errors.any? %>
+    <div class="alert">
+      <%= @tenant.errors.full_messages.to_sentence %>
+    </div>
+  <% end %>
 
-<%= form_with model: [ :admin, @tenant ] do |form| %>
-  <div>
-    <%= form.label :name, "Campus name" %>
-    <%= form.text_field :name %>
-  </div>
+  <%= form_with model: [ :admin, @tenant ] do |form| %>
+    <div>
+      <%= form.label :name, "Campus name" %>
+      <%= form.text_field :name %>
+    </div>
 
-  <%= form.submit "Create Tenant" %>
-<% end %>
+    <%= form.submit "Create Tenant" %>
+  <% end %>
+</section>

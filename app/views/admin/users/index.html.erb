@@ -1,25 +1,38 @@
 <% content_for :title, "Manage users" %>
 
-<h1>Manage users</h1>
+<div class="page-head-row">
+  <div>
+    <h1>Manage users</h1>
+    <p class="page-sub">Approve campus requests and set each person's role.</p>
+  </div>
+</div>
 
-<h2>Campus requests</h2>
-<p>Check each student's campus eligibility before approving the request.</p>
-<ul id="campus-requests">
-  <% @pending_users.each do |user| %>
-    <li>
-      <%= user.display_name %> (<%= user.email %>) requests <%= user.requested_tenant.name %>
-      <%= button_to "Approve campus", approve_campus_admin_user_path(user), method: :patch %>
-    </li>
-  <% end %>
-</ul>
+<div class="split-grid">
+  <section>
+    <h2>Campus requests</h2>
+    <p class="fine">Check each student's campus eligibility before approving the request.</p>
+    <ul id="campus-requests" class="row-list">
+      <% @pending_users.each do |user| %>
+        <li>
+          <span class="avatar" aria-hidden="true"><%= initials(user) %></span>
+          <span class="row-main"><%= user.display_name %> (<%= user.email %>) requests <%= user.requested_tenant.name %></span>
+          <%= button_to "Approve campus", approve_campus_admin_user_path(user), method: :patch %>
+        </li>
+      <% end %>
+    </ul>
+  </section>
 
-<h2>Current users</h2>
+  <section>
+    <h2>Current users</h2>
 
-<ul id="user-list">
-  <% @users.each do |user| %>
-    <li>
-      <%= user.display_name %> (<%= user.role %>)
-      <%= link_to "Edit #{user.display_name}", edit_admin_user_path(user) unless user.admin? %>
-    </li>
-  <% end %>
-</ul>
+    <ul id="user-list" class="row-list">
+      <% @users.each do |user| %>
+        <li>
+          <span class="avatar" aria-hidden="true"><%= initials(user) %></span>
+          <span class="row-main"><%= user.display_name %> (<%= user.role %>)</span>
+          <%= link_to "Edit #{user.display_name}", edit_admin_user_path(user), class: "button button-secondary" unless user.admin? %>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+</div>

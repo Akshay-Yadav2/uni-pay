@@ -1,5 +1,9 @@
 <% content_for :title, "New campus event" %>
 
-<h1>Create a campus event</h1>
+<section class="focus-card wide">
+  <div class="focus-icon focus-icon-violet icon-calendar" aria-hidden="true"></div>
+  <h1>Create a campus event</h1>
+  <p>Students who scan the event QR code get credits in their wallet.</p>
 
-<%= render "form", event: @event %>
+  <%= render "form", event: @event %>
+</section>

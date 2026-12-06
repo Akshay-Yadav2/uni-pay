@@ -1,34 +1,44 @@
 <% content_for :title, "Open disputes" %>
 
-<h1>Open disputes</h1>
+<div class="page-head-row">
+  <div>
+    <h1>Open disputes</h1>
+    <p class="page-sub">Transfers students have reported. Review each one and reverse or reject it.</p>
+  </div>
+</div>
 
-<table id="open-disputes">
-  <thead>
-    <tr>
-      <th>Transfer</th>
-      <th>Sender</th>
-      <th>Recipient</th>
-      <th>Amount</th>
-      <th>Reason</th>
-      <th>Opened</th>
-      <th></th>
-    </tr>
-  </thead>
-  <tbody>
-    <% @disputes.each do |dispute| %>
+<section class="table-card">
+  <table id="open-disputes">
+    <thead>
       <tr>
-        <td><%= dispute.transfer.reference %></td>
-        <td><%= dispute.transfer.sender.email %></td>
-        <td><%= dispute.transfer.recipient.email %></td>
-        <td><%= dispute.transfer.amount %></td>
-        <td><%= dispute.reason %></td>
-        <td><%= dispute.created_at.strftime("%Y-%m-%d %H:%M") %></td>
-        <td><%= link_to "Review", admin_dispute_path(dispute) %></td>
+        <th>Transfer</th>
+        <th>Sender</th>
+        <th>Recipient</th>
+        <th class="num">Amount</th>
+        <th>Reason</th>
+        <th>Opened</th>
+        <th></th>
       </tr>
-    <% end %>
-  </tbody>
-</table>
+    </thead>
+    <tbody>
+      <% @disputes.each do |dispute| %>
+        <tr>
+          <td class="mono"><%= dispute.transfer.reference %></td>
+          <td><%= dispute.transfer.sender.email %></td>
+          <td><%= dispute.transfer.recipient.email %></td>
+          <td class="num"><%= dispute.transfer.amount %></td>
+          <td><%= dispute.reason %></td>
+          <td class="mono"><%= dispute.created_at.strftime("%Y-%m-%d %H:%M") %></td>
+          <td class="num"><%= link_to "Review", admin_dispute_path(dispute), class: "button button-secondary" %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
 
-<% if @disputes.empty? %>
-  <p>No open disputes</p>
-<% end %>
+  <% if @disputes.empty? %>
+    <div class="empty-state">
+      <div class="focus-icon focus-icon-success icon-check" aria-hidden="true"></div>
+      <p>No open disputes</p>
+    </div>
+  <% end %>
+</section>

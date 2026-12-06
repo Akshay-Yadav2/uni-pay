@@ -1,23 +1,33 @@
-<h2>Total income: <%= pluralize(report.total_income, "credit") %></h2>
-<p><%= pluralize(report.sales_count, "sale") %> from <%= report.start_date %> to <%= report.end_date %></p>
+<section class="stat-card metrics-summary">
+  <h2>Total income: <%= pluralize(report.total_income, "credit") %></h2>
+  <p class="page-sub"><%= pluralize(report.sales_count, "sale") %> from <%= report.start_date %> to <%= report.end_date %></p>
+</section>
 
 <% if report.empty? %>
-  <p>No sales data available.</p>
+  <section>
+    <p class="empty">No sales data available.</p>
+  </section>
 <% else %>
-  <%= render "daily_totals", report: report %>
+  <div class="split-grid">
+    <section class="table-card">
+      <%= render "daily_totals", report: report %>
+    </section>
 
-  <h2>Sales</h2>
-  <table>
-    <thead>
-      <tr>
-        <th>Time</th>
-        <th>Student</th>
-        <th>Amount</th>
-        <th>Reference</th>
-      </tr>
-    </thead>
-    <tbody>
-      <%= render partial: "sale", collection: report.recent_sales, locals: { time_zone: report.time_zone } %>
-    </tbody>
-  </table>
+    <section class="table-card">
+      <h2>Sales</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Student</th>
+            <th>Amount</th>
+            <th>Reference</th>
+          </tr>
+        </thead>
+        <tbody>
+          <%= render partial: "sale", collection: report.recent_sales, locals: { time_zone: report.time_zone } %>
+        </tbody>
+      </table>
+    </section>
+  </div>
 <% end %>

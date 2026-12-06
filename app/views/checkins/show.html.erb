@@ -1,14 +1,17 @@
 <% content_for :title, "Check in to #{@event.title}" %>
 
-<h1><%= @event.title %></h1>
-<p>Worth <%= @event.credit_amount %> credits</p>
+<section class="focus-card centered">
+  <div class="focus-icon focus-icon-lime icon-qr" aria-hidden="true"></div>
+  <h1><%= @event.title %></h1>
+  <p>Worth <%= @event.credit_amount %> credits</p>
 
-<% if !@event.open_to?(current_user) %>
-  <p>This event is only open to <%= @event.tenant.name %> students.</p>
-<% elsif @already_checked_in %>
-  <p>You already checked in to <%= @event.title %>.</p>
-<% elsif !@event.checkin_open? %>
-  <p>Check-in for <%= @event.title %> is closed.</p>
-<% else %>
-  <%= button_to "Claim credits", checkin_path(@event.checkin_token) %>
-<% end %>
+  <% if !@event.open_to?(current_user) %>
+    <p class="alert">This event is only open to <%= @event.tenant.name %> students.</p>
+  <% elsif @already_checked_in %>
+    <p class="notice">You already checked in to <%= @event.title %>.</p>
+  <% elsif !@event.checkin_open? %>
+    <p class="alert">Check-in for <%= @event.title %> is closed.</p>
+  <% else %>
+    <%= button_to "Claim credits", checkin_path(@event.checkin_token), class: "button-accent" %>
+  <% end %>
+</section>

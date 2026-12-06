@@ -1,18 +1,30 @@
 <% content_for :title, "Wallet of #{@wallet.user.display_name}" %>
 
-<h1><%= @wallet.user.display_name %></h1>
-<p><%= @wallet.user.email %></p>
-<p class="balance-amount"><%= @wallet.formatted_balance %></p>
+<header class="page-head">
+  <%= link_to admin_wallets_path, class: "back-link" do %><span class="visually-hidden">Go back</span><% end %>
+  <h1><%= @wallet.user.display_name %></h1>
+</header>
 
-<h2>Recent transactions</h2>
-<% if @recent_entries.empty? %>
-  <p>No transactions yet.</p>
-<% else %>
-  <table>
-    <tbody>
-      <%= render @recent_entries %>
-    </tbody>
-  </table>
-<% end %>
+<div class="page-grid">
+  <section class="list-section">
+    <div class="section-head">
+      <h2>Recent transactions</h2>
+    </div>
+    <% if @recent_entries.empty? %>
+      <p class="empty">No transactions yet.</p>
+    <% else %>
+      <table class="entries">
+        <tbody>
+          <%= render @recent_entries %>
+        </tbody>
+      </table>
+    <% end %>
+  </section>
 
-<%= link_to "Back to all wallets", admin_wallets_path %>
+  <aside class="pay-card">
+    <p class="pay-card-label"><%= @wallet.user.email %></p>
+    <p class="pay-card-balance balance-amount"><%= @wallet.formatted_balance %></p>
+  </aside>
+</div>
+
+<p><%= link_to "Back to all wallets", admin_wallets_path, class: "link-quiet" %></p>
