@@ -5,7 +5,7 @@ module Api
         recipient = if transfer_params[:recipient_id].present?
           User.sendable_by(current_user).find_by(id: transfer_params[:recipient_id])
         else
-          User.named_within_tenant(transfer_params[:recipient_name], current_user.tenant)
+          User.recipient_typed_by(current_user, transfer_params[:recipient_name])
         end
         transfer = Transfer.new(
           sender: current_user,

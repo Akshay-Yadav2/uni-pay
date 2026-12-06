@@ -14,7 +14,7 @@ class TransfersController < ApplicationController
   def create
     @transfer = build_transfer
 
-    return reject("We could not find that student in your school.") unless @transfer.recipient
+    return reject(missing_recipient_message) unless @transfer.recipient
     return reject("That transfer is not valid.") unless @transfer.valid?
     return reject(Transfer.daily_limit_message(current_user)) if @transfer.exceeds_daily_limit?
 
@@ -39,7 +39,16 @@ class TransfersController < ApplicationController
     if transfer_params[:recipient_id].present?
       User.sendable_by(current_user).find_by(id: transfer_params[:recipient_id])
     else
-      User.named_within_tenant(transfer_params[:recipient_name], current_user.tenant)
+      User.recipient_typed_by(current_user, transfer_params[:recipient_name])
+    end
+  end
+
+  def missing_recipient_message
+    if transfer_params[:recipient_id].blank? &&
+       User.recipients_named(current_user, transfer_params[:recipient_name]).count > 1
+      "More than one student is named that. Search and pick the right one from the list."
+    else
+      "We couldn't find that student. Search by name or NYU email and pick them from the list."
     end
   end
 
