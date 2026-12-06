@@ -52,21 +52,29 @@ class User < ApplicationRecord
     end
   end
 
-  # Looks a student up by display name, never crossing a tenant boundary.
-  def self.named_within_tenant(name, tenant)
-    return nil if name.blank?
-
-    active.where(tenant: tenant).find_by(name: name)
-  end
-
   # Everyone the sender is allowed to send credits to: same tenant, never the sender.
   scope :sendable_by, ->(sender) { active.where(tenant_id: sender.tenant_id).where.not(id: sender.id) }
 
-  # Sendable users whose name contains the search, ignoring case.
+  # Sendable users whose name or email contains the search, ignoring case.
   def self.recipients_for(sender, query)
     return none if query.blank?
 
-    sendable_by(sender).where("LOWER(name) LIKE ?", "%#{sanitize_sql_like(query.strip.downcase)}%").order(:name)
+    pattern = "%#{sanitize_sql_like(query.strip.downcase)}%"
+    sendable_by(sender).where("LOWER(name) LIKE :pattern OR LOWER(email) LIKE :pattern", pattern: pattern).order(:name)
+  end
+
+  # Sendable users whose full name or email is exactly what the sender typed, ignoring case and extra spaces.
+  def self.recipients_named(sender, typed)
+    typed = typed.to_s.squish.downcase
+    return none if typed.blank?
+
+    sendable_by(sender).where("LOWER(name) = :typed OR LOWER(email) = :typed", typed: typed)
+  end
+
+  # The one student the sender typed, or nil when nobody (or more than one student) matches.
+  def self.recipient_typed_by(sender, typed)
+    matches = recipients_named(sender, typed).limit(2).to_a
+    matches.first if matches.one?
   end
 
   def email_confirmed?

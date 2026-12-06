@@ -246,5 +246,40 @@ RSpec.describe User, type: :model do
     it "returns nobody for a blank search" do
       expect(User.recipients_for(sender, " ")).to be_empty
     end
+
+    it "finds users by their NYU email too" do
+      expect(User.recipients_for(sender, "AS23662@nyu.edu").map(&:name)).to eq([ "Abhigam Shah" ])
+    end
+  end
+
+  describe ".recipient_typed_by" do
+    let(:tenant) { Tenant.create!(name: "NYU Tandon") }
+    let(:sender) { User.create!(name: "Jayant Katiyar", email: "jk7425@nyu.edu", password: "password123", tenant: tenant) }
+    let!(:abhigam) { User.create!(name: "Abhigam Shah", email: "as23662@nyu.edu", password: "password123", tenant: tenant) }
+
+    it "matches the full name ignoring case and extra spaces" do
+      expect(User.recipient_typed_by(sender, "  abhigam   SHAH ")).to eq(abhigam)
+    end
+
+    it "matches the NYU email ignoring case" do
+      expect(User.recipient_typed_by(sender, "AS23662@NYU.EDU")).to eq(abhigam)
+    end
+
+    it "does not match part of a name" do
+      expect(User.recipient_typed_by(sender, "Abhigam")).to be_nil
+    end
+
+    it "returns nobody when two students share the typed name" do
+      User.create!(name: "Abhigam Shah", email: "abhigam.two@nyu.edu", password: "password123", tenant: tenant)
+
+      expect(User.recipient_typed_by(sender, "Abhigam Shah")).to be_nil
+    end
+
+    it "never matches the sender or a student on another campus" do
+      User.create!(name: "Hena Patel", email: "hena@nyu.edu", password: "password123", tenant: Tenant.create!(name: "NYU Stern"))
+
+      expect(User.recipient_typed_by(sender, "jk7425@nyu.edu")).to be_nil
+      expect(User.recipient_typed_by(sender, "Hena Patel")).to be_nil
+    end
   end
 end

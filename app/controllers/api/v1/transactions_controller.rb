@@ -55,7 +55,7 @@ module Api
         if transaction_params[:recipient_id].present?
           recipients.find_by(id: transaction_params[:recipient_id])
         elsif transaction_params[:recipient_name].present?
-          recipients.find_by(name: transaction_params[:recipient_name])
+          User.recipient_typed_by(current_user, transaction_params[:recipient_name])
         end
       end
 

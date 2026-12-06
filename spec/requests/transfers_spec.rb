@@ -102,7 +102,37 @@ RSpec.describe "Transfers", type: :request do
       post transfers_path, params: { transfer: { recipient_name: "Nobody At All", amount: 120 } }
 
       expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.body).to include("We couldn&#39;t find that student. Search by name or NYU email and pick them from the list.")
       expect(Transfer.count).to eq(0)
+    end
+
+    it "finds a typed recipient in lowercase" do
+      post transfers_path, params: { transfer: { recipient_name: "hena patel", amount: 20 } }
+
+      expect(Transfer.last).to have_attributes(recipient: recipient, status: "completed")
+    end
+
+    it "finds a typed recipient by NYU email" do
+      post transfers_path, params: { transfer: { recipient_name: "Hena@NYU.edu", amount: 20 } }
+
+      expect(Transfer.last).to have_attributes(recipient: recipient, status: "completed")
+    end
+
+    it "asks the sender to pick from the list when two students share the typed name" do
+      User.create!(name: "Hena Patel", email: "hena.two@nyu.edu", password: "password123", tenant: tenant)
+
+      post transfers_path, params: { transfer: { recipient_name: "Hena Patel", amount: 20 } }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("More than one student is named that. Search and pick the right one from the list.")
+      expect(Transfer.count).to eq(0)
+    end
+
+    it "searches by NYU email" do
+      get new_transfer_path, params: { query: "hena@nyu.edu" }
+
+      expect(response.body).to include("Hena Patel")
+      expect(response.body).not_to include("No NYU Pay users match")
     end
 
     it "rejects a transfer beyond the configured daily allowance" do
