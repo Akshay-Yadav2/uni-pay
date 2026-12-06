@@ -1,17 +1,27 @@
 <% content_for :title, "PayDrop" %>
+<% content_for :head do %><%= javascript_include_tag "paydrop", defer: true %><% end %>
 
-<section class="focus-card wide dark-card paydrop-card centered">
+<section class="focus-card wide dark-card paydrop-card centered" data-paydrop
+         data-location-url="<%= location_paydrop_path %>" data-refresh-url="<%= paydrop_path %>">
   <div class="paydrop-radar" aria-hidden="true"><span class="paydrop-core"></span></div>
   <span class="chip chip-gold">VIP only</span>
   <h1>PayDrop</h1>
   <p>Pay back the friend standing next to you without looking up their email.</p>
 
-  <% if @incoming %>
-    <div class="paydrop-incoming">
-      <p><%= @incoming.sender.display_name %> wants to send you <%= @incoming.amount %> credits. Show them this code:</p>
-      <p class="big-code" id="paydrop-code"><%= @incoming.code %></p>
-    </div>
-  <% end %>
+  <%# paydrop.js shares this phone's location while the page is open and keeps the two
+      sections below up to date, so friends nearby and incoming codes appear by themselves. %>
+  <p class="paydrop-status" data-paydrop-status role="status" aria-live="polite">
+    Both of you need PayDrop open, with location allowed, to find each other.
+  </p>
+
+  <div id="paydrop-incoming-slot" aria-live="polite">
+    <% if @incoming %>
+      <div class="paydrop-incoming">
+        <p><%= @incoming.sender.display_name %> wants to send you <%= @incoming.amount %> credits. Show them this code:</p>
+        <p class="big-code" id="paydrop-code"><%= @incoming.code %></p>
+      </div>
+    <% end %>
+  </div>
 
   <% if current_user.vip? %>
     <% if @paydrop_request.errors.any? %>
