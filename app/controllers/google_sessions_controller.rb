@@ -21,6 +21,7 @@ class GoogleSessionsController < ApplicationController
     if user
       session[:user_id] = user.id
       AuditLog.record!("auth.login", user: user, changes: { "provider" => "google" })
+      user.claim_welcome_credits!
       notice = user.campus_approval_pending? ? "Your campus request is pending approval." : "Signed in with Google."
       redirect_to dashboard_path, notice: notice
     else

@@ -111,6 +111,23 @@ class User < ApplicationRecord
     wallet || create_wallet!(balance: 0)
   end
 
+  # Pays the one-time welcome bonus the first time the student signs in. Safe to call on every
+  # login: the wallet row is locked and the bonus is only paid if the wallet has never had one.
+  # The amount is config.x.welcome_credits (100; 0 in tests).
+  def claim_welcome_credits!
+    credits = Rails.configuration.x.welcome_credits.to_i
+    return unless credits.positive?
+
+    account = wallet!
+    account.with_lock do
+      next if account.ledger_entries.exists?(entry_type: "welcome_bonus")
+
+      account.ledger_entries.create!(amount: credits, description: "Welcome bonus", entry_type: "welcome_bonus")
+      account.update!(balance: account.balance + credits)
+      AuditLog.record!("wallet.welcome_bonus", user: self, record: account, changes: { "credits" => credits })
+    end
+  end
+
   def phone_verified?
     phone_number.present? && phone_verified_at.present?
   end

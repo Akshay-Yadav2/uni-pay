@@ -34,6 +34,7 @@ class IdCardFaceAuthentication
 
     challenge[:used] = true
     session[:user_id] = card[:user_id]
+    User.find_by(id: card[:user_id])&.claim_welcome_credits!
     record_audit(outcome: "success", user_id: card[:user_id], provider_reference: card[:provider_reference])
     Result.new(success?: true, message: "Signed in successfully.")
   end
