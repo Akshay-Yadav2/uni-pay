@@ -29,6 +29,9 @@ module Api
           }, status: :created
         when :already_checked_in
           render_api_error("You already checked in to #{@event.title}.", status: :conflict, code: "already_checked_in")
+        when :not_started
+          render_api_error("Check-in for #{@event.title} has not started yet.", status: :unprocessable_content,
+                                                                                 code: "checkin_not_started")
         when :closed
           render_api_error("Check-in for #{@event.title} is closed.", status: :unprocessable_content, code: "checkin_closed")
         when :other_tenant

@@ -54,16 +54,10 @@ Rails.application.routes.draw do
     end
   end
 
-  # Set the home page to target the Courses index view
   root "dashboards#show"
   get "dashboard", to: "dashboards#show", as: :dashboard
   get "signup", to: "registrations#new", as: :signup
   post "signup", to: "registrations#create"
-
-  # Standard full RESTful routes generated for the resources
-  resources :courses
-  resources :students
-  resources :enrollments
 
   # Sign in / sign out
   get "login", to: "sessions#new", as: :login
@@ -171,7 +165,4 @@ Rails.application.routes.draw do
   resources :paydrop_requests, only: [ :create, :show ] do
     post "confirm", on: :member
   end
-
-  # Instructor routes
-  resources :instructors, only: [ :index, :show ]
 end

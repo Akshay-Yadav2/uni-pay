@@ -9,6 +9,8 @@
     <p class="alert">This event is only open to <%= @event.tenant.name %> students.</p>
   <% elsif @already_checked_in %>
     <p class="notice">You already checked in to <%= @event.title %>.</p>
+  <% elsif !@event.checkin_started? %>
+    <p class="alert">Check-in for <%= @event.title %> opens <%= checkin_opens_text(@event) %>.</p>
   <% elsif !@event.checkin_open? %>
     <p class="alert">Check-in for <%= @event.title %> is closed.</p>
   <% else %>

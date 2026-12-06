@@ -16,12 +16,13 @@ class CheckinsController < ApplicationController
   private
 
   def checkin_flash(result)
-    {
-      checked_in: { notice: "You earned #{@event.credit_amount} credits for #{@event.title}!" },
-      other_tenant: { alert: "This event is only open to #{@event.tenant&.name} students." },
-      already_checked_in: { alert: "You already checked in to #{@event.title}." },
-      closed: { alert: "Check-in for #{@event.title} is closed." }
-    }.fetch(result)
+    case result
+    when :checked_in then { notice: "You earned #{@event.credit_amount} credits for #{@event.title}!" }
+    when :other_tenant then { alert: "This event is only open to #{@event.tenant&.name} students." }
+    when :already_checked_in then { alert: "You already checked in to #{@event.title}." }
+    when :not_started then { alert: "Check-in for #{@event.title} opens #{helpers.checkin_opens_text(@event)}." }
+    else { alert: "Check-in for #{@event.title} is closed." }
+    end
   end
 
   def find_event
