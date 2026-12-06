@@ -1,5 +1,7 @@
 <% content_for :title, @event.title %>
 
+<p><%= link_to "All campus events", events_path, class: "link-quiet" %></p>
+
 <div class="split-grid event-grid">
   <section class="event-details">
     <span class="chip chip-gold">+<%= @event.credit_amount %> cr</span>

@@ -1,6 +1,11 @@
 class EventsController < ApplicationController
   include OrganizerOnly
 
+  # GET /events
+  def index
+    @events = Event.where(tenant: current_user.tenant).order(event_date: :desc)
+  end
+
   # GET /events/new
   def new
     @event = Event.new

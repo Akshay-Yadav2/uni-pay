@@ -67,6 +67,36 @@
     <% end %>
   </section>
 
+  <% if @recent_transfers.any? %>
+    <section id="recent-transfers" class="list-section">
+      <div class="section-head">
+        <h2>Recent transfers</h2>
+      </div>
+      <p class="fine">Sent to the wrong person or the wrong amount? Report it and a moderator will review it.</p>
+      <ul class="row-list">
+        <% @recent_transfers.each do |transfer| %>
+          <li>
+            <span class="row-main">
+              <span class="row-title">
+                <% if transfer.sender_id == current_user.id %>
+                  <%= transfer.amount %> cr to <%= transfer.recipient.display_name %>
+                <% else %>
+                  <%= transfer.amount %> cr from <%= transfer.sender.display_name %>
+                <% end %>
+              </span>
+              <span class="row-meta"><%= transfer.reference %> · <%= transfer.created_at.strftime("%b %-d") %></span>
+            </span>
+            <% if transfer.disputes.any?(&:open?) %>
+              <span class="chip">Dispute open</span>
+            <% else %>
+              <%= link_to "Report a problem", new_transfer_dispute_path(transfer), class: "button button-secondary" %>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
+
   <section class="list-section">
     <div class="section-head">
       <h2>Spend your credits</h2>

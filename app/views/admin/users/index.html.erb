@@ -30,7 +30,10 @@
         <li>
           <span class="avatar" aria-hidden="true"><%= initials(user) %></span>
           <span class="row-main"><%= user.display_name %> (<%= user.role %>)</span>
-          <%= link_to "Edit #{user.display_name}", edit_admin_user_path(user), class: "button button-secondary" unless user.admin? %>
+          <span class="row-actions">
+            <%= link_to "Wallet", admin_wallet_path(user.wallet), class: "button button-secondary", aria: { label: "View #{user.display_name}'s wallet" } if user.wallet %>
+            <%= link_to "Edit #{user.display_name}", edit_admin_user_path(user), class: "button button-secondary" unless user.admin? %>
+          </span>
         </li>
       <% end %>
     </ul>
