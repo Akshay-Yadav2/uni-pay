@@ -183,10 +183,24 @@ All test accounts use the password `password123`.
 - `organizer@nyu.edu` - Event organizer.
 - `merchant@nyu.edu` - Campus cafe merchant.
 - `moderator@nyu.edu` - Moderator.
-- `admin@nyu.edu` - Administrator.
+- `admin@nyu.edu` - Administrator for NYU Tandon.
+- `admin.cas@nyu.edu` - Administrator for NYU CAS.
+- `admin.stern@nyu.edu` - Administrator for NYU Stern.
+- `admin.abudhabi@nyu.edu` - Administrator for NYU Abu Dhabi.
 
-These accounts are only seeded in the development environment.
-They are not available in production.
+Admins approve sign-ups only for their own campus, so each campus
+has its own admin.
+
+These accounts are seeded in development and test. Production leaves
+them out unless the `SEED_DEMO_DATA` config var is `true`, which we
+set on Heroku for the class demo:
+
+```bash
+heroku config:set SEED_DEMO_DATA=true
+```
+
+Heroku seeds the database on every release (`db:migrate && db:seed`),
+and the data lives in Heroku Postgres, so it survives restarts.
 
 Real users must create their own accounts using an NYU
 email address or Google.

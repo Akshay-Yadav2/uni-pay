@@ -6,11 +6,11 @@ tandon.update!(sms_verification_threshold: 300, time_zone: "America/New_York")
 
 cafe = Merchant.find_or_create_by!(name: "Tandon Cafe", tenant: tandon)
 
-demo_user = lambda do |email, name, role: "student", tier: "free", balance: 0, merchant: nil|
+demo_user = lambda do |email, name, role: "student", tier: "free", balance: 0, merchant: nil, tenant: tandon|
   user = User.find_or_initialize_by(email: email)
   if user.new_record?
     user.assign_attributes(name: name, password: "password123", role: role, tier: tier,
-                           tenant: tandon, merchant: merchant)
+                           tenant: tenant, merchant: merchant)
     user.save!
     user.create_wallet!(balance: balance)
   end
@@ -24,6 +24,13 @@ demo_user.call("organizer@nyu.edu",    "Olivia Organizer", role: "organizer")
 demo_user.call("merchant@nyu.edu",     "Marco Merchant", role: "merchant", merchant: cafe)
 demo_user.call("moderator@nyu.edu",    "Mia Moderator",  role: "moderator")
 demo_user.call("admin@nyu.edu",        "Ada Admin",      role: "admin")
+
+# Admins only approve sign-ups for their own campus, so every other campus needs one too.
+{ "NYU CAS"       => [ "admin.cas@nyu.edu",      "Casey CAS Admin" ],
+  "NYU Stern"     => [ "admin.stern@nyu.edu",    "Sam Stern Admin" ],
+  "NYU Abu Dhabi" => [ "admin.abudhabi@nyu.edu", "Amira Abu Dhabi Admin" ] }.each do |campus, (email, name)|
+  demo_user.call(email, name, role: "admin", tenant: Tenant.find_by!(name: campus))
+end
 
 # A few past wallet entries so the history page has something to show.
 if vip.wallet.ledger_entries.none?
@@ -61,4 +68,5 @@ end
 RedemptionToken.create!(user: free, amount: 20) unless RedemptionToken.exists?(user: free, status: "unused")
 
 puts "Demo data ready: log in as vip.student@nyu.edu, free.student@nyu.edu, organizer@nyu.edu, " \
-     "merchant@nyu.edu, moderator@nyu.edu or admin@nyu.edu with password123" unless Rails.env.test?
+     "merchant@nyu.edu, moderator@nyu.edu, admin@nyu.edu or a campus admin " \
+     "(admin.cas@, admin.stern@, admin.abudhabi@nyu.edu) with password123" unless Rails.env.test?

@@ -13,4 +13,5 @@
 end
 
 # Demo accounts, credits and sample data for development and the class demo.
-load Rails.root.join("db/seeds/demo.rb") unless Rails.env.production?
+# Production leaves them out unless SEED_DEMO_DATA=true (set on Heroku for the class demo).
+load Rails.root.join("db/seeds/demo.rb") if !Rails.env.production? || ENV["SEED_DEMO_DATA"] == "true"
