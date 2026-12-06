@@ -50,4 +50,8 @@ Rails.application.configure do
 
   # Raise error when a before_action's only/except options reference missing actions.
   config.action_controller.raise_on_missing_callback_actions = true
+
+  # Most tests check exact balances after signing in, so the welcome bonus is off here.
+  # The welcome credit specs and @welcome_credits scenarios turn it back on.
+  config.x.welcome_credits = 0
 end

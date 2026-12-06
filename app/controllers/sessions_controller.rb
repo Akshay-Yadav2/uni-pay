@@ -19,6 +19,7 @@ class SessionsController < ApplicationController
       reset_session
       session[:user_id] = user.id
       AuditLog.record!("auth.login", user: user)
+      user.claim_welcome_credits!
       notice = user.campus_approval_pending? ? "Your campus request is pending approval." : "Signed in successfully."
       redirect_to "/dashboard", notice: notice
     else

@@ -48,6 +48,7 @@ module Api
         end
 
         AuditLog.record!("auth.login", user: user)
+        user.claim_welcome_credits!
         [ :ok, user ]
       end
 

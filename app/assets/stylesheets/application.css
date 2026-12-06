@@ -662,7 +662,8 @@ table.entries tr.ledger-entry::before {
 .entry-amount { grid-area: amount; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
 tr.ledger-entry[data-direction="in"] .entry-amount { color: var(--success); }
 table.entries tr.ledger-entry[data-direction="in"]::before { background-color: var(--success-soft); background-image: var(--icon-in); }
-table.entries tr.ledger-entry[data-kind="event_credit"]::before { background-color: var(--lime); background-image: var(--icon-gift); }
+table.entries tr.ledger-entry[data-kind="event_credit"]::before,
+table.entries tr.ledger-entry[data-kind="welcome_bonus"]::before { background-color: var(--lime); background-image: var(--icon-gift); }
 table.entries tr.ledger-entry[data-kind="reversal"]::before { background-image: var(--icon-undo); }
 table.entries tr.ledger-entry[data-kind="redemption"]::before { background-color: #dcefff; background-image: var(--icon-bag); }
 table.entries tr.ledger-entry[data-kind="vip_upgrade"]::before { background-color: var(--lime); background-image: var(--icon-star); }

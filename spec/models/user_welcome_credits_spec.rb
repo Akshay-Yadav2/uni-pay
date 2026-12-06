@@ -1,6 +1,11 @@
 require "rails_helper"
+require Rails.root.join("spec/support/welcome_credits_helper")
 
 RSpec.describe User, "#claim_welcome_credits!" do
+  include WelcomeCreditsHelper
+
+  around { |example| with_welcome_credits { example.run } }
+
   let(:tenant) { Tenant.create!(name: "NYU Tandon") }
   let(:student) { User.create!(name: "Ana Lopez", email: "al1234@nyu.edu", password: "password123", tenant: tenant) }
 
@@ -38,6 +43,18 @@ RSpec.describe User, "#claim_welcome_credits!" do
     student.claim_welcome_credits!
 
     expect(AuditLog.find_by!(event: "wallet.welcome_bonus", user: student).audited_changes).to eq("credits" => 100)
+  end
+
+  it "pays nothing when the bonus is turned off" do
+    with_welcome_credits(0) { student.claim_welcome_credits! }
+
+    expect(student.reload.wallet).to be_nil
+  end
+
+  it "pays whatever amount is configured" do
+    with_welcome_credits(250) { student.claim_welcome_credits! }
+
+    expect(student.wallet.balance).to eq(250)
   end
 
   it "counts the bonus as received credits in the history filter" do

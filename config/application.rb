@@ -23,5 +23,8 @@ module Paydrop
     #
     # config.time_zone = "Central Time (US & Canada)"
     # config.eager_load_paths << Rails.root.join("extras")
+
+    # Credits every student gets the first time they sign in (see User#claim_welcome_credits!).
+    config.x.welcome_credits = 100
   end
 end

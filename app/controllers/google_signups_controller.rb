@@ -19,6 +19,7 @@ class GoogleSignupsController < ApplicationController
     if registration.save
       reset_session
       session[:user_id] = @user.id
+      @user.claim_welcome_credits!
       redirect_to dashboard_path, notice: "Account created. Your campus request is pending approval."
     else
       @tenants = Tenant.order(:name)

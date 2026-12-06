@@ -1,7 +1,12 @@
 require "rails_helper"
+require Rails.root.join("spec/support/welcome_credits_helper")
 
 # Every student gets 100 credits the first time they sign in, however they sign in.
 RSpec.describe "Welcome credits on first login", type: :request do
+  include WelcomeCreditsHelper
+
+  around { |example| with_welcome_credits { example.run } }
+
   let!(:tandon) { Tenant.create!(name: "NYU Tandon") }
   let(:password) { "Password123!" }
   let!(:student) { User.create!(name: "Ana Lopez", email: "al1234@nyu.edu", password: password, tenant: tandon) }
@@ -37,7 +42,7 @@ RSpec.describe "Welcome credits on first login", type: :request do
 
     it "shows the bonus on the wallet history page" do
       log_in
-      get "/transactions"
+      get "/wallet/transactions"
 
       expect(response.body).to include("Welcome bonus")
     end
