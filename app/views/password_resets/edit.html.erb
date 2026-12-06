@@ -1,6 +1,7 @@
 <% content_for :title, "Set new password" %>
 
 <h1>Set a new password</h1>
+<p class="auth-intro">Choose a password you don't use anywhere else.</p>
 
 <% if @user&.errors&.any? %>
   <div class="profile-errors" role="alert"><%= @user.errors.full_messages.to_sentence %></div>

@@ -2,7 +2,7 @@
 
 <h1>Finish signing up</h1>
 
-<p>Google confirmed your NYU account. Pick your campus to create your NYU Pay account.</p>
+<p class="auth-intro">Google confirmed your NYU account. Pick your campus to create your NYU Pay account.</p>
 
 <% if @user.errors.any? %>
   <div id="signup-errors" class="errors" role="alert">
@@ -28,7 +28,7 @@
     <%= form.label :tenant_id, "Campus" %>
     <%= form.collection_select :tenant_id, @tenants, :id, :name,
                                { include_blank: "Select a campus", selected: params[:tenant_id] } %>
-    <p>An administrator from this campus must approve your account before you can use it.</p>
+    <p class="auth-field-hint">An administrator from this campus must approve your account before you can use it.</p>
   </div>
 
   <%= form.submit "Create account" %>
