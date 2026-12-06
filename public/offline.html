@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#57068c">
+  <title>You're offline · NYU Pay</title>
+  <link rel="icon" href="/icons/icon-192.png" type="image/png">
+  <style>
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #f5f2f8; color: #140a1f;
+           font-family: "Inter", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif; }
+    main { max-width: 360px; padding: 32px; text-align: center; }
+    img { width: 72px; height: 72px; border-radius: 18px; }
+    h1 { font-size: 24px; margin: 20px 0 8px; }
+    p { color: #6f6680; line-height: 1.5; margin: 0 0 24px; }
+    button { font: inherit; font-weight: 600; border: 0; border-radius: 999px; padding: 12px 24px;
+             background: #57068c; color: #fff; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <main>
+    <img src="/icons/icon-192.png" alt="">
+    <h1>You're offline</h1>
+    <p>NYU Pay needs a connection to show your balance and send credits. Check your connection and try again.</p>
+    <button type="button" onclick="location.reload()">Try again</button>
+  </main>
+</body>
+</html>

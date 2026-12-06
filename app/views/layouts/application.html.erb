@@ -15,7 +15,13 @@
     <link rel="icon" href="/favicon.ico" sizes="any">
     <link rel="icon" href="/icon.png" type="image/png">
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="/icon.png">
+
+    <%# Installable app (PWA) %>
+    <link rel="manifest" href="<%= pwa_manifest_path(format: :json) %>">
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-title" content="NYU Pay">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <%= javascript_include_tag "pwa", defer: true %>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -62,6 +68,7 @@
         <% end %>
 
         <div class="nav-right">
+          <%= render "layouts/install_button" %>
           <% if current_user.wallet && !current_user.campus_approval_pending? %>
             <%= link_to "#{number_with_delimiter(current_user.wallet.balance)} cr", wallet_path, class: "nav-balance", aria: { label: "Wallet balance" } %>
           <% end %>
@@ -81,6 +88,7 @@
       </main>
     <% else %>
       <main class="auth-page">
+        <div class="auth-install"><%= render "layouts/install_button" %></div>
         <aside class="auth-hero">
           <%= render "layouts/brand" %>
           <p class="auth-headline">Your campus wallet is <em>waiting.</em></p>

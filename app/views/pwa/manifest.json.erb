@@ -1,22 +1,24 @@
 {
-  "name": "Paydrop",
-  "icons": [
-    {
-      "src": "/icon.png",
-      "type": "image/png",
-      "sizes": "512x512"
-    },
-    {
-      "src": "/icon.png",
-      "type": "image/png",
-      "sizes": "512x512",
-      "purpose": "maskable"
-    }
-  ],
+  "id": "/",
+  "name": "NYU Pay",
+  "short_name": "NYU Pay",
+  "description": "Your NYU campus wallet: earn credits at events, pay friends back and spend across every NYU campus.",
+  "lang": "en",
   "start_url": "/",
-  "display": "standalone",
   "scope": "/",
-  "description": "Paydrop.",
-  "theme_color": "red",
-  "background_color": "red"
+  "display": "standalone",
+  "orientation": "portrait",
+  "categories": ["finance", "education"],
+  "theme_color": "#57068c",
+  "background_color": "#57068c",
+  "icons": [
+    { "src": "/icons/icon-192.png", "type": "image/png", "sizes": "192x192", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "type": "image/png", "sizes": "512x512", "purpose": "any" },
+    { "src": "/icons/icon-maskable-512.png", "type": "image/png", "sizes": "512x512", "purpose": "maskable" },
+    { "src": "/icons/icon.svg", "type": "image/svg+xml", "sizes": "any", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "Wallet", "url": "/wallet", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Campus marketplace", "url": "/marketplace_items", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
+  ]
 }
