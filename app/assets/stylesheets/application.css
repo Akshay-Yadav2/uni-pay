@@ -1146,6 +1146,7 @@ progress.meter.meter-light::-moz-progress-bar { background: var(--violet-700); }
 .paydrop-card .recipient-option input[type="radio"]:checked + label { background: rgba(200, 241, 105, 0.15); border-color: var(--lime); }
 .paydrop-card .amount-field input { background: #ffffff; }
 .paydrop-card #paydrop-nearby > p { color: rgba(255, 255, 255, 0.7); text-align: center; }
+.paydrop-card .paydrop-status { margin: 4px auto 16px; max-width: 420px; font-size: 14px; color: var(--violet-300); }
 .paydrop-radar {
   position: relative; width: 200px; height: 200px; margin: 0 auto 18px;
   border-radius: 50%;

@@ -1,0 +1,33 @@
+@javascript
+Feature: PayDrop finds friends nearby by sharing location
+  As an NYU Pay student with PayDrop open
+  I want my phone to share where I am
+  So that a VIP friend standing next to me can find me and send me credits
+
+  Background:
+    Given the following NYU Pay users exist:
+      | name         | email          | role    | tier | balance |
+      | Akshay Yadav | ay3417@nyu.edu | student | vip  | 200     |
+      | Maya Rao     | mr1234@nyu.edu | student | free | 50      |
+
+  # Happy path
+  Scenario: Two students with PayDrop open find each other and complete a PayDrop
+    Given "mr1234@nyu.edu" has PayDrop open on their phone
+    And "ay3417@nyu.edu" has PayDrop open on their phone 5 meters away
+    Then "ay3417@nyu.edu" should see "Maya Rao" in their PayDrop nearby list
+    When "ay3417@nyu.edu" sends 25 credits to "Maya Rao" with PayDrop
+    Then "mr1234@nyu.edu" should see a PayDrop code on their phone without reloading
+    When "ay3417@nyu.edu" confirms the PayDrop with that code
+    Then "ay3417@nyu.edu" should see "Sent 25 credits to Maya Rao" on their phone
+    And the NYU Pay balance of "mr1234@nyu.edu" should be 75 credits
+
+  # Sad path
+  Scenario: A student across the room is not listed
+    Given "mr1234@nyu.edu" has PayDrop open on their phone
+    And "ay3417@nyu.edu" has PayDrop open on their phone 40 meters away
+    Then "ay3417@nyu.edu" should not see "Maya Rao" in their PayDrop nearby list
+
+  # Sad path
+  Scenario: A student who blocks location is told how to turn it on
+    Given "ay3417@nyu.edu" has PayDrop open on their phone with location blocked
+    Then "ay3417@nyu.edu" should see "Location is blocked for NYU Pay" on their phone
