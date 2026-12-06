@@ -5,8 +5,9 @@ It allows students to send, earn and spend campus credits.
 Students can earn credits by attending campus events and
 redeem them through the marketplace.
 
-The application is mobile-friendly. It can also be added
-to a phone's home screen.
+The application is mobile-friendly. It can also be installed
+as an app on a phone or computer with the **Install app**
+button (see [Install the App](#install-the-app)).
 
 We developed this project as Team G2 for the CS-GY 6063
 Software Engineering course (Fall 2026).
@@ -18,17 +19,20 @@ Live Application: https://nyu-pay.vercel.app · [![CI](https://github.com/NYU-CS
 ### Students
 
 - Sign up using an NYU email address or Google.
+- Get 100 welcome credits the first time they log in.
 - Log in and manage personal profiles.
 - View wallet balance and transaction history.
 - Send credits to other students.
 - Filter previous transactions.
 - Send credits to nearby students using PayDrop (VIP).
+  See [Using PayDrop](#using-paydrop).
 - Earn credits by scanning event QR codes.
 - Browse marketplace rewards based on membership tier.
 - Redeem rewards using available credits.
 - Upgrade to NYU Violet VIP using 200 credits or $1.99.
 - Verify high-value transfers through SMS.
 - Receive payment receipts through email.
+- Install NYU Pay as an app on a phone or computer.
 
 Free plan users are charged a 2% transfer fee.
 Daily transfer limits depend on the membership plan.
@@ -51,7 +55,8 @@ We used the following technologies to build and test NYU Pay.
 
 - Ruby 3.4.9 as the programming language.
 - Ruby on Rails as the application framework.
-- SQLite 3 for database management.
+- SQLite 3 for development and tests, and PostgreSQL
+  (Heroku Postgres) in production.
 - Google OAuth for Google sign-in.
 - Stripe for card payments.
 - Twilio for SMS and phone verification.
@@ -76,7 +81,9 @@ of the application.
   payments and the UI redesign.
 
 - **Vansh Mehta:** Developed the marketplace catalog,
-  reward redemption and marketplace item creation.
+  reward redemption and marketplace item creation. Also
+  added campus admins for every campus, welcome credits,
+  the installable app (PWA) and PayDrop location sharing.
 
 - **Abhigam Shah:** Worked on POS payments, payment
   receipts, ID card authentication and PayDrop designs.
@@ -190,6 +197,9 @@ All test accounts use the password `password123`.
 
 Admins approve sign-ups only for their own campus, so each campus
 has its own admin.
+
+Every account gets 100 welcome credits the first time it logs in,
+so the balances above go up by 100 after the first login.
 
 These accounts are seeded in development and test. Production leaves
 them out unless the `SEED_DEMO_DATA` config var is `true`, which we
@@ -324,6 +334,11 @@ This helps us verify the expected behavior of the application.
 bundle exec cucumber
 ```
 
+Scenarios tagged `@javascript` run in headless Google Chrome,
+so the page's JavaScript runs too. PayDrop's location sharing
+is tested this way, with each student's GPS position faked.
+These scenarios need Google Chrome installed.
+
 ### RuboCop
 
 We use RuboCop to maintain consistent coding standards.
@@ -342,6 +357,13 @@ bin/brakeman
 
 Our tests use fake gateways for Stripe, Twilio and SendGrid.
 No external API keys are required to run these tests.
+
+Welcome credits are turned off in the test environment
+(`config.x.welcome_credits = 0`), because most tests check
+exact balances after logging in. Tests for welcome credits
+turn them back on with `with_welcome_credits` in RSpec or
+the `@welcome_credits` tag in Cucumber. The amount for every
+other environment is set in `config/application.rb`.
 
 GitHub Actions runs these checks on every pull request.
 We also run the tests locally before pushing changes.
@@ -431,14 +453,66 @@ Copy the webhook signing secret into
 
 Redeploy the application after updating the configuration.
 
-## Install on Your Phone
+## Install the App
 
-NYU Pay can also be used directly from a mobile device.
+NYU Pay is a Progressive Web App (PWA), so it can be
+installed like a native app. Use the **Install app** button
+at the top right of any page.
 
-1. Open the live application in Safari or Chrome.
-2. Open the browser's share or menu options.
-3. Select **Add to Home Screen**.
-4. Launch NYU Pay from your phone's home screen.
+- **Chrome or Edge on a computer, or Chrome on Android:**
+  click **Install app**, then **Install**. NYU Pay opens in
+  its own window. On a Mac it is saved in your home
+  folder under **Applications → Chrome Apps**, and it also
+  appears in Launchpad and Spotlight.
+- **iPhone or iPad:** tap **Install app** to see the steps.
+  Tap **Share**, then **Add to Home Screen**.
+- **Safari on a Mac:** choose **File → Add to Dock**.
+
+The button is hidden once NYU Pay is installed, and in
+browsers that can't install apps, such as Firefox.
+
+To uninstall from Chrome, open NYU Pay, click the **⋮** menu
+and choose **Uninstall NYU Pay**, or remove it at
+`chrome://apps`.
+
+If the connection drops, the app shows an offline page.
+Wallet pages and API responses are never saved on the
+device, so balances are always up to date.
+
+The manifest and service worker are in `app/views/pwa/`,
+the install button in `app/views/layouts/_install_button.html.erb`
+and `app/assets/javascripts/pwa.js`, and the icons in
+`public/icons/`.
+
+## Using PayDrop
+
+PayDrop lets a VIP student send credits to a friend standing
+next to them, without looking up the friend's email.
+
+1. Both students open **PayDrop** at the same time.
+2. Both allow location when the browser asks.
+3. Within a few seconds, each appears in the other's
+   **nearby** list.
+4. The VIP picks the friend, enters an amount and taps
+   **Send with PayDrop**.
+5. A 6-digit code appears on the friend's screen. The
+   friend reads it out and the VIP enters it.
+6. The credits are sent. PayDrops over 100 credits also
+   need an SMS code.
+
+Things to know:
+
+- Only VIP students can send, but any student can receive.
+- Students count as nearby within 15 meters
+  (`PaydropPresence::RADIUS_METERS`). Indoors, phone GPS
+  can be less accurate, so try near a window if friends
+  don't see each other.
+- While PayDrop is open, the page shares the phone's location
+  every 15 seconds and refreshes the nearby list every 5
+  seconds. It stops when the page is closed or in the
+  background.
+- Location only works over `https://` or on `localhost`.
+- If location is blocked, the page explains how to allow it.
 
 ## About the Project
 
