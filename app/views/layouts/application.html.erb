@@ -38,13 +38,17 @@
           <%= nav_tab :account, profile_path %>
         </div>
 
-        <% if current_user.admin? || current_user.dispute_staff? || current_user.merchant_staff? %>
+        <% if current_user.admin? || current_user.dispute_staff? || current_user.merchant_staff? || current_user.event_organizer? %>
           <div class="staff-links">
             <% if current_user.admin? %>
               <%= link_to "Manage Tenants", admin_tenants_path %>
               <%= link_to "Manage users", admin_users_path %>
               <%= link_to "System parameters", edit_admin_system_parameters_path %>
               <%= link_to "Audit Log", admin_audit_logs_path %>
+              <%= link_to "Wallets", admin_wallets_path %>
+            <% end %>
+            <% if current_user.event_organizer? %>
+              <%= link_to "Events", events_path %>
             <% end %>
             <% if current_user.dispute_staff? %>
               <%= link_to "Disputes", admin_disputes_path %>

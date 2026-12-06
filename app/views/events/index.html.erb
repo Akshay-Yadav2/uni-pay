@@ -1,0 +1,36 @@
+<% content_for :title, "Campus events" %>
+
+<div class="page-head-row">
+  <div>
+    <h1>Campus events</h1>
+    <p class="page-sub">Open an event to show its check-in QR code.</p>
+  </div>
+  <%= link_to "Create an event", new_event_path, class: "button" %>
+</div>
+
+<section class="table-card">
+  <% if @events.empty? %>
+    <p class="empty">No events yet. Create one to get a QR code.</p>
+  <% else %>
+    <table id="campus-events">
+      <thead>
+        <tr>
+          <th>Event</th>
+          <th>Date</th>
+          <th class="num">Credits</th>
+          <th>Check-in</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @events.each do |event| %>
+          <tr>
+            <td><%= link_to event.title, event_path(event) %></td>
+            <td><%= event.event_date&.strftime("%b %-d, %Y %-l:%M %p") %></td>
+            <td class="num"><%= event.credit_amount %></td>
+            <td><%= event.checkin_closes_at.future? ? "Open until #{event.checkin_closes_at.strftime('%b %-d')}" : "Closed" %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+</section>

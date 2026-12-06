@@ -5,6 +5,9 @@
     <h1>Marketplace Catalog</h1>
     <p class="page-sub">Spend credits on rewards from campus shops.</p>
   </div>
+  <% if current_user.admin? || current_user.merchant_staff? %>
+    <%= link_to "Add an item", new_marketplace_item_path, class: "button" %>
+  <% end %>
 </div>
 
 <div class="balance-strip">

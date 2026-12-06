@@ -1,7 +1,7 @@
 
 class MarketplaceItemsController < ApplicationController
   before_action -> { require_sign_in("Please sign in to browse the marketplace.") }
-  before_action :require_admin, only: [ :new, :create ]
+  before_action :require_catalog_manager, only: [ :new, :create ]
 
   def index
     @items = MarketplaceItem
@@ -34,8 +34,9 @@ class MarketplaceItemsController < ApplicationController
 
   private
 
-  def require_admin
-    return if current_user.admin?
+  # Admins and campus merchants list rewards; students only browse.
+  def require_catalog_manager
+    return if current_user.admin? || current_user.merchant_staff?
 
     AuditLog.create!(
       user: current_user,
