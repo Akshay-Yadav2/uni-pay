@@ -34,6 +34,15 @@ RSpec.describe "Admin wallets", type: :request do
       expect(response.body).to include("Ana Lopez", "120 credits")
     end
 
+    it "lists the student's recent transactions" do
+      ana_wallet.ledger_entries.create!(amount: 30, description: "Event: HackNYU check-in", entry_type: "event_credit")
+
+      get admin_wallet_path(ana_wallet)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("Event: HackNYU check-in")
+    end
+
     it "treats a wallet from another tenant as not found" do
       get admin_wallet_path(ben_wallet)
       expect(response).to have_http_status(:not_found)
