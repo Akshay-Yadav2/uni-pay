@@ -98,3 +98,43 @@ Feature: Send credits
     Then I should see "Daily transfer limit of 50 credits reached"
     And the NYU Pay balance of "ff1000@nyu.edu" should be 120 credits
     And the NYU Pay balance of "as23662@nyu.edu" should be 50 credits
+
+  # ---------- Story 4: Finding the recipient ----------
+
+  Scenario: Student finds a recipient by their NYU email
+    Given I am logged in to NYU Pay as "jk7425@nyu.edu"
+    When I visit the send credits page
+    And I search for "as23662@nyu.edu"
+    And I choose "Abhigam Shah" from the search results
+    And I fill in the amount with "20"
+    And I press "Send Credits"
+    Then I should see "Sent 20 credits to Abhigam"
+    And the NYU Pay balance of "as23662@nyu.edu" should be 70 credits
+
+  Scenario: Student types the recipient's name in lowercase
+    Given I am logged in to NYU Pay as "jk7425@nyu.edu"
+    When I visit the send credits page
+    And I type "abhigam shah" as the recipient
+    And I fill in the amount with "20"
+    And I press "Send Credits"
+    Then I should see "Sent 20 credits to Abhigam"
+
+  Scenario: Two students share the typed name
+    Given the following NYU Pay users exist:
+      | name         | email               | role    | tier | balance |
+      | Abhigam Shah | abhigam.two@nyu.edu | student | free | 0       |
+    And I am logged in to NYU Pay as "jk7425@nyu.edu"
+    When I visit the send credits page
+    And I type "Abhigam Shah" as the recipient
+    And I fill in the amount with "20"
+    And I press "Send Credits"
+    Then I should see "More than one student is named that. Search and pick the right one from the list."
+    And the NYU Pay balance of "as23662@nyu.edu" should be 50 credits
+
+  Scenario: Nobody matches the typed recipient
+    Given I am logged in to NYU Pay as "jk7425@nyu.edu"
+    When I visit the send credits page
+    And I type "Nobody At All" as the recipient
+    And I fill in the amount with "20"
+    And I press "Send Credits"
+    Then I should see "We couldn't find that student. Search by name or NYU email and pick them from the list."

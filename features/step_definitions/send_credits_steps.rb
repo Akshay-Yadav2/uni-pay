@@ -27,6 +27,10 @@ When("I choose {string} from the search results") do |name|
   send_credits_choose_recipient(name)
 end
 
+When("I type {string} as the recipient") do |name|
+  fill_in "Recipient", with: name
+end
+
 When("I fill in the amount with {string}") do |amount|
   fill_in "Amount", with: amount
 end

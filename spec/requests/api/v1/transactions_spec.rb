@@ -240,6 +240,17 @@ RSpec.describe "Transactions API", type: :request do
       expect(error_code).to eq("recipient_not_found")
     end
 
+    it "finds a recipient_name typed in lowercase or as an NYU email" do
+      sign_in
+
+      post "/api/v1/transactions", params: { recipient_name: "abhigam shah", amount: 5 }, headers: auth_headers
+      expect(response).to have_http_status(:created)
+
+      post "/api/v1/transactions", params: { recipient_name: "AS23662@nyu.edu", amount: 5 }, headers: auth_headers
+      expect(response).to have_http_status(:created)
+      expect(recipient.reload.wallet.balance).to eq(10)
+    end
+
     it "returns 422 when the balance is too low and moves nothing" do
       student.wallet.update!(balance: 10)
       sign_in
