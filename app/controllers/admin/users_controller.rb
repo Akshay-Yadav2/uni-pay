@@ -13,12 +13,7 @@ module Admin
     end
 
     def approve_campus
-      campus = @user.requested_tenant
-      User.transaction do
-        @user.update!(tenant: campus, requested_tenant: nil)
-        AuditLog.record!("campus.approved", user: current_user, record: @user,
-                         changes: { "tenant_id" => [ nil, campus.id ] })
-      end
+      @user.approve_campus!(by: current_user)
       redirect_to admin_users_path, notice: "Campus approved for #{@user.display_name}."
     end
 

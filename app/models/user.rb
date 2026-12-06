@@ -111,12 +111,13 @@ class User < ApplicationRecord
     wallet || create_wallet!(balance: 0)
   end
 
-  # Pays the one-time welcome bonus the first time the student signs in. Safe to call on every
-  # login: the wallet row is locked and the bonus is only paid if the wallet has never had one.
-  # The amount is config.x.welcome_credits (100; 0 in tests).
+  # Pays the one-time welcome bonus the first time the student signs in with a campus. Students
+  # waiting for campus approval get it when an admin approves them (see #approve_campus!).
+  # Safe to call on every login: the wallet row is locked and the bonus is only paid if the
+  # wallet has never had one. The amount is config.x.welcome_credits (100; 0 in tests).
   def claim_welcome_credits!
     credits = Rails.configuration.x.welcome_credits.to_i
-    return unless credits.positive?
+    return unless credits.positive? && tenant_id.present?
 
     account = wallet!
     account.with_lock do
@@ -126,6 +127,16 @@ class User < ApplicationRecord
       account.update!(balance: account.balance + credits)
       AuditLog.record!("wallet.welcome_bonus", user: self, record: account, changes: { "credits" => credits })
     end
+  end
+
+  # Moves a pending student into the campus they asked for, then pays their welcome bonus.
+  def approve_campus!(by:)
+    campus = requested_tenant
+    transaction do
+      update!(tenant: campus, requested_tenant: nil)
+      AuditLog.record!("campus.approved", user: by, record: self, changes: { "tenant_id" => [ nil, campus.id ] })
+    end
+    claim_welcome_credits!
   end
 
   def phone_verified?
