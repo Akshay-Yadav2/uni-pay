@@ -5,37 +5,39 @@
   <h1>Add money</h1>
 </header>
 
-<div class="send-summary">
-  <span>Current balance</span>
-  <strong><%= @wallet.formatted_balance %></strong>
-</div>
+<section class="focus-card">
+  <div class="send-summary">
+    <span>Current balance</span>
+    <strong><%= @wallet.formatted_balance %></strong>
+  </div>
 
-<%= form_with url: wallet_top_up_path, method: :post, class: "top-up-form" do %>
-  <fieldset class="top-up-amounts">
-    <legend class="section-label">Choose an amount</legend>
+  <%= form_with url: wallet_top_up_path, method: :post, class: "top-up-form" do %>
+    <fieldset class="top-up-amounts">
+      <legend class="section-label">Choose an amount</legend>
 
-    <div class="amount-pick">
-      <% CardTopUp::PRESET_DOLLARS.each do |dollars| %>
-        <%= radio_button_tag :dollars, dollars, dollars == CardTopUp::DEFAULT_DOLLARS, id: "dollars_#{dollars}" %>
-        <label for="dollars_<%= dollars %>">$<%= dollars %> <small><%= CardTopUp.credits_for(dollars) %> credits</small></label>
-      <% end %>
-    </div>
+      <div class="amount-pick">
+        <% CardTopUp::PRESET_DOLLARS.each do |dollars| %>
+          <%= radio_button_tag :dollars, dollars, dollars == CardTopUp::DEFAULT_DOLLARS, id: "dollars_#{dollars}" %>
+          <label for="dollars_<%= dollars %>">$<%= dollars %> <small><%= CardTopUp.credits_for(dollars) %> credits</small></label>
+        <% end %>
+      </div>
 
-    <div class="amount-other">
-      <%= radio_button_tag :dollars, "other", false, id: "dollars_other" %>
-      <label for="dollars_other">Other</label>
-      <span class="amount-other-box">
-        <span aria-hidden="true">$</span>
-        <label for="custom_dollars" class="visually-hidden">Other amount in dollars</label>
-        <%= number_field_tag :custom_dollars, nil, min: CardTopUp::MIN_DOLLARS, max: CardTopUp::MAX_DOLLARS, step: 1,
-                             inputmode: "numeric", placeholder: "#{CardTopUp::MIN_DOLLARS} to #{CardTopUp::MAX_DOLLARS}" %>
-      </span>
-    </div>
-  </fieldset>
+      <div class="amount-other">
+        <%= radio_button_tag :dollars, "other", false, id: "dollars_other" %>
+        <label for="dollars_other">Other</label>
+        <span class="amount-other-box">
+          <span aria-hidden="true">$</span>
+          <label for="custom_dollars" class="visually-hidden">Other amount in dollars</label>
+          <%= number_field_tag :custom_dollars, nil, min: CardTopUp::MIN_DOLLARS, max: CardTopUp::MAX_DOLLARS, step: 1,
+                               inputmode: "numeric", placeholder: "#{CardTopUp::MIN_DOLLARS} to #{CardTopUp::MAX_DOLLARS}" %>
+        </span>
+      </div>
+    </fieldset>
 
-  <p class="hint">$1 = <%= CardTopUp::CREDITS_PER_DOLLAR %> credits. You'll enter your card on Stripe's secure page.</p>
+    <p class="hint">$1 = <%= CardTopUp::CREDITS_PER_DOLLAR %> credits. You'll enter your card on Stripe's secure page.</p>
 
-  <%= submit_tag "Continue to payment", name: nil %>
-<% end %>
+    <%= submit_tag "Continue to payment", name: nil %>
+  <% end %>
 
-<p class="fine-print">Credits can be spent on campus and sent to friends. They can't be cashed out.</p>
+  <p class="fine-print">Credits can be spent on campus and sent to friends. They can't be cashed out.</p>
+</section>

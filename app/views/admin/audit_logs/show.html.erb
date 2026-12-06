@@ -1,33 +1,46 @@
 <% content_for :title, "Audit entry" %>
 
-<h1><%= @entry.event %></h1>
+<header class="page-head">
+  <%= link_to admin_audit_logs_path, class: "back-link" do %><span class="visually-hidden">Go back</span><% end %>
+  <h1><%= @entry.event %></h1>
+</header>
 
-<p>User: <%= @entry.user&.email || "system" %></p>
-<p>Record: <%= [ @entry.record_type, @entry.record_id ].compact.join(" #").presence || "none" %></p>
-<p>Source IP: <%= @entry.ip_address %></p>
-<p>Time: <%= @entry.created_at.strftime("%Y-%m-%d %H:%M") %></p>
+<div class="split-grid">
+  <section>
+    <h2>Details</h2>
+    <ul class="row-list detail-list">
+      <li>User: <%= @entry.user&.email || "system" %></li>
+      <li>Record: <%= [ @entry.record_type, @entry.record_id ].compact.join(" #").presence || "none" %></li>
+      <li>Source IP: <%= @entry.ip_address %></li>
+      <li>Time: <%= @entry.created_at.strftime("%Y-%m-%d %H:%M") %></li>
+    </ul>
+  </section>
 
-<% if @entry.audited_changes.present? %>
-  <table id="audit-changes">
-    <thead>
-      <tr>
-        <th>Attribute</th>
-        <th>From</th>
-        <th>To</th>
-      </tr>
-    </thead>
-    <tbody>
-      <% @entry.audited_changes.each do |attribute, (from, to)| %>
-        <tr>
-          <td><%= attribute %></td>
-          <td><%= from %></td>
-          <td><%= to %></td>
-        </tr>
-      <% end %>
-    </tbody>
-  </table>
-<% else %>
-  <p>No attribute changes were recorded for this entry.</p>
-<% end %>
+  <section class="table-card">
+    <h2>Changes</h2>
+    <% if @entry.audited_changes.present? %>
+      <table id="audit-changes">
+        <thead>
+          <tr>
+            <th>Attribute</th>
+            <th>From</th>
+            <th>To</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @entry.audited_changes.each do |attribute, (from, to)| %>
+            <tr>
+              <td><strong><%= attribute %></strong></td>
+              <td><%= from %></td>
+              <td><%= to %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% else %>
+      <p class="empty">No attribute changes were recorded for this entry.</p>
+    <% end %>
+  </section>
+</div>
 
-<p><%= link_to "Back to audit log", admin_audit_logs_path %></p>
+<p><%= link_to "Back to audit log", admin_audit_logs_path, class: "link-quiet" %></p>

@@ -1,15 +1,23 @@
 <% content_for :title, "Manage Tenants" %>
 
-<h1>Manage Tenants</h1>
+<div class="page-head-row">
+  <div>
+    <h1>Manage Tenants</h1>
+    <p class="page-sub">Each campus keeps its own students, wallets and events.</p>
+  </div>
+  <div class="page-head-actions">
+    <%= link_to "New Tenant", new_admin_tenant_path, class: "button" %>
+  </div>
+</div>
 
-<p><%= link_to "New Tenant", new_admin_tenant_path %></p>
-
-<% if @tenants.empty? %>
-  <p>No tenants have been created yet.</p>
-<% else %>
-  <ul id="tenant-list">
-    <% @tenants.each do |tenant| %>
-      <li><%= tenant.name %></li>
-    <% end %>
-  </ul>
-<% end %>
+<section>
+  <% if @tenants.empty? %>
+    <p class="empty">No tenants have been created yet.</p>
+  <% else %>
+    <ul id="tenant-list" class="row-list">
+      <% @tenants.each do |tenant| %>
+        <li><span class="avatar" aria-hidden="true"><%= tenant.name.split.map(&:first).first(2).join.upcase %></span> <span class="row-main row-title"><%= tenant.name %></span></li>
+      <% end %>
+    </ul>
+  <% end %>
+</section>

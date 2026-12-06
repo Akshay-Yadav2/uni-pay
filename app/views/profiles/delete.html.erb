@@ -1,14 +1,15 @@
 <% content_for :title, "Delete account" %>
 
-<h1>Delete my account</h1>
-<p>This will remove your sign-in details and close your account. Your wallet and transaction history stay in the audit trail.</p>
-<p>If you signed up with Google and do not have a password, set one through Forgot password on the login page first.</p>
+<section class="focus-card">
+  <div class="focus-icon focus-icon-danger icon-x" aria-hidden="true"></div>
+  <h1>Delete my account</h1>
+  <p>This will remove your sign-in details and close your account. Your wallet and transaction history stay in the audit trail.</p>
+  <p>If you signed up with Google and do not have a password, set one through Forgot password on the login page first.</p>
 
-<% if @user.errors.any? %>
-  <div class="profile-errors" role="alert"><%= @user.errors.full_messages.to_sentence %></div>
-<% end %>
+  <% if @user.errors.any? %>
+    <div class="profile-errors" role="alert"><%= @user.errors.full_messages.to_sentence %></div>
+  <% end %>
 
-<section class="list-section">
   <%= form_with url: profile_path, method: :delete do |form| %>
     <div>
       <%= form.label :current_password, "Current password" %>
@@ -18,8 +19,8 @@
       <%= form.check_box :confirm_deletion, required: true %>
       <%= form.label :confirm_deletion, "I understand that I will lose access to this account" %>
     </div>
-    <%= form.submit "Delete my account" %>
+    <%= form.submit "Delete my account", class: "button-danger" %>
   <% end %>
-</section>
 
-<p><%= link_to "Back to Account", profile_path %></p>
+  <p><%= link_to "Back to Account", profile_path, class: "link-quiet" %></p>
+</section>

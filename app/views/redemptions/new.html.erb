@@ -1,12 +1,18 @@
-<h1>Redeem credits at <%= @merchant.name %></h1>
+<% content_for :title, "Redeem credits" %>
 
-<% if flash.now[:alert] %><p class="alert"><%= flash.now[:alert] %></p><% end %>
+<section class="focus-card centered">
+  <div class="focus-icon focus-icon-violet icon-bag" aria-hidden="true"></div>
+  <h1>Redeem credits at <%= @merchant.name %></h1>
+  <p>Pay at the counter with your NYU Pay credits.</p>
 
-<%= form_with url: merchant_redemption_path(@merchant), scope: :redemption, method: :post do |form| %>
-  <div>
-    <%= form.label :amount, "Amount" %>
-    <%= form.number_field :amount %>
-  </div>
+  <% if flash.now[:alert] %><p class="alert"><%= flash.now[:alert] %></p><% end %>
 
-  <%= form.submit "Redeem" %>
-<% end %>
+  <%= form_with url: merchant_redemption_path(@merchant), scope: :redemption, method: :post do |form| %>
+    <div class="amount-field">
+      <%= form.label :amount, "Amount" %>
+      <%= form.number_field :amount, inputmode: "numeric", placeholder: "0" %>
+    </div>
+
+    <%= form.submit "Redeem" %>
+  <% end %>
+</section>

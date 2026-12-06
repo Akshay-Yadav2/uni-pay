@@ -1,60 +1,75 @@
 <% content_for :title, "Send credits" %>
 
-<header class="page-head">
-  <%= link_to wallet_path, class: "back-link" do %><span class="visually-hidden">Back to wallet</span><% end %>
-  <h1>Send credits</h1>
-</header>
+<div class="page-grid">
+  <section class="send-card">
+    <header class="page-head">
+      <%= link_to wallet_path, class: "back-link" do %><span class="visually-hidden">Back to wallet</span><% end %>
+      <h1>Send credits</h1>
+    </header>
+    <p class="page-sub send-intro">Pay anyone at NYU by name or NYU email. It arrives instantly.</p>
 
-<% if flash.now[:alert] %><p class="alert"><%= flash.now[:alert] %></p><% end %>
+    <% if flash.now[:alert] %><p class="alert"><%= flash.now[:alert] %></p><% end %>
 
-<div class="send-summary">
-  <span>Available <strong><%= @wallet.formatted_balance %></strong></span>
-  <span><%= @wallet.remaining_daily_allowance %> of <%= @wallet.daily_transfer_limit %> left today</span>
-</div>
+    <%= form_with url: new_transfer_path, method: :get, class: "search-form" do |form| %>
+      <%= form.label :query, "Search NYU Pay users" %>
+      <div class="search-row">
+        <%= form.search_field :query, value: @query, placeholder: "Name or NYU email" %>
+        <%= form.submit "Search", name: nil, class: "button-dark" %>
+      </div>
+    <% end %>
 
-<%= form_with url: new_transfer_path, method: :get, class: "search-form" do |form| %>
-  <%= form.label :query, "Search NYU Pay users" %>
-  <div class="search-row">
-    <%= form.search_field :query, value: @query, placeholder: "Name or NYU email" %>
-    <%= form.submit "Search", name: nil %>
-  </div>
-<% end %>
-
-<%= form_with url: transfers_path, scope: :transfer, method: :post, class: "send-form" do |form| %>
-  <% if @results %>
-    <div id="recipient-search-results" class="recipient-list">
-      <% if @results.empty? %>
-        <p class="empty">No NYU Pay users match "<%= @query %>".</p>
-      <% else %>
-        <% @results.each do |user| %>
-          <div class="recipient-option">
-            <%= form.radio_button :recipient_id, user.id %>
-            <%= form.label :recipient_id, value: user.id do %>
-              <span class="avatar" aria-hidden="true"><%= initials(user) %></span>
-              <span class="recipient-name"><%= user.display_name %></span>
+    <%= form_with url: transfers_path, scope: :transfer, method: :post, class: "send-form" do |form| %>
+      <% if @results %>
+        <div id="recipient-search-results" class="recipient-list">
+          <% if @results.empty? %>
+            <p class="empty">No NYU Pay users match "<%= @query %>".</p>
+          <% else %>
+            <% @results.each do |user| %>
+              <div class="recipient-option">
+                <%= form.radio_button :recipient_id, user.id %>
+                <%= form.label :recipient_id, value: user.id do %>
+                  <span class="avatar" aria-hidden="true"><%= initials(user) %></span>
+                  <span class="recipient-name"><%= user.display_name %></span>
+                <% end %>
+              </div>
             <% end %>
-          </div>
-        <% end %>
+          <% end %>
+        </div>
       <% end %>
-    </div>
-  <% end %>
 
-  <div>
-    <%= form.label :recipient_name, "Recipient" %>
-    <%= form.text_field :recipient_name, placeholder: "Or type their name" %>
-  </div>
+      <div>
+        <%= form.label :recipient_name, "Recipient" %>
+        <%= form.text_field :recipient_name, placeholder: "Or type their name" %>
+      </div>
 
-  <div class="amount-field">
-    <%= form.label :amount, "Amount" %>
-    <%= form.number_field :amount, min: 1, inputmode: "numeric", placeholder: "0" %>
-    <p class="hint">
-      <% if current_user.vip? %>
-        VIP: no platform fee on sends.
-      <% else %>
-        Free plan: a <%= Transfer::PLATFORM_FEE_PERCENT %>% platform fee is added, rounded up.
-      <% end %>
-    </p>
-  </div>
+      <div class="amount-field">
+        <%= form.label :amount, "Amount" %>
+        <%= form.number_field :amount, min: 1, inputmode: "numeric", placeholder: "0" %>
+        <p class="hint">
+          <% if current_user.vip? %>
+            VIP: no platform fee on sends.
+          <% else %>
+            Free plan: a <%= Transfer::PLATFORM_FEE_PERCENT %>% platform fee is added, rounded up.
+          <% end %>
+        </p>
+      </div>
 
-  <%= form.submit "Send Credits" %>
-<% end %>
+      <%= form.submit "Send Credits" %>
+    <% end %>
+  </section>
+
+  <aside class="stack">
+    <section class="dark-card send-side">
+      <h2>Your wallet</h2>
+      <div class="send-summary">
+        <span>Available <strong><%= @wallet.formatted_balance %></strong></span>
+        <span><%= @wallet.remaining_daily_allowance %> of <%= @wallet.daily_transfer_limit %> left today</span>
+      </div>
+    </section>
+    <section class="send-note">
+      <h2>Good to know</h2>
+      <p class="fine">Large transfers ask for a code sent to your phone before they go through.</p>
+      <p class="fine">Transfers arrive straight away, so check the name before you send.</p>
+    </section>
+  </aside>
+</div>

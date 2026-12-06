@@ -1,12 +1,14 @@
 <% content_for :title, "Transfer #{@transfer.reference}" %>
 
-<h1>Transfer <%= @transfer.reference %></h1>
+<section class="focus-card">
+  <h1>Transfer <%= @transfer.reference %></h1>
 
-<p><%= @transfer.amount %> credits from <%= @transfer.sender.email %> to <%= @transfer.recipient.email %></p>
-<p>Status: <%= @transfer.status %></p>
+  <p><%= @transfer.amount %> credits from <%= @transfer.sender.email %> to <%= @transfer.recipient.email %></p>
+  <p>Status: <%= @transfer.status %></p>
 
-<% if @transfer.reversed? %>
-  <p>This transfer was reversed</p>
-<% elsif (dispute = @transfer.disputes.find(&:open?)) %>
-  <%= link_to "Review the open dispute", admin_dispute_path(dispute) %>
-<% end %>
+  <% if @transfer.reversed? %>
+    <p class="notice">This transfer was reversed</p>
+  <% elsif (dispute = @transfer.disputes.find(&:open?)) %>
+    <%= link_to "Review the open dispute", admin_dispute_path(dispute), class: "button" %>
+  <% end %>
+</section>

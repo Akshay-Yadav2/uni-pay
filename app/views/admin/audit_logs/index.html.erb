@@ -1,65 +1,76 @@
 <% content_for :title, "Audit log" %>
 
-<h1>Audit log</h1>
-
-<%= form_with url: admin_audit_logs_path, method: :get do |form| %>
+<div class="page-head-row">
   <div>
-    <%= form.label :event, "Event type" %>
-    <%= form.select :event, @events, { include_blank: "All events", selected: @filter.event } %>
+    <h1>Audit log</h1>
+    <p class="page-sub">Who did what, and when. Every sign-in, transfer and admin change is recorded here.</p>
   </div>
+</div>
 
-  <div>
-    <%= form.label :email, "User email" %>
-    <%= form.text_field :email, value: @filter.email %>
-  </div>
+<section class="filter-card">
+  <%= form_with url: admin_audit_logs_path, method: :get, class: "inline-form" do |form| %>
+    <div>
+      <%= form.label :event, "Event type" %>
+      <%= form.select :event, @events, { include_blank: "All events", selected: @filter.event } %>
+    </div>
 
-  <div>
-    <%= form.label :from, "From" %>
-    <%= form.date_field :from, value: @filter.from %>
+    <div>
+      <%= form.label :email, "User email" %>
+      <%= form.text_field :email, value: @filter.email %>
+    </div>
 
-    <%= form.label :to, "To" %>
-    <%= form.date_field :to, value: @filter.to %>
-  </div>
+    <div>
+      <%= form.label :from, "From" %>
+      <%= form.date_field :from, value: @filter.from %>
+    </div>
 
-  <%= form.submit "Filter", name: nil %>
-<% end %>
+    <div>
+      <%= form.label :to, "To" %>
+      <%= form.date_field :to, value: @filter.to %>
+    </div>
 
-<% if @filter.errors.any? %>
-  <p class="alert"><%= @filter.errors.full_messages.to_sentence %></p>
-<% elsif @entries.empty? %>
-  <p>No audit log entries match these filters</p>
-<% else %>
-  <table id="audit-log-table">
-    <thead>
-      <tr>
-        <th>Time</th>
-        <th>Event</th>
-        <th>User</th>
-        <th>Record</th>
-        <th>Source IP</th>
-        <th></th>
-      </tr>
-    </thead>
-    <tbody>
-      <% @entries.each do |entry| %>
-        <tr class="audit-entry">
-          <td><%= entry.created_at.strftime("%Y-%m-%d %H:%M") %></td>
-          <td><%= entry.event %></td>
-          <td><%= entry.user&.email %></td>
-          <td><%= [ entry.record_type, entry.record_id ].compact.join(" #") %></td>
-          <td><%= entry.ip_address %></td>
-          <td><%= link_to "View", admin_audit_log_path(entry) %></td>
+    <%= form.submit "Filter", name: nil, class: "button-dark" %>
+  <% end %>
+</section>
+
+<section class="table-card">
+  <% if @filter.errors.any? %>
+    <p class="alert"><%= @filter.errors.full_messages.to_sentence %></p>
+  <% elsif @entries.empty? %>
+    <p class="empty">No audit log entries match these filters</p>
+  <% else %>
+    <table id="audit-log-table">
+      <thead>
+        <tr>
+          <th>Time</th>
+          <th>Event</th>
+          <th>User</th>
+          <th>Record</th>
+          <th>Source IP</th>
+          <th></th>
         </tr>
-      <% end %>
-    </tbody>
-  </table>
-<% end %>
+      </thead>
+      <tbody>
+        <% @entries.each do |entry| %>
+          <tr class="audit-entry">
+            <td class="mono"><%= entry.created_at.strftime("%Y-%m-%d %H:%M") %></td>
+            <td><span class="status status-violet"><%= entry.event %></span></td>
+            <td><%= entry.user&.email %></td>
+            <td><%= [ entry.record_type, entry.record_id ].compact.join(" #") %></td>
+            <td class="mono"><%= entry.ip_address %></td>
+            <td class="num"><%= link_to "View", admin_audit_log_path(entry) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
 
-<p>
-  <% if @page > 1 %>
-    <%= link_to "Previous", admin_audit_logs_path(request.query_parameters.merge(page: @page - 1)) %>
-  <% end %>
-  <% if @next_page %>
-    <%= link_to "Next", admin_audit_logs_path(request.query_parameters.merge(page: @page + 1)) %>
-  <% end %>
-</p>
+  <p class="pagination">
+    <% if @page > 1 %>
+      <%= link_to "Previous", admin_audit_logs_path(request.query_parameters.merge(page: @page - 1)), class: "button button-secondary" %>
+    <% end %>
+    <% if @next_page %>
+      <%= link_to "Next", admin_audit_logs_path(request.query_parameters.merge(page: @page + 1)), class: "button button-secondary" %>
+    <% end %>
+  </p>
+</section>

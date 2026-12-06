@@ -1,28 +1,54 @@
-<h1>Your receipts</h1>
+<% content_for :title, "Your receipts" %>
+
+<div class="page-head-row">
+  <div>
+    <h1>Your receipts</h1>
+    <p class="page-sub">Every payment you make, saved here and sent to your inbox.</p>
+  </div>
+</div>
 
 <% unless current_user.email_confirmed? %>
-  <p class="alert">Confirm your email address to get receipts.</p>
-  <%= button_to "Send confirmation email", email_confirmation_path %>
+  <div class="banner">
+    <p class="banner-text"><strong>Confirm your email address to get receipts.</strong> <span>We'll send a link to <%= current_user.email %>. Receipts start arriving once it's confirmed.</span></p>
+    <%= button_to "Send confirmation email", email_confirmation_path %>
+  </div>
 <% end %>
 
-<% if @transactions.none? %>
-  <p>No transactions yet.</p>
-<% end %>
-
-<ul>
-  <% @transactions.each do |transaction| %>
-    <li>
-      <span><%= transaction.merchant.name %></span>
-      <span><%= transaction.amount %> credits</span>
-      <span><%= transaction.reference %></span>
-
-      <% if transaction.receipt_failed? %>
-        <span class="receipt-failed">Receipt not sent</span>
-      <% elsif transaction.receipt_sent? %>
-        <span class="receipt-delivery"><%= transaction.latest_receipt.delivery_label(transaction.tenant&.time_zone || "UTC") %></span>
-      <% end %>
-
-      <%= button_to "Email receipt", transaction_receipts_path(transaction), method: :post %>
-    </li>
+<section class="table-card">
+  <% if @transactions.none? %>
+    <p class="empty">No transactions yet.</p>
   <% end %>
-</ul>
+
+  <% if @transactions.any? %>
+    <table class="receipts-table">
+      <thead>
+        <tr>
+          <th>Receipt</th>
+          <th>Merchant</th>
+          <th class="num">Amount</th>
+          <th>Status</th>
+          <th><span class="visually-hidden">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @transactions.each do |transaction| %>
+          <tr>
+            <td class="mono"><%= transaction.reference %></td>
+            <td><strong><%= transaction.merchant.name %></strong></td>
+            <td class="num"><%= transaction.amount %> credits</td>
+            <td>
+              <% if transaction.receipt_failed? %>
+                <span class="receipt-failed status status-bad">Receipt not sent</span>
+              <% elsif transaction.receipt_sent? %>
+                <span class="receipt-delivery status"><%= transaction.latest_receipt.delivery_label(transaction.tenant&.time_zone || "UTC") %></span>
+              <% else %>
+                <span class="status status-muted">Not emailed yet</span>
+              <% end %>
+            </td>
+            <td class="num"><%= button_to "Email receipt", transaction_receipts_path(transaction), method: :post, class: "button-secondary" %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+</section>

@@ -1,27 +1,40 @@
 <% content_for :title, "Dispute for #{@dispute.transfer.reference}" %>
 
-<h1>Dispute for transfer <%= @dispute.transfer.reference %></h1>
+<header class="page-head">
+  <%= link_to admin_disputes_path, class: "back-link" do %><span class="visually-hidden">Go back</span><% end %>
+  <h1>Dispute for transfer <%= @dispute.transfer.reference %></h1>
+</header>
 
 <% if flash.now[:alert] %><p class="alert"><%= flash.now[:alert] %></p><% end %>
 
-<p>
-  <%= @dispute.transfer.amount %> credits from <%= @dispute.transfer.sender.email %>
-  to <%= @dispute.transfer.recipient.email %>
-</p>
-<p>Opened by <%= @dispute.opened_by.email %>: <%= @dispute.reason %></p>
+<div class="page-grid">
+  <section>
+    <h2>What happened</h2>
+    <p>
+      <%= @dispute.transfer.amount %> credits from <%= @dispute.transfer.sender.email %>
+      to <%= @dispute.transfer.recipient.email %>
+    </p>
+    <p class="dispute-reason">Opened by <%= @dispute.opened_by.email %>: <%= @dispute.reason %></p>
+  </section>
 
-<% if @dispute.open? %>
-  <%= form_with url: reverse_admin_dispute_path(@dispute) do |form| %>
-    <div>
-      <%= form.label :resolution_note, "Resolution note" %>
-      <%= form.text_area :resolution_note, value: params[:resolution_note] %>
-    </div>
+  <section>
+    <h2>Decision</h2>
+    <% if @dispute.open? %>
+      <%= form_with url: reverse_admin_dispute_path(@dispute) do |form| %>
+        <div>
+          <%= form.label :resolution_note, "Resolution note" %>
+          <%= form.text_area :resolution_note, value: params[:resolution_note] %>
+        </div>
 
-    <%= form.submit "Reverse transaction", name: nil %>
-    <%= form.submit "Reject dispute", name: nil, formaction: reject_admin_dispute_path(@dispute) %>
-  <% end %>
-<% else %>
-  <p>This dispute was <%= @dispute.status %>: <%= @dispute.resolution_note %></p>
-<% end %>
+        <div class="form-actions">
+          <%= form.submit "Reverse transaction", name: nil %>
+          <%= form.submit "Reject dispute", name: nil, formaction: reject_admin_dispute_path(@dispute), class: "button-secondary" %>
+        </div>
+      <% end %>
+    <% else %>
+      <p>This dispute was <%= @dispute.status %>: <%= @dispute.resolution_note %></p>
+    <% end %>
+  </section>
+</div>
 
-<%= link_to "Back to open disputes", admin_disputes_path %>
+<p><%= link_to "Back to open disputes", admin_disputes_path, class: "link-quiet" %></p>

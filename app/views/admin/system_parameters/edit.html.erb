@@ -1,19 +1,23 @@
 <% content_for :title, "System parameters" %>
 
-<h1>System parameters</h1>
+<section class="focus-card">
+  <div class="focus-icon focus-icon-violet icon-key" aria-hidden="true"></div>
+  <h1>System parameters</h1>
+  <p>Limits that apply to every student on the platform.</p>
 
-<% if @errors.present? %>
-  <p class="alert"><%= @errors.to_sentence %></p>
-<% end %>
+  <% if @errors.present? %>
+    <p class="alert"><%= @errors.to_sentence %></p>
+  <% end %>
 
-<%= form_with scope: :system_parameters, url: admin_system_parameters_path, method: :patch do |form| %>
-  <div>
-    <%= form.label :free_daily_transfer_limit, "Free daily transfer limit" %>
-    <%= form.number_field :free_daily_transfer_limit, value: @parameters["free_daily_transfer_limit"] %>
-  </div>
-  <div>
-    <%= form.label :vip_daily_transfer_limit, "VIP daily transfer limit" %>
-    <%= form.number_field :vip_daily_transfer_limit, value: @parameters["vip_daily_transfer_limit"] %>
-  </div>
-  <%= form.submit "Save parameters" %>
-<% end %>
+  <%= form_with scope: :system_parameters, url: admin_system_parameters_path, method: :patch do |form| %>
+    <div>
+      <%= form.label :free_daily_transfer_limit, "Free daily transfer limit" %>
+      <%= form.number_field :free_daily_transfer_limit, value: @parameters["free_daily_transfer_limit"] %>
+    </div>
+    <div>
+      <%= form.label :vip_daily_transfer_limit, "VIP daily transfer limit" %>
+      <%= form.number_field :vip_daily_transfer_limit, value: @parameters["vip_daily_transfer_limit"] %>
+    </div>
+    <%= form.submit "Save parameters" %>
+  <% end %>
+</section>

@@ -6,7 +6,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="application-name" content="NYU Pay">
     <meta name="mobile-web-app-capable" content="yes">
-    <meta name="theme-color" content="#8a00d8">
+    <meta name="theme-color" content="#57068c">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 
@@ -16,6 +16,10 @@
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icon.png">
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Instrument+Serif:ital@1&display=swap">
+
     <%# Includes all stylesheet files in app/assets/stylesheets %>
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
   </head>
@@ -23,7 +27,7 @@
   <body class="<%= current_user ? "signed-in" : "signed-out" %>">
     <% if current_user %>
       <nav id="app-nav" aria-label="Main">
-        <%= link_to "NYU Pay", root_path, class: "brand" %>
+        <%= render "layouts/brand" %>
 
         <div class="tabs">
           <%= nav_tab :home, dashboard_path %>
@@ -52,12 +56,17 @@
           </div>
         <% end %>
 
-        <%= link_to profile_path, class: "nav-avatar", aria: { label: "Your account" } do %><%= initials(current_user) %><% end %>
+        <div class="nav-right">
+          <% if current_user.wallet && !current_user.campus_approval_pending? %>
+            <%= link_to "#{number_with_delimiter(current_user.wallet.balance)} cr", wallet_path, class: "nav-balance", aria: { label: "Wallet balance" } %>
+          <% end %>
+          <%= link_to profile_path, class: "nav-avatar", aria: { label: "Your account" } do %><%= initials(current_user) %><% end %>
 
-        <%# The Account page has its own Log out button, so the nav one would be a duplicate there. %>
-        <% unless controller_name == "profiles" && action_name == "show" %>
-          <%= button_to "Log out", logout_path, method: :delete, class: "logout-button", form: { class: "logout-form" } %>
-        <% end %>
+          <%# The Account page has its own Log out button, so the nav one would be a duplicate there. %>
+          <% unless controller_name == "profiles" && action_name == "show" %>
+            <%= button_to "Log out", logout_path, method: :delete, class: "logout-button", form: { class: "logout-form" } %>
+          <% end %>
+        </div>
       </nav>
 
       <main class="page">
@@ -67,12 +76,17 @@
       </main>
     <% else %>
       <main class="auth-page">
-        <%= link_to root_path, class: "brand" do %><span class="brand-mark" aria-hidden="true">NYU</span>NYU Pay<% end %>
-        <p class="auth-tagline">Campus credits, sent in a tap</p>
-        <div class="auth-card">
-          <% if notice %><p class="notice"><%= notice %></p><% end %>
-          <% if alert %><p class="alert"><%= alert %></p><% end %>
-          <%= yield %>
+        <aside class="auth-hero">
+          <%= render "layouts/brand" %>
+          <p class="auth-headline">Your campus wallet is <em>waiting.</em></p>
+          <p class="auth-tagline">Earn credits at events, pay friends back in seconds, and spend across every NYU campus.</p>
+        </aside>
+        <div class="auth-panel">
+          <div class="auth-card">
+            <% if notice %><p class="notice"><%= notice %></p><% end %>
+            <% if alert %><p class="alert"><%= alert %></p><% end %>
+            <%= yield %>
+          </div>
         </div>
       </main>
     <% end %>

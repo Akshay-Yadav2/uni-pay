@@ -1,9 +1,18 @@
 <% content_for :title, @event.title %>
 
-<h1><%= @event.title %></h1>
-<p><%= @event.event_date.strftime("%B %-d, %Y at %-l:%M %p") %></p>
-<%= simple_format(@event.description) %>
-<p>Worth <%= @event.credit_amount %> credits</p>
+<div class="split-grid event-grid">
+  <section class="event-details">
+    <span class="chip chip-gold">+<%= @event.credit_amount %> cr</span>
+    <h1><%= @event.title %></h1>
+    <p class="page-sub"><%= @event.event_date.strftime("%B %-d, %Y at %-l:%M %p") %></p>
+    <div class="event-description"><%= simple_format(@event.description) %></div>
+    <p>Worth <%= @event.credit_amount %> credits</p>
+  </section>
 
-<%= event_qr_code_tag(@event) %>
-<p>Check-in link: <%= event_checkin_link(@event) %></p>
+  <section class="dark-card event-qr centered">
+    <h2>Event QR code</h2>
+    <p>Show this at the door. Students scan it to check in.</p>
+    <div class="qr-frame"><%= event_qr_code_tag(@event) %></div>
+    <p class="fine">Check-in link: <%= event_checkin_link(@event) %></p>
+  </section>
+</div>

@@ -1,11 +1,18 @@
-<h1>Verify a phone number</h1>
+<% content_for :title, "Verify a phone number" %>
 
-<p>We will text a 6-digit code to this number. US numbers only.</p>
+<section class="focus-card centered">
+  <div class="focus-icon icon-phone" aria-hidden="true"></div>
+  <h1>Verify a phone number</h1>
 
-<%= form_with url: phone_verification_path, method: :post do |form| %>
-  <%= form.label :phone_number, "Phone number" %>
-  <%= form.telephone_field :phone_number, value: params[:phone_number], autocomplete: "tel" %>
-  <%= form.submit "Send code" %>
-<% end %>
+  <p>We will text a 6-digit code to this number. US numbers only.</p>
 
-<p><%= link_to "Back to profile", profile_path %></p>
+  <%= form_with url: phone_verification_path, method: :post do |form| %>
+    <div>
+      <%= form.label :phone_number, "Phone number" %>
+      <%= form.telephone_field :phone_number, value: params[:phone_number], autocomplete: "tel", placeholder: "(212) 555-0123" %>
+    </div>
+    <%= form.submit "Send code" %>
+  <% end %>
+
+  <p><%= link_to "Back to profile", profile_path, class: "link-quiet" %></p>
+</section>

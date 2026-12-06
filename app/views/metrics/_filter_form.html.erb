@@ -1,4 +1,4 @@
-<%= form_with url: metrics_path, method: :get do |form| %>
+<%= form_with url: metrics_path, method: :get, class: "inline-form" do |form| %>
   <div>
     <%= form.label :start_date, "Start Date" %>
     <%= form.date_field :start_date, value: report.start_date %>
@@ -8,5 +8,5 @@
     <%= form.date_field :end_date, value: report.end_date %>
   </div>
 
-  <%= form.submit "Filter", name: nil %>
+  <%= form.submit "Filter", name: nil, class: "button-dark" %>
 <% end %>

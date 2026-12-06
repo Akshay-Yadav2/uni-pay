@@ -1,41 +1,46 @@
 <% content_for :title, "PayDrop" %>
 
-<h1>PayDrop</h1>
+<section class="focus-card wide dark-card paydrop-card centered">
+  <div class="paydrop-radar" aria-hidden="true"><span class="paydrop-core"></span></div>
+  <span class="chip chip-gold">VIP only</span>
+  <h1>PayDrop</h1>
+  <p>Pay back the friend standing next to you without looking up their email.</p>
 
-<% if @incoming %>
-  <section>
-    <p><%= @incoming.sender.display_name %> wants to send you <%= @incoming.amount %> credits. Show them this code:</p>
-    <p id="paydrop-code"><%= @incoming.code %></p>
-  </section>
-<% end %>
-
-<% if current_user.vip? %>
-  <% if @paydrop_request.errors.any? %>
-    <p class="alert"><%= @paydrop_request.errors.full_messages.to_sentence %></p>
+  <% if @incoming %>
+    <div class="paydrop-incoming">
+      <p><%= @incoming.sender.display_name %> wants to send you <%= @incoming.amount %> credits. Show them this code:</p>
+      <p class="big-code" id="paydrop-code"><%= @incoming.code %></p>
+    </div>
   <% end %>
 
-  <%= form_with model: @paydrop_request, url: paydrop_requests_path do |form| %>
-    <div id="paydrop-nearby">
-      <% if @nearby.empty? %>
-        <p>No NYU Pay users nearby</p>
-      <% else %>
-        <% @nearby.each do |user| %>
-          <div>
-            <%= form.radio_button :recipient_id, user.id %>
-            <%= form.label "recipient_id_#{user.id}", user.display_name %>
-          </div>
+  <% if current_user.vip? %>
+    <% if @paydrop_request.errors.any? %>
+      <p class="alert"><%= @paydrop_request.errors.full_messages.to_sentence %></p>
+    <% end %>
+
+    <%= form_with model: @paydrop_request, url: paydrop_requests_path do |form| %>
+      <div id="paydrop-nearby" class="recipient-list">
+        <% if @nearby.empty? %>
+          <p>No NYU Pay users nearby</p>
+        <% else %>
+          <% @nearby.each do |user| %>
+            <div class="recipient-option">
+              <%= form.radio_button :recipient_id, user.id %>
+              <%= form.label "recipient_id_#{user.id}", user.display_name %>
+            </div>
+          <% end %>
         <% end %>
-      <% end %>
-    </div>
+      </div>
 
-    <div>
-      <%= form.label :amount, "Amount" %>
-      <%= form.text_field :amount, inputmode: "numeric" %>
-    </div>
+      <div class="amount-field">
+        <%= form.label :amount, "Amount" %>
+        <%= form.text_field :amount, inputmode: "numeric" %>
+      </div>
 
-    <%= form.submit "Send with PayDrop" %>
+      <%= form.submit "Send with PayDrop", class: "button-accent" %>
+    <% end %>
+  <% else %>
+    <p><%= PaydropRequest::VIP_ONLY_MESSAGE %></p>
+    <%= link_to "Upgrade to VIP", profile_path, class: "button button-accent" %>
   <% end %>
-<% else %>
-  <p><%= PaydropRequest::VIP_ONLY_MESSAGE %></p>
-  <%= link_to "Upgrade to VIP", profile_path %>
-<% end %>
+</section>

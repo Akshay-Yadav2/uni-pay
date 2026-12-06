@@ -2,79 +2,80 @@
 
 <h1>My Wallet</h1>
 
-<div class="pay-card">
-  <section id="balance">
-    <div class="pay-card-top">
-      <h2 class="pay-card-label">Balance</h2>
-      <span class="chip tier"><%= current_user.tier_label %></span>
-    </div>
-    <p class="pay-card-balance balance-amount"><%= @wallet.formatted_balance %></p>
-    <% if @wallet.empty? %>
-      <p class="pay-card-meta">You have no credits yet. Attend a campus event to earn some!</p>
-    <% end %>
-  </section>
-
-  <section id="allowance">
-    <h2 class="visually-hidden">Tier</h2>
-    <p class="pay-card-meta">Daily transfer limit: <%= @wallet.daily_transfer_limit %> credits</p>
-    <% if @wallet.daily_limit_reached? %>
-      <p class="pay-card-meta">You have reached today's transfer limit.</p>
-    <% else %>
-      <p class="pay-card-meta"><%= @wallet.remaining_daily_allowance %> credits left to send today</p>
-    <% end %>
-    <progress class="meter" value="<%= [ @wallet.sent_today, @wallet.daily_transfer_limit ].min %>" max="<%= @wallet.daily_transfer_limit %>" aria-label="Sent today"></progress>
-  </section>
-</div>
-
-<div class="action-row">
-  <%= link_to "Send credits", new_transfer_path, class: "button" %>
-  <%= link_to "Add money", new_wallet_top_up_path, class: "button" %>
-</div>
-<% unless current_user.vip? %>
-  <div class="action-row">
-    <%= link_to "Go VIP", membership_path, class: "button button-ghost" %>
-  </div>
-<% end %>
-
-<section id="recent-transactions" class="list-section">
-  <div class="section-head">
-    <h2>Recent transactions</h2>
-    <% if @wallet.more_entries_than_recent? %>
-      <%= link_to "View full history", wallet_transactions_path %>
-    <% end %>
-  </div>
-  <% if @recent_entries.empty? %>
-    <p class="empty">No transactions yet.</p>
-  <% else %>
-    <table class="entries">
-      <thead>
-        <tr>
-          <th>Date</th>
-          <th>Description</th>
-          <th>Amount</th>
-        </tr>
-      </thead>
-      <tbody>
-        <%= render @recent_entries %>
-      </tbody>
-    </table>
-  <% end %>
-</section>
-
 <% if @email_suppressed %>
   <p class="alert">Please update your email address — receipts to <%= current_user.email %> are bouncing.</p>
 <% end %>
 
-<section class="list-section">
-  <div class="section-head">
-    <h2>Spend your credits</h2>
-    <%= link_to "Your receipts", receipts_path %>
+<div class="split-grid">
+  <div class="pay-card">
+    <section id="balance">
+      <div class="pay-card-top">
+        <h2 class="pay-card-label">Balance</h2>
+        <span class="chip tier"><%= current_user.tier_label %></span>
+      </div>
+      <p class="pay-card-balance balance-amount"><%= @wallet.formatted_balance %></p>
+      <% if @wallet.empty? %>
+        <p class="pay-card-meta">You have no credits yet. Attend a campus event to earn some!</p>
+      <% end %>
+    </section>
+
+    <div class="card-actions action-row">
+      <%= link_to "Send credits", new_transfer_path, class: "button button-accent" %>
+      <%= link_to "Add money", new_wallet_top_up_path, class: "button button-on-dark" %>
+      <% unless current_user.vip? %>
+        <%= link_to "Go VIP", membership_path, class: "button button-on-dark" %>
+      <% end %>
+    </div>
   </div>
-  <% if @merchants.any? %>
-    <ul class="link-list">
+
+  <section id="allowance" class="allowance-card">
+    <h2 class="visually-hidden">Tier</h2>
+    <p class="stat-label">Daily transfer limit: <%= @wallet.daily_transfer_limit %> credits</p>
+    <% if @wallet.daily_limit_reached? %>
+      <p class="allowance-big">You have reached today's transfer limit.</p>
+    <% else %>
+      <p class="allowance-big"><%= @wallet.remaining_daily_allowance %> credits left to send today</p>
+    <% end %>
+    <progress class="meter meter-light" value="<%= [ @wallet.sent_today, @wallet.daily_transfer_limit ].min %>" max="<%= @wallet.daily_transfer_limit %>" aria-label="Sent today"></progress>
+    <p class="fine">Resets at midnight.</p>
+  </section>
+</div>
+
+<div class="page-grid">
+  <section id="recent-transactions" class="list-section">
+    <div class="section-head">
+      <h2>Recent transactions</h2>
+      <% if @wallet.more_entries_than_recent? %>
+        <%= link_to "View full history", wallet_transactions_path %>
+      <% end %>
+    </div>
+    <% if @recent_entries.empty? %>
+      <p class="empty">No transactions yet.</p>
+    <% else %>
+      <table class="entries">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Description</th>
+            <th>Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          <%= render @recent_entries %>
+        </tbody>
+      </table>
+    <% end %>
+  </section>
+
+  <section class="list-section">
+    <div class="section-head">
+      <h2>Spend your credits</h2>
+    </div>
+    <ul class="row-links">
+      <li><%= link_to "Your receipts", receipts_path, class: "row-receipts" %></li>
       <% @merchants.each do |merchant| %>
         <li><%= link_to "Redeem at #{merchant.name}", new_merchant_redemption_path(merchant) %></li>
       <% end %>
     </ul>
-  <% end %>
-</section>
+  </section>
+</div>

@@ -1,11 +1,18 @@
-<h1>Enter your code</h1>
+<% content_for :title, "Enter your code" %>
 
-<p>We texted a code to <%= @verification.masked_destination %>. It expires in 10 minutes.</p>
+<section class="focus-card centered">
+  <div class="focus-icon icon-phone" aria-hidden="true"></div>
+  <h1>Enter your code</h1>
 
-<%= form_with url: phone_verification_path, method: :patch do |form| %>
-  <%= form.label :code, "Verification code" %>
-  <%= form.text_field :code, inputmode: "numeric", autocomplete: "one-time-code" %>
-  <%= form.submit "Verify" %>
-<% end %>
+  <p>We texted a code to <%= @verification.masked_destination %>. It expires in 10 minutes.</p>
 
-<p><%= link_to "Use a different number", new_phone_verification_path %></p>
+  <%= form_with url: phone_verification_path, method: :patch do |form| %>
+    <div class="code-field">
+      <%= form.label :code, "Verification code" %>
+      <%= form.text_field :code, inputmode: "numeric", autocomplete: "one-time-code" %>
+    </div>
+    <%= form.submit "Verify" %>
+  <% end %>
+
+  <p><%= link_to "Use a different number", new_phone_verification_path, class: "link-quiet" %></p>
+</section>
