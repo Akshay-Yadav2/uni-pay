@@ -106,13 +106,16 @@ Detailed feature documentation can be found in the
 
 ## Roles
 
-| Role | What the role can do |
-|---|---|
-| Student | Use a wallet, send credits, redeem marketplace items and manage membership. |
-| Organizer | Create campus events and issue event check-ins. Administrators also have this access. |
-| Merchant | Use the checkout terminal and view merchant metrics when linked to a merchant record. |
-| Moderator | Review and resolve transfer disputes. |
-| Admin | Manage campus users, wallets, tenants, system parameters, marketplace items, audit logs and disputes. |
+- **Student:** uses a wallet, sends credits, redeems
+  marketplace items and manages their membership.
+- **Organizer:** creates campus events and issues event
+  check-ins. Administrators can do this too.
+- **Merchant:** uses the checkout terminal and views
+  merchant metrics, once linked to a merchant record.
+- **Moderator:** reviews and resolves transfer disputes.
+- **Admin:** manages campus users, wallets, tenants,
+  system parameters, marketplace items, audit logs and
+  disputes.
 
 The main model relationships are shown in the
 [data model diagram](docs/data_model.md).
@@ -304,12 +307,23 @@ Always use test keys when testing payments locally.
 
 ## Troubleshooting
 
-| Problem | What to check |
-|---|---|
-| Local database needs a fresh start | Run `bin/rails db:reset`. This deletes existing local database data and reloads the seed data. |
-| Stripe webhook does not fire locally | Run `stripe listen --events checkout.session.completed --forward-to localhost:3000/webhooks/stripe`, then put its generated signing secret in `STRIPE_WEBHOOK_SECRET` and restart the app. |
-| Google shows `redirect_uri_mismatch` | Add the exact callback URL, `<host>/auth/google_oauth2/callback`, to the Google OAuth application's authorized redirect URIs. Use `http://localhost:3000/auth/google_oauth2/callback` locally. |
-| An integration feature is unavailable | Check that its required environment variables are present, then restart the app. Google sign-in needs `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`; card payments need `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET`. Never commit these values. |
+- **The local database needs a fresh start.** Run
+  `bin/rails db:reset`. This deletes the local data and
+  reloads the seed data.
+- **The Stripe webhook doesn't fire locally.** Run
+  `stripe listen --events checkout.session.completed --forward-to localhost:3000/webhooks/stripe`.
+  Put the signing secret it prints in
+  `STRIPE_WEBHOOK_SECRET`, then restart the app.
+- **Google shows `redirect_uri_mismatch`.** Add the exact
+  callback URL, `<host>/auth/google_oauth2/callback`, to the
+  Google OAuth app's authorized redirect URIs. Locally, use
+  `http://localhost:3000/auth/google_oauth2/callback`.
+- **An integration doesn't work.** Check that its
+  environment variables are set, then restart the app.
+  Google sign-in needs `GOOGLE_CLIENT_ID` and
+  `GOOGLE_CLIENT_SECRET`. Card payments need
+  `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET`. Never
+  commit these values.
 
 ## Running Tests
 
@@ -399,24 +413,47 @@ request specs.
 
 ### Main API endpoints
 
-All endpoints below are under `/api/v1`. API endpoints use a Bearer token unless noted.
+All endpoints below are under `/api/v1`. They need a
+Bearer token unless noted.
 
-| Method | Endpoint | Purpose | Authentication required |
-|---|---|---|---|
-| POST | `/session` | Sign in and create an API session. | No |
-| DELETE | `/session` | Sign out of the API session. | Bearer token |
-| POST | `/oauth/token` | Obtain an API access token with NYU credentials. | No |
-| GET | `/wallet` | Get the signed-in user's wallet. | Bearer token |
-| POST | `/transfers` | Send credits to another user. | Bearer token |
-| GET | `/transactions` | List the signed-in user's transactions. | Bearer token |
-| GET / POST | `/checkins/:token` | View or complete an event check-in. | Bearer token |
-| GET / POST | `/marketplace_items` | Browse marketplace items or create one. | Bearer token; POST is admin-only |
-| POST | `/merchant_checkouts` | Process a merchant checkout. | Bearer token; merchant staff only |
-| GET | `/metrics` | View merchant metrics. | Bearer token; merchant staff only |
-| GET / POST | `/events/:id`, `/events` | View an event or create one. | Bearer token; POST is organizer or admin only |
-| GET | `/admin/wallets` | List campus wallets. | Bearer token; admin only |
-| GET | `/audit_logs` | View audit records. | Bearer token; admin only |
-| GET / POST | `/disputes`, `/disputes/:id/reverse`, `/disputes/:id/reject` | Review and resolve transfer disputes. | Bearer token; dispute actions are moderator or admin only |
+**Signing in**
+
+- `POST /session` signs in and creates an API session. No
+  token needed.
+- `DELETE /session` signs out of the API session.
+- `POST /oauth/token` gets an API access token with NYU
+  credentials. No token needed.
+
+**Wallet and transfers**
+
+- `GET /wallet` returns the signed-in user's wallet.
+- `POST /transfers` sends credits to another user.
+- `GET /transactions` lists the signed-in user's
+  transactions.
+
+**Events and marketplace**
+
+- `GET` and `POST /checkins/:token` view or complete an
+  event check-in.
+- `GET /marketplace_items` lists marketplace items.
+  `POST` creates one and is admin only.
+- `GET /events/:id` shows an event. `POST /events` creates
+  one and is organizer or admin only.
+
+**Merchants**
+
+- `POST /merchant_checkouts` processes a merchant checkout.
+  Merchant staff only.
+- `GET /metrics` shows merchant metrics. Merchant staff only.
+
+**Admin and disputes**
+
+- `GET /admin/wallets` lists campus wallets. Admin only.
+- `GET /audit_logs` shows audit records. Admin only.
+- `GET /disputes` lists transfer disputes.
+  `POST /disputes/:id/reverse` and
+  `POST /disputes/:id/reject` resolve one. Resolving is
+  moderator or admin only.
 
 ## Deployment
 
