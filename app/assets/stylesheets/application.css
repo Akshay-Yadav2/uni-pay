@@ -1230,3 +1230,67 @@ input[type="submit"].button-secondary:hover, button.button-secondary:hover { bac
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+
+/* Install app (PWA) button, top right of the nav and the sign-in pages */
+.install-app { position: relative; }
+.install-button[hidden], .install-help[hidden], .install-help [hidden] { display: none; }
+.install-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 6px 16px 6px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--violet-700);
+  color: #ffffff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.install-button:hover { background: var(--violet-900); }
+.install-button:focus-visible { outline: 3px solid var(--violet-300); outline-offset: 2px; }
+.install-icon { width: 18px; height: 18px; }
+.install-help {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 20;
+  width: 260px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: var(--shadow-lift);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ink);
+}
+.install-help p { margin: 0 0 10px; }
+.install-help-title { font-weight: 700; }
+.install-help-close {
+  border: 0;
+  border-radius: 999px;
+  padding: 6px 14px;
+  background: var(--violet-100);
+  color: var(--violet-700);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.auth-install { position: absolute; top: 16px; right: 16px; z-index: 10; }
+@media (max-width: 599px) {
+  /* On phones the button isn't at the screen edge, so pin the steps under the header instead. */
+  .install-help { position: fixed; top: 76px; left: 16px; right: 16px; width: auto; }
+}
+.auth-page { position: relative; }
+@media (max-width: 1279px) {
+  /* Room is tight in the nav below wide desktops: keep the icon, drop the label. */
+  #app-nav .install-button span { display: none; }
+  #app-nav .install-button { padding: 6px 10px; }
+}
+@media (min-width: 1024px) {
+  .auth-install { top: 24px; right: 32px; }
+}

@@ -55,6 +55,11 @@ Rails.application.routes.draw do
   end
 
   root "dashboards#show"
+
+  # Installable app (PWA): the web app manifest and the service worker, from app/views/pwa
+  get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
+  get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
+
   get "dashboard", to: "dashboards#show", as: :dashboard
   get "signup", to: "registrations#new", as: :signup
   post "signup", to: "registrations#create"
