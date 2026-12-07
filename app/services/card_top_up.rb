@@ -38,9 +38,11 @@ class CardTopUp
     raise ArgumentError, "amount must be $#{MIN_DOLLARS} to $#{MAX_DOLLARS}" unless self.class.dollars_from(dollars) == dollars
 
     credits = self.class.credits_for(dollars)
+    # No customer_email: a pre-filled email that is saved to Stripe Link makes Checkout jump
+    # straight into Link's sign-in code, hiding the other ways to pay. The student is matched
+    # by client_reference_id, not email.
     session = @gateway.create_checkout_session(
       mode: "payment",
-      customer_email: user.email,
       client_reference_id: user.id.to_s,
       metadata: { purpose: PURPOSE, user_id: user.id.to_s, credits: credits.to_s },
       line_items: [

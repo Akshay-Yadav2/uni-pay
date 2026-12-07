@@ -31,9 +31,11 @@ class VipCardCheckout
   end
 
   def start(user:, success_url:, cancel_url:)
+    # No customer_email: a pre-filled email that is saved to Stripe Link makes Checkout jump
+    # straight into Link's sign-in code, hiding the other ways to pay. The student is matched
+    # by client_reference_id, not email.
     session = @gateway.create_checkout_session(
       mode: "payment",
-      customer_email: user.email,
       client_reference_id: user.id.to_s,
       metadata: { purpose: PURPOSE, user_id: user.id.to_s },
       line_items: [
