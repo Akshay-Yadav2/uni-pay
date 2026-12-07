@@ -33,12 +33,18 @@ RSpec.describe VipCardCheckout do
       start
 
       params = gateway.created.last
-      expect(params).to include(mode: "payment", customer_email: "ff1000@nyu.edu", client_reference_id: student.id.to_s,
+      expect(params).to include(mode: "payment", client_reference_id: student.id.to_s,
                                 success_url: "https://pay.test/success", cancel_url: "https://pay.test/membership")
       expect(params[:metadata]).to eq(purpose: "vip_upgrade", user_id: student.id.to_s)
       expect(params[:line_items]).to eq([
         { quantity: 1, price_data: { currency: "usd", unit_amount: 199, product_data: { name: "NYU Violet VIP" } } }
       ])
+    end
+
+    it "leaves the email blank so Stripe opens on its payment options instead of jumping into Link" do
+      start
+
+      expect(gateway.created.last).not_to have_key(:customer_email)
     end
   end
 
