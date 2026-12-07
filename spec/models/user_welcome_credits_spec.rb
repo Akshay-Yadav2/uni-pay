@@ -45,6 +45,15 @@ RSpec.describe User, "#claim_welcome_credits!" do
     expect(AuditLog.find_by!(event: "wallet.welcome_bonus", user: student).audited_changes).to eq("credits" => 100)
   end
 
+  it "pays nothing while the student's campus request is pending" do
+    pending_student = User.create!(name: "Pat Pending", email: "pp1234@nyu.edu", password: "password123",
+                                   requested_tenant: tenant)
+
+    pending_student.claim_welcome_credits!
+
+    expect(pending_student.reload.wallet).to be_nil
+  end
+
   it "pays nothing when the bonus is turned off" do
     with_welcome_credits(0) { student.claim_welcome_credits! }
 
