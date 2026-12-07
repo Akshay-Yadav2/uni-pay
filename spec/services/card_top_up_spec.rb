@@ -50,12 +50,18 @@ RSpec.describe CardTopUp do
       start(10)
 
       params = gateway.created.last
-      expect(params).to include(mode: "payment", customer_email: "ff1000@nyu.edu", client_reference_id: student.id.to_s,
+      expect(params).to include(mode: "payment", client_reference_id: student.id.to_s,
                                 success_url: "https://pay.test/success", cancel_url: "https://pay.test/add-money")
       expect(params[:metadata]).to eq(purpose: "credit_top_up", user_id: student.id.to_s, credits: "100")
       expect(params[:line_items]).to eq([
         { quantity: 1, price_data: { currency: "usd", unit_amount: 1000, product_data: { name: "NYU Pay credits (100)" } } }
       ])
+    end
+
+    it "leaves the email blank so Stripe opens on its payment options instead of jumping into Link" do
+      start(10)
+
+      expect(gateway.created.last).not_to have_key(:customer_email)
     end
 
     it "refuses an amount outside $1 to $50" do
