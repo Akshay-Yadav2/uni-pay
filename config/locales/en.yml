@@ -34,6 +34,8 @@ en:
       user:
         tenant: "Campus"
         requested_tenant: "Campus"
+      marketplace_item:
+        image_url: "Image link"
     errors:
       models:
         paydrop_request:

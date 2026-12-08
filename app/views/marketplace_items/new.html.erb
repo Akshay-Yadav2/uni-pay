@@ -33,6 +33,12 @@
           {} %>
     </div>
 
+    <div>
+      <%= form.label :image_url, "Image link (optional)" %>
+      <%= form.url_field :image_url, placeholder: "https://example.com/hoodie.jpg" %>
+      <p class="hint">Paste a link to a picture of the item. Without one, the listing shows a placeholder.</p>
+    </div>
+
     <div class="form-actions">
       <%= form.submit "Create Item" %>
       <%= link_to "Cancel", marketplace_items_path, class: "button button-secondary" %>

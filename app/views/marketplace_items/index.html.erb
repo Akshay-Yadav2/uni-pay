@@ -44,9 +44,12 @@
       <% @items.each do |item| %>
         <% eligible = item.available_to?(current_user) %>
         <li class="item-card">
-          <div class="item-art" aria-hidden="true">
-            <span><%= item.name.first.upcase %></span>
-            <% unless eligible %><span class="chip chip-gold item-lock">VIP</span><% end %>
+          <div class="item-art<%= " item-art-placeholder" unless item.image_url %>">
+            <span aria-hidden="true"><%= item.name.first.upcase %></span>
+            <% if item.image_url %>
+              <%= image_tag item.image_url, alt: item.name, class: "item-photo", loading: "lazy", referrerpolicy: "no-referrer" %>
+            <% end %>
+            <% unless eligible %><span class="chip chip-gold item-lock" aria-hidden="true">VIP</span><% end %>
           </div>
           <h3><%= item.name %></h3>
           <p class="item-price"><%= item.credit_cost %> credits</p>
