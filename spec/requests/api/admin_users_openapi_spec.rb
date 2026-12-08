@@ -142,7 +142,7 @@ RSpec.describe "Admin users API documentation", type: :request do
       produces "application/json"
       security [ { bearerAuth: [] }, { oauth2: [] } ]
       description "Admins only. Moves a user who asked to join the admin's campus onto it, " \
-                  "and records campus.approved in the audit log."
+                  "records campus.approved in the audit log, and pays the student's one-time welcome credits."
 
       let(:id) { applicant.id }
 

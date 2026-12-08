@@ -491,7 +491,8 @@ paths:
       - bearerAuth: []
       - oauth2: []
       description: Admins only. Moves a user who asked to join the admin's campus
-        onto it, and records campus.approved in the audit log.
+        onto it, records campus.approved in the audit log, and pays the student's
+        one-time welcome credits.
       responses:
         '200':
           description: campus approved
@@ -2483,6 +2484,82 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/ErrorResponse"
+  "/api/v1/upcoming_events":
+    get:
+      summary: Upcoming events on your campus
+      tags:
+      - Events
+      security:
+      - bearerAuth: []
+      - oauth2: []
+      parameters:
+      - name: Authorization
+        in: header
+        required: false
+        schema:
+          type: string
+        description: Bearer token from POST /api/v1/session
+      description: 'Any signed-in user. Events on the user''s campus whose check-in
+        has not closed, soonest first. No check-in link or QR code: students earn
+        the credits by scanning the code at the event.'
+      responses:
+        '200':
+          description: upcoming events
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - events
+                properties:
+                  events:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                      - id
+                      - title
+                      - description
+                      - event_date
+                      - credit_amount
+                      - checkin_opens_at
+                      - checkin_open
+                      - checked_in
+                      properties:
+                        id:
+                          type: integer
+                          example: 1
+                        title:
+                          type: string
+                          example: Demo Day Mixer
+                        description:
+                          type: string
+                          nullable: true
+                          example: Food and music
+                        event_date:
+                          type: string
+                          format: date-time
+                        credit_amount:
+                          type: integer
+                          example: 25
+                          description: Credits paid for checking in
+                        checkin_opens_at:
+                          type: string
+                          format: date-time
+                          description: Check-in opens 15 minutes before the start
+                        checkin_open:
+                          type: boolean
+                          description: Whether scanning the QR code at the event pays
+                            now
+                        checked_in:
+                          type: boolean
+                          description: Whether this student already got the credits
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
   "/api/v1/events":
     post:
       summary: Create a campus event (organizers only)
@@ -3133,7 +3210,7 @@ paths:
       - Authentication
       description: 'Sign in with a NetID or NYU email and password. Returns a JWT
         to send as Authorization: Bearer <token>. Users waiting for campus approval
-        get 403.'
+        get 403. The first successful sign-in pays the one-time welcome credits.'
       parameters: []
       responses:
         '200':
