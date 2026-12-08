@@ -10,9 +10,12 @@ concurrency:
   group: ci-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
+# Jobs run on the course's runs-on runners (https://runs-on.com/).
+# Order: lint -> rspec -> cucumber. If one fails, the next one does not run.
+# scan_ruby runs next to lint so a security warning does not block the tests.
 jobs:
   scan_ruby:
-    runs-on: ubuntu-latest
+    runs-on: runs-on=${{ github.run_id }}/runner=2cpu-linux-x64/env=testing/family=c7
 
     steps:
       - name: Checkout code
@@ -25,13 +28,12 @@ jobs:
 
       - name: Scan for common Rails security vulnerabilities using static analysis
         run: bundle exec brakeman --no-pager
-      
+
       - name: Scan for known security vulnerabilities in gems used
         run: bundle exec bundler-audit
-      
 
   lint:
-    runs-on: ubuntu-latest
+    runs-on: runs-on=${{ github.run_id }}/runner=2cpu-linux-x64/env=testing/family=c7
     env:
       RUBOCOP_CACHE_ROOT: tmp/rubocop
     steps:
@@ -57,7 +59,8 @@ jobs:
         run: bin/rubocop -f github
 
   rspec:
-    runs-on: ubuntu-latest
+    needs: lint
+    runs-on: runs-on=${{ github.run_id }}/runner=2cpu-linux-x64/env=testing/family=c7
 
     steps:
       - name: Checkout code
@@ -79,7 +82,12 @@ jobs:
         run: bundle exec rspec
 
   cucumber:
-    runs-on: ubuntu-latest
+    needs: rspec
+    runs-on: runs-on=${{ github.run_id }}/runner=2cpu-linux-x64/env=testing/family=c7
+
+    env:
+      RAILS_ENV: test
+      CUCUMBER_PUBLISH_QUIET: "true"
 
     steps:
       - name: Checkout code
@@ -91,11 +99,13 @@ jobs:
           bundler-cache: true
 
       - name: Prepare test database
-        env:
-          RAILS_ENV: test
         run: bin/rails db:test:prepare
 
+      # Default profile in config/cucumber.yml: --strict --tags 'not @wip'
       - name: Run Cucumber (BDD acceptance tests)
-        env:
-          RAILS_ENV: test
         run: bundle exec cucumber
+
+      # --wip fails if any @wip scenario passes: remove the tag once a scenario is implemented.
+      # --no-profile skips the default profile, whose --strict cannot be combined with --wip.
+      - name: "@wip scenarios must not pass yet"
+        run: bundle exec cucumber --no-profile --tags @wip --wip --format progress
