@@ -1,5 +1,4 @@
 class Wallet < ApplicationRecord
-  DAILY_TRANSFER_LIMITS = { "free" => 50, "vip" => 500 }.freeze
   RECENT_ENTRIES_LIMIT = 10
 
   belongs_to :user

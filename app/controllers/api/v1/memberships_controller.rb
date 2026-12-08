@@ -8,7 +8,7 @@ module Api
         membership = {
           tier: current_user.tier,
           plan_name: current_user.plan_name,
-          daily_transfer_limit: Wallet::DAILY_TRANSFER_LIMITS.fetch(current_user.tier),
+          daily_transfer_limit: SystemParameter.daily_limit_for(current_user.tier),
           vip_offer: current_user.vip? ? nil : vip_offer
         }
 
@@ -21,7 +21,7 @@ module Api
         {
           plan_name: VIP_PLAN_NAME,
           cost: User::VIP_UPGRADE_COST,
-          daily_transfer_limit: Wallet::DAILY_TRANSFER_LIMITS.fetch("vip"),
+          daily_transfer_limit: SystemParameter.daily_limit_for("vip"),
           affordable: current_user.wallet!.balance >= User::VIP_UPGRADE_COST
         }
       end
