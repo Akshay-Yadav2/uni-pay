@@ -8,7 +8,7 @@ RSpec.describe "PayDrop API", type: :request do
       tags "Authentication"
       consumes "application/json"
       produces "application/json"
-      description "Sign in with a NetID or NYU email and password. Returns a JWT to send as Authorization: Bearer <token>. Users waiting for campus approval get 403."
+      description "Sign in with a NetID or NYU email and password. Returns a JWT to send as Authorization: Bearer <token>. Users waiting for campus approval get 403. The first successful sign-in pays the one-time welcome credits."
       parameter name: :credentials, in: :body, required: true, schema: {
         type: :object,
         required: %w[netid password],

@@ -51,6 +51,7 @@ Rails.application.routes.draw do
       resources :merchant_checkouts, only: [ :create ]
       resources :metrics, only: [ :index ]
       resources :events, only: [ :create, :show ]
+      resources :upcoming_events, only: [ :index ]
     end
   end
 
