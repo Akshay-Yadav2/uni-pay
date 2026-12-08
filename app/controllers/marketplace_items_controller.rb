@@ -49,6 +49,6 @@ class MarketplaceItemsController < ApplicationController
   end
 
   def marketplace_item_params
-    params.require(:marketplace_item).permit(:name, :credit_cost, :required_tier)
+    params.require(:marketplace_item).permit(:name, :credit_cost, :required_tier, :image_url)
   end
 end
