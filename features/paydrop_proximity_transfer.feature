@@ -65,9 +65,15 @@ Feature: PayDrop proximity transfer (VIP only)
 
   # ---------- Edge cases ----------
 
-  Scenario: A student more than 15 meters away is not listed
+  Scenario: A student whose phone reads 40 meters away is still listed
     Given I am logged in to NYU Pay as "ay3417@nyu.edu"
     And "mr1234@nyu.edu" is 40 meters away from "ay3417@nyu.edu" on PayDrop
+    When I visit the PayDrop page
+    Then I should see "Maya Rao" in the PayDrop nearby list
+
+  Scenario: A student more than 50 meters away is not listed
+    Given I am logged in to NYU Pay as "ay3417@nyu.edu"
+    And "mr1234@nyu.edu" is 80 meters away from "ay3417@nyu.edu" on PayDrop
     When I visit the PayDrop page
     Then I should not see "Maya Rao" in the PayDrop nearby list
     And I should see "No NYU Pay users nearby"

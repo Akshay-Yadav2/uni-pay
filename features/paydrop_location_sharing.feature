@@ -22,9 +22,9 @@ Feature: PayDrop finds friends nearby by sharing location
     And the NYU Pay balance of "mr1234@nyu.edu" should be 75 credits
 
   # Sad path
-  Scenario: A student across the room is not listed
+  Scenario: A student across the street is not listed
     Given "mr1234@nyu.edu" has PayDrop open on their phone
-    And "ay3417@nyu.edu" has PayDrop open on their phone 40 meters away
+    And "ay3417@nyu.edu" has PayDrop open on their phone 80 meters away
     Then "ay3417@nyu.edu" should not see "Maya Rao" in their PayDrop nearby list
 
   # Sad path

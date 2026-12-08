@@ -540,10 +540,11 @@ next to them, without looking up the friend's email.
 Things to know:
 
 - Only VIP students can send, but any student can receive.
-- Students count as nearby within 15 meters
+- Students count as nearby within 50 meters
   (`PaydropPresence::RADIUS_METERS`). Indoors, phone GPS
-  can be less accurate, so try near a window if friends
-  don't see each other.
+  is often 20 to 50 meters off, so a smaller radius missed
+  friends standing side by side. If they still don't see
+  each other, try near a window.
 - While PayDrop is open, the page shares the phone's location
   every 15 seconds and refreshes the nearby list every 5
   seconds. It stops when the page is closed or in the

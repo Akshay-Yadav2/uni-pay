@@ -46,13 +46,19 @@ RSpec.describe PaydropPresence, type: :model do
   describe ".nearby_for" do
     before { place(akshay) }
 
-    it "lists users within 15 meters" do
+    it "lists users within 50 meters" do
       place(maya, meters_north: 10)
       expect(PaydropPresence.nearby_for(akshay)).to eq([ maya ])
     end
 
-    it "leaves out users further than 15 meters" do
+    # Indoors, phone GPS is often 20-50 m off, so two friends side by side can read 40 m apart.
+    it "still lists a friend whose phone reads 40 meters away" do
       place(maya, meters_north: 40)
+      expect(PaydropPresence.nearby_for(akshay)).to eq([ maya ])
+    end
+
+    it "leaves out users further than 50 meters" do
+      place(maya, meters_north: 80)
       expect(PaydropPresence.nearby_for(akshay)).to be_empty
     end
 

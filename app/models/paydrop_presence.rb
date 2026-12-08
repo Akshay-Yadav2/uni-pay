@@ -1,6 +1,7 @@
 # Where a user's phone last told PayDrop it was. The nearby list is built from these.
 class PaydropPresence < ApplicationRecord
-  RADIUS_METERS = 15
+  # Indoors, phone GPS is often 20-50 m off, so a tighter radius misses friends standing side by side.
+  RADIUS_METERS = 50
   FRESH_FOR = 5.minutes
   EARTH_RADIUS_METERS = 6_371_000.0
 
