@@ -1,0 +1,36 @@
+<% content_for :title, "Upcoming events" %>
+
+<header class="page-head">
+  <h1>Upcoming events</h1>
+  <p class="page-sub">Go to an event and scan its QR code to earn the credits.</p>
+</header>
+
+<section id="upcoming-events" class="list-section">
+  <% if @events.empty? %>
+    <p class="empty">No upcoming events on your campus right now. Check back soon.</p>
+  <% else %>
+    <ul class="row-list">
+      <% @events.each do |event| %>
+        <li>
+          <span class="row-main">
+            <span class="row-title"><%= event.title %></span>
+            <span class="row-meta">
+              <%= event.event_date.in_time_zone(event.tenant&.time_zone.presence || Time.zone).strftime("%a, %b %-d at %-l:%M %p") %>
+              · <%= event.credit_amount %> credits
+            </span>
+            <% if event.description.present? %>
+              <span class="row-meta"><%= event.description %></span>
+            <% end %>
+          </span>
+          <% if event.checked_in?(current_user) %>
+            <span class="chip">Checked in</span>
+          <% elsif event.checkin_started? %>
+            <span class="chip">Check-in is open now</span>
+          <% else %>
+            <span class="fine">Check-in opens <%= checkin_opens_text(event) %></span>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</section>

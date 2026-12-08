@@ -48,6 +48,7 @@
         <% end %>
         <%= link_to "Marketplace", marketplace_items_path, class: "shortcut shortcut-market" %>
         <%= link_to "Receipts", receipts_path, class: "shortcut shortcut-receipts" %>
+        <%= link_to "Upcoming events", upcoming_events_path, class: "shortcut shortcut-event" %>
         <% if current_user.event_organizer? %>
           <%= link_to "Create an event", new_event_path, class: "shortcut shortcut-event" %>
           <%= link_to "Campus events", events_path, class: "shortcut shortcut-event" %>
