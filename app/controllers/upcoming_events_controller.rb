@@ -7,6 +7,7 @@ class UpcomingEventsController < ApplicationController
   def index
     @events = Event.where(tenant_id: [ current_user.tenant_id, nil ])
                    .where("checkin_closes_at > ?", Time.current)
+                   .where.not(event_date: nil)
                    .includes(:tenant)
                    .order(:event_date)
   end
