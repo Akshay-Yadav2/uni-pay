@@ -8,7 +8,7 @@
 <div class="plan-current">
   <p>Your plan: <%= current_user.plan_name %></p>
   <span class="chip">
-    <%= Wallet::DAILY_TRANSFER_LIMITS[current_user.tier] %> a day · <%= current_user.vip? ? "no fee" : "#{Transfer::PLATFORM_FEE_PERCENT}% fee" %>
+    <%= SystemParameter.daily_limit_for(current_user.tier) %> a day · <%= current_user.vip? ? "no fee" : "#{Transfer::PLATFORM_FEE_PERCENT}% fee" %>
   </span>
 </div>
 
@@ -20,7 +20,7 @@
         <tr><th>Feature</th><th class="num">Free</th><th class="num"><span class="chip chip-gold">VIP</span></th></tr>
       </thead>
       <tbody>
-        <tr><td>Daily sending limit</td><td class="num"><%= Wallet::DAILY_TRANSFER_LIMITS["free"] %> cr</td><td class="num plan-yes"><%= Wallet::DAILY_TRANSFER_LIMITS["vip"] %> cr</td></tr>
+        <tr><td>Daily sending limit</td><td class="num"><%= SystemParameter.daily_limit_for("free") %> cr</td><td class="num plan-yes"><%= SystemParameter.daily_limit_for("vip") %> cr</td></tr>
         <tr><td>Platform fee on sends</td><td class="num"><%= Transfer::PLATFORM_FEE_PERCENT %>%</td><td class="num plan-yes">None</td></tr>
         <tr><td>PayDrop nearby payments</td><td class="num plan-no">—</td><td class="num plan-yes">✓</td></tr>
         <tr><td>VIP-only marketplace rewards</td><td class="num plan-no">—</td><td class="num plan-yes">✓</td></tr>
@@ -37,7 +37,7 @@
           <span class="chip chip-gold">VIP</span>
         </div>
         <ul class="check-list">
-          <li>Send up to <%= Wallet::DAILY_TRANSFER_LIMITS["vip"] %> credits a day</li>
+          <li>Send up to <%= SystemParameter.daily_limit_for("vip") %> credits a day</li>
           <li>No platform fee on sends</li>
           <li>PayDrop and VIP-only rewards</li>
         </ul>
