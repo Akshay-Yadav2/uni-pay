@@ -65,6 +65,19 @@ RSpec.describe "Upcoming events for students", type: :request do
     expect(response.parsed_body.css("img.qr-code")).to be_empty
   end
 
+  it "skips events saved without a date instead of erroring" do
+    Event.create!(title: "Undated Social", tenant: tandon, event_date: nil,
+                  checkin_closes_at: 1.day.from_now, credit_amount: 10)
+    event("Hack Night", starts_in: 5.minutes)
+    sign_in
+
+    get upcoming_events_path
+
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Hack Night")
+    expect(response.body).not_to include("Undated Social")
+  end
+
   it "marks events the student already checked in to" do
     mixer = event("Hack Night", starts_in: 5.minutes)
     mixer.check_in!(student)
