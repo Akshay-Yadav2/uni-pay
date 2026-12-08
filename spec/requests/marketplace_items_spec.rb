@@ -21,13 +21,14 @@ RSpec.describe "Marketplace items", type: :request do
     }
   end
 
-  def create_item(tenant:, name:, cost:, tier: nil, listed: true)
+  def create_item(tenant:, name:, cost:, tier: nil, listed: true, image_url: nil)
     MarketplaceItem.create!(
       tenant: tenant,
       name: name,
       credit_cost: cost,
       required_tier: tier,
-      listed: listed
+      listed: listed,
+      image_url: image_url
     )
   end
 
@@ -59,6 +60,24 @@ RSpec.describe "Marketplace items", type: :request do
         expect(response).to have_http_status(:ok)
         expect(response.body).to include("NYU Hoodie")
         expect(response.body).to include("100 credits")
+      end
+
+      it "shows the listing image when the item has one" do
+        create_item(tenant: tenant, name: "NYU Hoodie", cost: 100, image_url: "https://example.com/hoodie.jpg")
+
+        get marketplace_items_path
+
+        expect(response.body).to include('src="https://example.com/hoodie.jpg"')
+        expect(response.body).to include('alt="NYU Hoodie"')
+      end
+
+      it "shows a placeholder when the item has no image" do
+        create_item(tenant: tenant, name: "Coffee voucher", cost: 15)
+
+        get marketplace_items_path
+
+        expect(response.body).to include("item-art-placeholder")
+        expect(response.body).not_to include("item-photo")
       end
 
       it "does not display unlisted items" do
@@ -250,6 +269,27 @@ RSpec.describe "Marketplace items", type: :request do
         expect(item.tenant).to eq(tenant)
         expect(response).to redirect_to(marketplace_items_path)
         expect(flash[:notice]).to include("created")
+      end
+
+      it "saves an image link with the item" do
+        params = valid_params.deep_dup
+        params[:marketplace_item][:image_url] = "https://example.com/hoodie.jpg"
+
+        post marketplace_items_path, params: params
+
+        expect(MarketplaceItem.last.image_url).to eq("https://example.com/hoodie.jpg")
+      end
+
+      it "does not create an item with an image that is not a link" do
+        params = valid_params.deep_dup
+        params[:marketplace_item][:image_url] = "hoodie picture"
+
+        expect {
+          post marketplace_items_path, params: params
+        }.not_to change(MarketplaceItem, :count)
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response.body).to include("Image link must be a link starting with http:// or https://")
       end
 
       it "does not create an item with a missing name" do
