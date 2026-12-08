@@ -80,6 +80,8 @@ Rails.application.routes.draw do
 
   # Organizers create campus events and get a QR code for check-in
   resources :events, only: [ :index, :new, :create, :show ]
+  # Students see what is coming up on their campus (no QR codes: they scan those at the event)
+  resources :upcoming_events, only: [ :index ], path: "upcoming-events"
 
   # Event QR code check-in
   get "checkin/:token", to: "checkins#show", as: :checkin

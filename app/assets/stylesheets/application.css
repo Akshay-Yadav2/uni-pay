@@ -1098,6 +1098,8 @@ progress.meter.meter-light::-moz-progress-bar { background: var(--violet-700); }
 .history-card .pagination { padding: 8px 28px 24px; margin: 0; }
 #recent-transfers > .fine { padding: 0 28px; margin: 0 0 4px; }
 #recent-transfers .row-list { padding: 0 28px 16px; }
+#upcoming-events .row-list { padding: 4px 28px 16px; }
+#upcoming-events > .empty { padding: 24px 28px; margin: 0; }
 
 /* Send */
 .page section.send-card { padding: 32px; }
