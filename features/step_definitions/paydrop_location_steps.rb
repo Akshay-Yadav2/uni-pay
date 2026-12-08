@@ -86,3 +86,7 @@ end
 Then("{string} should see {string} on their phone") do |email, text|
   using_session(session_for(email)) { expect(page).to have_content(text, wait: 15) }
 end
+
+Then("{string} should be taken to their dashboard") do |email|
+  using_session(session_for(email)) { expect(page).to have_current_path(dashboard_path, wait: 15) }
+end

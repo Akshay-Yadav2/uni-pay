@@ -19,6 +19,9 @@ Feature: PayDrop finds friends nearby by sharing location
     Then "mr1234@nyu.edu" should see a PayDrop code on their phone without reloading
     When "ay3417@nyu.edu" confirms the PayDrop with that code
     Then "ay3417@nyu.edu" should see "Sent 25 credits to Maya Rao" on their phone
+    And "mr1234@nyu.edu" should see "Payment received" on their phone
+    And "mr1234@nyu.edu" should see "You received 25 credits from Akshay Yadav" on their phone
+    And "mr1234@nyu.edu" should be taken to their dashboard
     And the NYU Pay balance of "mr1234@nyu.edu" should be 75 credits
 
   # Sad path

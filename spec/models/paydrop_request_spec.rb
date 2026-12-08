@@ -85,6 +85,18 @@ RSpec.describe PaydropRequest, type: :model do
     end
   end
 
+  describe ".recently_received_by" do
+    it "returns the latest PayDrop paid to the user in the last 2 minutes" do
+      paydrop = PaydropRequest.create!(sender: akshay, recipient: maya, amount: 25)
+      expect(PaydropRequest.recently_received_by(maya)).to be_nil
+
+      paydrop.confirm!(paydrop.code)
+      expect(PaydropRequest.recently_received_by(maya)).to eq(paydrop)
+      expect(PaydropRequest.recently_received_by(akshay)).to be_nil
+      travel(3.minutes) { expect(PaydropRequest.recently_received_by(maya)).to be_nil }
+    end
+  end
+
   describe "#confirm!" do
     let!(:paydrop) { PaydropRequest.create!(sender: akshay, recipient: maya, amount: 25) }
 
