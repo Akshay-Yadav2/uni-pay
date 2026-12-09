@@ -3,6 +3,7 @@
 # (MerchantCheckoutsController), which takes the payment.
 class PayInStoreController < ApplicationController
   before_action -> { require_sign_in("Please sign in to pay in store.") }
+  before_action :require_credit_holder
 
   # GET /pay-in-store
   def show

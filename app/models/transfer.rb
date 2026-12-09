@@ -30,6 +30,8 @@ class Transfer < ApplicationRecord
 
   # True when sending this many more credits today would take the sender over their tier's limit.
   def self.over_daily_limit?(sender, amount)
+    return false if sender.unlimited_credits?
+
     sent_today_by(sender) + amount.to_i > daily_limit_for(sender)
   end
 
@@ -61,11 +63,12 @@ class Transfer < ApplicationRecord
       if fee.positive?
         sender_wallet.ledger_entries.create!(amount: -fee, description: "Platform fee", entry_type: "platform_fee")
       end
-      sender_wallet.update!(balance: sender_wallet.balance - amount - fee)
+      # An admin's credits are unlimited: the send is recorded, but nothing comes off a balance.
+      sender_wallet.update!(balance: sender_wallet.balance - amount - fee) unless sender.unlimited_credits?
 
       recipient_wallet.ledger_entries.create!(
         amount: amount,
-        description: "Transfer from #{sender.display_name}",
+        description: sender.unlimited_credits? ? "From campus admin" : "Transfer from #{sender.display_name}",
         entry_type: "transfer_in"
       )
       recipient_wallet.update!(balance: recipient_wallet.balance + amount)
@@ -73,7 +76,7 @@ class Transfer < ApplicationRecord
       update!(status: "completed")
       AuditLog.record!("transfer.sent", user: sender, record: self,
                        changes: { "amount" => amount, "fee" => fee, "recipient_id" => recipient_id,
-                                  "channel" => channel })
+                                  "channel" => channel, "unlimited" => sender.unlimited_credits? })
       paydrop_request&.update!(status: "completed")
     end
 
@@ -81,6 +84,8 @@ class Transfer < ApplicationRecord
   end
 
   def sender_can_cover?
+    return true if sender.unlimited_credits?
+
     sender.wallet.present? && sender.wallet.balance >= amount.to_i + fee.to_i
   end
 
@@ -98,6 +103,8 @@ class Transfer < ApplicationRecord
   end
 
   def requires_sms_verification?
+    return false if sender&.unlimited_credits?
+
     threshold = sender&.tenant&.sms_verification_threshold
     threshold.present? && amount.to_i >= threshold
   end
@@ -110,7 +117,7 @@ class Transfer < ApplicationRecord
 
   # Free students pay 2% (rounded up) on standard sends; VIPs and PayDrop never do.
   def assign_fee
-    self.fee = channel == "standard" && sender && !sender.vip? ? (amount.to_i * PLATFORM_FEE_PERCENT / 100.0).ceil : 0
+    self.fee = channel == "standard" && sender && !sender.vip? && !sender.unlimited_credits? ? (amount.to_i * PLATFORM_FEE_PERCENT / 100.0).ceil : 0
   end
 
   def wallet_for(user)

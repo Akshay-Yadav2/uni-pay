@@ -83,6 +83,7 @@ RSpec.describe "Staff accounts and credits", type: :request do
         expect(html.at_css(%(a[href="#{path}"]))).to be_nil, "dashboard links to #{path}"
       end
       expect(html.text).to include("Moderator accounts don't hold credits")
+      expect(html.at_css(%(nav a[href="#{wallet_path}"]))).to be_nil
     end
 
     it "are turned away from the money pages" do
@@ -123,6 +124,22 @@ RSpec.describe "Staff accounts and credits", type: :request do
       expect(admin.wallet.reload.balance).to eq(0)
       expect(student.wallet.ledger_entries.last.description).to eq("From campus admin")
       expect(AuditLog.where(event: "transfer.sent", user: admin).last.audited_changes).to include("unlimited" => true)
+    end
+
+    it "see no daily limit or spending links on the wallet, even after a big send" do
+      post transfers_path, params: { transfer: { recipient_id: student.id, amount: 1_000 } }
+
+      get wallet_path
+
+      expect(response.body).to include("No balance or daily limit")
+      expect(response.body).not_to include("transfer limit", "You have no credits yet", "Spend your credits")
+    end
+
+    it "see no fee, daily limit or phone-code note on the send page" do
+      get new_transfer_path
+
+      expect(response.body).to include("Admin: no platform fee, balance or daily limit.", "No daily limit")
+      expect(response.body).not_to include("Free plan", "left today", "code sent to your phone")
     end
 
     it "do not buy anything: no Add money, Pay in store or rewards" do

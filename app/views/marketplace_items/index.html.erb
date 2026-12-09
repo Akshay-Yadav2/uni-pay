@@ -12,6 +12,7 @@
   <% end %>
 </div>
 
+<% if current_user.holds_credits? %>
 <div class="balance-strip">
   <p>
     Your membership tier:
@@ -22,6 +23,7 @@
     <strong><%= @wallet&.formatted_balance || "0 credits" %></strong>
   </p>
 </div>
+<% end %>
 
 <section id="marketplace-filter" class="plain">
   <h2 class="visually-hidden">Filter by tier</h2>
@@ -74,6 +76,8 @@
           <% if (redemption = @redemptions[item.id]) %>
             <p class="item-redeemed">Redeemed</p>
             <%= render "shared/reward_qr", redemption: redemption %>
+          <% elsif !current_user.holds_credits? %>
+            <p class="item-blocked"><%= current_user.role_name %> accounts don't redeem rewards.</p>
           <% elsif eligible && @wallet && @wallet.balance >= item.credit_cost %>
             <%= button_to "Redeem reward",
                 marketplace_item_redemption_path(item),

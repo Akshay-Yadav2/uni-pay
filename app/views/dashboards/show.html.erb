@@ -15,14 +15,26 @@
     <div class="stack">
       <div class="pay-card">
         <div class="pay-card-top">
-          <span class="pay-card-label">Uni Pay · Credits</span>
-          <span class="chip"><%= current_user.plan_name == "Free" ? "Free plan" : current_user.plan_name %></span>
+          <span class="pay-card-label">Uni Pay<%= " · Credits" if current_user.can_send_credits? %></span>
+          <span class="chip"><%= current_user.plan_label %></span>
         </div>
-        <p class="pay-card-balance"><%= @wallet.formatted_balance %></p>
-        <p class="pay-card-meta"><%= @wallet.sent_today %> of <%= @wallet.daily_transfer_limit %> sent today</p>
-        <progress class="meter" value="<%= [ @wallet.sent_today, @wallet.daily_transfer_limit ].min %>" max="<%= @wallet.daily_transfer_limit %>" aria-label="Sent today"></progress>
+        <% if !current_user.can_send_credits? %>
+          <p class="pay-card-meta"><%= current_user.role_name %> accounts don't hold credits. <%= current_user.role_description %></p>
+          <% if current_user.dispute_staff? %>
+            <%= link_to "Review disputes", admin_disputes_path, class: "button button-accent" %>
+          <% end %>
+        <% else %>
+          <p class="pay-card-balance"><%= @wallet.formatted_balance %></p>
+          <% if current_user.unlimited_credits? %>
+            <p class="pay-card-meta">Send credits to any student, with no daily limit.</p>
+          <% else %>
+            <p class="pay-card-meta"><%= @wallet.sent_today %> of <%= @wallet.daily_transfer_limit %> sent today</p>
+            <progress class="meter" value="<%= [ @wallet.sent_today, @wallet.daily_transfer_limit ].min %>" max="<%= @wallet.daily_transfer_limit %>" aria-label="Sent today"></progress>
+          <% end %>
+        <% end %>
       </div>
 
+      <% if current_user.can_send_credits? %>
       <section id="recent-activity" class="list-section">
         <div class="section-head">
           <h2>Recent activity</h2>
@@ -37,18 +49,25 @@
           </table>
         <% end %>
       </section>
+      <% end %>
     </div>
 
     <aside class="stack">
       <div id="dashboard-links" class="shortcuts shortcuts-panel" role="group" aria-label="Shortcuts">
-        <%= link_to "Send credits", new_transfer_path, class: "shortcut shortcut-send" %>
-        <%= link_to "Add money", new_wallet_top_up_path, class: "shortcut shortcut-add" %>
-        <%= link_to "Pay in store", pay_in_store_path, class: "shortcut shortcut-pay-in-store" %>
+        <% if current_user.can_send_credits? %>
+          <%= link_to "Send credits", new_transfer_path, class: "shortcut shortcut-send" %>
+        <% end %>
+        <% if current_user.holds_credits? %>
+          <%= link_to "Add money", new_wallet_top_up_path, class: "shortcut shortcut-add" %>
+          <%= link_to "Pay in store", pay_in_store_path, class: "shortcut shortcut-pay-in-store" %>
+        <% end %>
         <% if current_user.vip? %>
           <%= link_to "PayDrop", paydrop_path, class: "shortcut shortcut-paydrop" %>
         <% end %>
         <%= link_to "Marketplace", marketplace_items_path, class: "shortcut shortcut-market" %>
-        <%= link_to "Receipts", receipts_path, class: "shortcut shortcut-receipts" %>
+        <% if current_user.holds_credits? %>
+          <%= link_to "Receipts", receipts_path, class: "shortcut shortcut-receipts" %>
+        <% end %>
         <%= link_to "Upcoming events", upcoming_events_path, class: "shortcut shortcut-event" %>
         <% if current_user.event_organizer? %>
           <%= link_to "Create an event", new_event_path, class: "shortcut shortcut-event" %>

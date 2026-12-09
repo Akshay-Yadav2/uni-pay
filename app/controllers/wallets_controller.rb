@@ -1,5 +1,6 @@
 class WalletsController < ApplicationController
   before_action -> { require_sign_in("Please sign in to view your wallet.") }
+  before_action :require_credit_sender
 
   # GET /wallet
   def show

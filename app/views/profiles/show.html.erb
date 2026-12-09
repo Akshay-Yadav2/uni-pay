@@ -19,7 +19,7 @@
         <span class="avatar avatar-lg" aria-hidden="true"><%= initials(@user) %></span>
         <p class="profile-name">Signed in as <%= @user.display_name %>.</p>
         <p class="profile-email">NYU Email: <%= @user.email %></p>
-        <span class="chip"><%= @user.vip? ? @user.plan_name : "Free plan" %></span>
+        <span class="chip"><%= @user.plan_label %></span>
       </div>
       <%= button_to "Log out", logout_path, method: :delete, class: "account-logout", form: { class: "account-logout-form" } %>
     </section>

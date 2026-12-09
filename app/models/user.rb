@@ -13,6 +13,11 @@ class User < ApplicationRecord
     "admin" => "Approve campuses, change roles, set limits and read the audit log."
   }.freeze
 
+  # Work accounts. They are labelled with their role, never with a student plan.
+  STAFF_ROLES = %w[merchant moderator admin].freeze
+  # Staff who hold no credits of their own. Admins hand credits out without limit instead.
+  NO_CREDIT_ROLES = %w[moderator admin].freeze
+
   NYU_EMAIL_FORMAT = /\A[^@\s]+@nyu\.edu\z/i
 
   has_secure_password
@@ -135,7 +140,7 @@ class User < ApplicationRecord
   # wallet has never had one. The amount is config.x.welcome_credits (100; 0 in tests).
   def claim_welcome_credits!
     credits = Rails.configuration.x.welcome_credits.to_i
-    return unless credits.positive? && tenant_id.present?
+    return unless credits.positive? && tenant_id.present? && holds_credits?
 
     account = wallet!
     account.with_lock do
@@ -213,11 +218,38 @@ class User < ApplicationRecord
     true
   end
 
+  def staff_role?
+    role.in?(STAFF_ROLES)
+  end
+
+  # Students, organizers and merchants have a wallet they earn and spend from.
+  def holds_credits?
+    !role.in?(NO_CREDIT_ROLES)
+  end
+
+  # Admins can send any amount: no balance, fee or daily limit.
+  def unlimited_credits?
+    admin?
+  end
+
+  def can_send_credits?
+    holds_credits? || unlimited_credits?
+  end
+
+  # The chip on the dashboard and profile: the plan for students, the role for staff.
+  def plan_label
+    return role_name if staff_role?
+
+    vip? ? plan_name : "Free plan"
+  end
+
   def plan_name
     vip? ? "NYU Violet VIP" : "Free"
   end
 
   def tier_label
+    return role_name if staff_role?
+
     vip? ? "VIP" : tier.capitalize
   end
 end

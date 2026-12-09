@@ -3,6 +3,7 @@ class TransfersController < ApplicationController
   PROVIDER_FAILURE_MESSAGE = "We could not send your verification code. Please try again.".freeze
 
   before_action :require_transfer_sign_in
+  before_action :require_credit_sender
 
   def new
     @transfer = Transfer.new

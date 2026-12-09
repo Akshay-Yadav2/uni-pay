@@ -1,5 +1,6 @@
 class RedemptionsController < ApplicationController
   before_action :require_redemption_sign_in
+  before_action :require_credit_holder
   before_action :load_merchant
 
   def new; end
