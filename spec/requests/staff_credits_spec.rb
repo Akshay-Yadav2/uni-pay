@@ -142,6 +142,54 @@ RSpec.describe "Staff accounts and credits", type: :request do
       expect(AuditLog.where(event: "transfer.sent", user: admin).last.audited_changes).to include("unlimited" => true)
     end
 
+    it "leave nothing in the admin's own ledger, so it still adds up to the balance" do
+      post transfers_path, params: { transfer: { recipient_id: student.id, amount: 5_000 } }
+
+      wallet = admin.wallet.reload
+      expect(wallet.ledger_entries).to be_empty
+      expect(wallet.ledger_entries.sum(:amount)).to eq(wallet.balance)
+
+      get wallet_path
+      expect(response.body).to include("5000 cr to Student User")
+    end
+
+    it "do not get credits back when a send is reversed" do
+      post transfers_path, params: { transfer: { recipient_id: student.id, amount: 500 } }
+      dispute = Dispute.create!(transfer: Transfer.last, opened_by: student, reason: "Sent by mistake")
+      reviewer = make_user("admin", "admin2@nyu.edu")
+
+      expect(TransferReversal.new(dispute, admin: reviewer, note: "Undo", ip_address: "10.0.0.9").call).to be(true)
+
+      expect(student.wallet.reload.balance).to eq(10)
+      expect(admin.wallet.reload.balance).to eq(0)
+      expect(admin.wallet.ledger_entries).to be_empty
+    end
+
+    it "can only send unlimited credits to students" do
+      %w[merchant organizer admin].each do |role|
+        other = make_user(role, "other-#{role}@nyu.edu")
+
+        post transfers_path, params: { transfer: { recipient_id: other.id, amount: 50 } }
+        follow_redirect! if response.redirect?
+
+        expect(response.body).to include("Admins can only send credits to students.")
+        expect(other.wallet.reload.balance).to eq(0), "#{role} got credits"
+      end
+      expect(Transfer.where(sender: admin)).to be_empty
+    end
+
+    it "can only send unlimited credits to students through the API" do
+      merchant = make_user("merchant", "shop@nyu.edu")
+      token = ApiAccessToken.issue(user: admin)
+
+      post "/api/v1/transfers", params: { recipient_id: merchant.id, amount: 50 },
+                                headers: { "Authorization" => "Bearer #{token}" }
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.parsed_body.to_s).to include("Admins can only send credits to students.")
+      expect(merchant.wallet.reload.balance).to eq(0)
+    end
+
     it "see no daily limit or spending links on the wallet, even after a big send" do
       post transfers_path, params: { transfer: { recipient_id: student.id, amount: 1_000 } }
 
