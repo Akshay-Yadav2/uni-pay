@@ -39,7 +39,8 @@ RSpec.describe "Merchant checkouts API", type: :request do
     post "Redeem a student's token at the merchant checkout" do
       tags "Merchant"
       description "A merchant staff member submits the code scanned from a student's redemption token. " \
-                  "The student is charged and the token is spent in one step."
+                  "The student is charged, the token is spent and the shop is paid in one step: the credits go " \
+                  "into the wallet of the staff member who took the payment (a shop_sale entry)."
       consumes "application/json"
       produces "application/json"
       security [ { bearerAuth: [] }, { oauth2: [] } ]
