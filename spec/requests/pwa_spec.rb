@@ -75,6 +75,18 @@ RSpec.describe "Installable app (PWA)", type: :request do
       expect(button["hidden"]).not_to be_nil
     end
 
+    # pwa.js shows the button in every browser (unless the app is already installed). When the
+    # browser won't open its own install dialog, the button explains where its menu option is.
+    it "has install steps for every kind of browser" do
+      help = head_and_nav(login_path).at_css(".auth-install [data-pwa-install-help]")
+      steps = help.css("[data-pwa-help]").to_h { |step| [ step["data-pwa-help"], step.text.squish ] }
+
+      expect(steps.keys).to contain_exactly("ios", "safari", "android", "chrome", "firefox", "other")
+      expect(steps["android"]).to include("Add to Home screen")
+      expect(steps["chrome"]).to include("Install")
+      expect(steps["firefox"]).to include("Chrome, Edge or Safari")
+    end
+
     it "puts the Install app button in the right-hand side of the nav once signed in" do
       User.create!(name: "Ana Lopez", email: "al1234@nyu.edu", password: "password123", tenant: campus)
       post "/login", params: { email: "al1234@nyu.edu", password: "password123" }

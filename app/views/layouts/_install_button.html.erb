@@ -1,4 +1,5 @@
-<%# Shown by pwa.js only when this browser can install NYU Pay and it isn't installed yet. %>
+<%# pwa.js shows this in every browser unless NYU Pay is already installed. Where the browser
+    offers its own install dialog the button opens it; elsewhere it shows that browser's steps. %>
 <div class="install-app" data-pwa-install-root>
   <button type="button" class="install-button" data-pwa-install hidden aria-haspopup="dialog" aria-label="Install app" title="Install NYU Pay as an app">
     <svg class="install-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
@@ -8,6 +9,10 @@
     <p class="install-help-title">Install NYU Pay</p>
     <p data-pwa-help="ios">Tap the <strong>Share</strong> button, then <strong>Add to Home Screen</strong>.</p>
     <p data-pwa-help="safari">In the menu bar, choose <strong>File</strong> &rarr; <strong>Add to Dock</strong>.</p>
+    <p data-pwa-help="android">Tap the <strong>&#8942;</strong> menu, then <strong>Install app</strong> or <strong>Add to Home screen</strong>.</p>
+    <p data-pwa-help="chrome">Click the install icon at the right end of the address bar, or open the <strong>&#8942;</strong> menu and choose <strong>Install NYU Pay</strong> (in Edge: <strong>Apps</strong> &rarr; <strong>Install this site as an app</strong>).</p>
+    <p data-pwa-help="firefox">Firefox on a computer can't install apps. Open NYU Pay in Chrome, Edge or Safari to install it.</p>
+    <p data-pwa-help="other">Open your browser's menu and look for <strong>Install app</strong> or <strong>Add to Home screen</strong>.</p>
     <button type="button" class="install-help-close" data-pwa-install-close>Got it</button>
   </div>
 </div>
