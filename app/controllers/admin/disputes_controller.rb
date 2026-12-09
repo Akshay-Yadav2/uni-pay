@@ -2,11 +2,14 @@ module Admin
   class DisputesController < ApplicationController
     include AdminOnly
 
+    HISTORY_LIMIT = 100
+
     before_action :load_dispute, only: [ :show, :reverse, :reject ]
 
     # GET /admin/disputes
     def index
       @disputes = Dispute.awaiting_review.includes(transfer: [ :sender, :recipient ])
+      @decided_disputes = Dispute.decided.includes(:resolved_by, transfer: [ :sender, :recipient ]).limit(HISTORY_LIMIT)
     end
 
     # GET /admin/disputes/:id

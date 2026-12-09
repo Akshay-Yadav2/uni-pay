@@ -83,4 +83,16 @@ RSpec.describe Dispute, type: :model do
       expect(Dispute.awaiting_review).to eq([ second ])
     end
   end
+
+  describe ".decided" do
+    it "lists reversed and rejected disputes, newest decision first, and leaves open ones out" do
+      older = open_dispute.tap(&:save!)
+      older.update!(status: "resolved", resolution_note: "Wrong recipient", resolved_by: admin, resolved_at: 2.days.ago)
+      newer = open_dispute.tap(&:save!)
+      newer.update!(status: "rejected", resolution_note: "Fine as sent", resolved_by: admin, resolved_at: 1.hour.ago)
+      open_dispute.save!
+
+      expect(Dispute.decided).to eq([ newer, older ])
+    end
+  end
 end
