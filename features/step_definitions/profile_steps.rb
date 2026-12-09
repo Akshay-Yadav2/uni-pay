@@ -15,6 +15,26 @@ Given('I am logged in for profile management') do
   click_button 'Log in'
 end
 
+Given('I am logged in for profile management as a {string}') do |role|
+  @student = User.create!(
+    name: 'Profile Staff',
+    email: 'profile.staff@nyu.edu',
+    password: 'Password123!',
+    password_confirmation: 'Password123!',
+    role: role
+  )
+
+  visit '/login'
+  fill_in 'NYU Email', with: 'profile.staff@nyu.edu'
+  fill_in 'Password', with: 'Password123!'
+  click_button 'Log in'
+end
+
+Then('I should see my role is {string}') do |role_name|
+  expect(page).to have_css('section.role-section h2', text: 'Your role')
+  expect(page).to have_css('section.role-section .role-name', text: role_name)
+end
+
 Given('I am not logged in for profile management') do
   Capybara.reset_sessions!
 end

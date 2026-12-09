@@ -2,6 +2,38 @@
 require "rails_helper"
 
 RSpec.describe "Student profile management", type: :request do
+  describe "GET /profile role section" do
+    {
+      "student" => [ "Student", "Earn, spend and send credits" ],
+      "organizer" => [ "Organizer", "Create campus events" ],
+      "merchant" => [ "Merchant", "checkout terminal" ],
+      "moderator" => [ "Moderator", "Review disputes" ],
+      "admin" => [ "Admin", "Approve campuses" ]
+    }.each do |role, (label, hint)|
+      it "shows a #{role} their role and what it allows" do
+        User.create!(name: "Pat Person", email: "pat@nyu.edu", password: "Password123!", role: role)
+        post "/login", params: { email: "pat@nyu.edu", password: "Password123!" }
+
+        get "/profile"
+
+        section = response.parsed_body.at_css("section.role-section")
+        expect(section).to be_present
+        expect(section.at_css("h2").text).to eq("Your role")
+        expect(section.at_css(".role-name").text).to eq(label)
+        expect(section.text).to include(hint)
+      end
+    end
+
+    it "shows the role of a VIP student as a student, not as their plan" do
+      User.create!(name: "Vee Student", email: "vee@nyu.edu", password: "Password123!", tier: "vip")
+      post "/login", params: { email: "vee@nyu.edu", password: "Password123!" }
+
+      get "/profile"
+
+      expect(response.parsed_body.at_css("section.role-section .role-name").text).to eq("Student")
+    end
+  end
+
   describe "PATCH /profile" do
     it "allows a signed-in student to update their display name" do
       student = User.create!(

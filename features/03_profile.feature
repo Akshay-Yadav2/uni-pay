@@ -9,6 +9,16 @@ Feature: Manage personal profile
     When I visit my profile page
     Then I should see my profile name and NYU email
 
+  Scenario: Student sees their role on their profile
+    Given I am logged in for profile management
+    When I visit my profile page
+    Then I should see my role is "Student"
+
+  Scenario: Staff see their own role on their profile
+    Given I am logged in for profile management as a "moderator"
+    When I visit my profile page
+    Then I should see my role is "Moderator"
+
   Scenario: Student cannot view a profile without logging in
     Given I am not logged in for profile management
     When I visit my profile page

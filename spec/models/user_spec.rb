@@ -82,6 +82,27 @@ RSpec.describe User, type: :model do
     end
   end
 
+  describe "#role_name and #role_description" do
+    it "names every role in plain words" do
+      names = User::ROLES.to_h { |role| [ role, User.new(role: role).role_name ] }
+
+      expect(names).to eq("student" => "Student", "organizer" => "Organizer", "merchant" => "Merchant",
+                          "moderator" => "Moderator", "admin" => "Admin")
+    end
+
+    it "says what each role can do" do
+      User::ROLES.each do |role|
+        expect(User.new(role: role).role_description).to be_present
+      end
+    end
+
+    it "describes a role in terms of its own pages" do
+      expect(User.new(role: "moderator").role_description).to include("disputes")
+      expect(User.new(role: "organizer").role_description).to include("events")
+      expect(User.new(role: "merchant").role_description).to include("checkout")
+    end
+  end
+
   describe "#wallet!" do
     it "returns the existing wallet" do
       user = build_user.tap(&:save!)
