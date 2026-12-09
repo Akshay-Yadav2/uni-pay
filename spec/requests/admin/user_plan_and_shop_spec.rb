@@ -70,6 +70,14 @@ RSpec.describe "Admin changes a user's plan and shop", type: :request do
       expect(student.reload).to have_attributes(role: "student", tier: "free")
     end
 
+    # The Edit page sends the Plan dropdown as it stands, so a VIP made staff arrives with tier "vip".
+    it "moves a VIP to Free when made staff from the Edit page, which still sends VIP" do
+      patch admin_user_path(vip_student), params: { user: { role: "moderator", tier: "vip" } }
+
+      expect(response).to redirect_to(admin_users_path)
+      expect(vip_student.reload).to have_attributes(role: "moderator", tier: "free")
+    end
+
     it "moves a VIP to the Free plan when they become staff" do
       patch admin_user_path(vip_student), params: { user: { role: "moderator" } }
 
@@ -100,6 +108,17 @@ RSpec.describe "Admin changes a user's plan and shop", type: :request do
 
       expect(student.reload).to have_attributes(role: "merchant", merchant: cafe)
       expect(student).to be_merchant_staff
+    end
+
+    it "records shop changes in the audit log" do
+      student.update!(role: "merchant")
+
+      patch admin_user_path(student), params: { user: { role: "merchant", merchant_id: cafe.id } }
+
+      expect(flash[:notice]).to eq("Sam Student now works at Tandon Cafe.")
+      log = AuditLog.find_by!(event: "user.shop_changed", record_id: student.id)
+      expect(log.user).to eq(admin)
+      expect(log.audited_changes).to eq("shop" => [ nil, "Tandon Cafe" ])
     end
 
     it "won't link a shop on another campus" do
