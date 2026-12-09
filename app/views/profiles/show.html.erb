@@ -26,6 +26,14 @@
   </aside>
 
   <div class="stack">
+    <section class="list-section role-section">
+      <h2>Your role</h2>
+      <div class="role-body">
+        <span class="role-name"><%= @user.role_name %></span>
+        <p class="role-description"><%= @user.role_description %></p>
+      </div>
+    </section>
+
     <section class="list-section">
       <h2>Account</h2>
       <ul class="settings-list">

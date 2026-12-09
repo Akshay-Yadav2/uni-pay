@@ -4,6 +4,15 @@ class User < ApplicationRecord
   VIP_UPGRADE_COST = 200
   ROLES = %w[student organizer merchant moderator admin].freeze
 
+  # What each role is for, in the words shown on the profile page.
+  ROLE_DESCRIPTIONS = {
+    "student" => "Earn, spend and send credits.",
+    "organizer" => "Create campus events and QR codes, plus everything a student can do.",
+    "merchant" => "Run the checkout terminal and see your income metrics.",
+    "moderator" => "Review disputes: reverse or reject a transfer.",
+    "admin" => "Approve campuses, change roles, set limits and read the audit log."
+  }.freeze
+
   NYU_EMAIL_FORMAT = /\A[^@\s]+@nyu\.edu\z/i
 
   has_secure_password
@@ -104,6 +113,15 @@ class User < ApplicationRecord
 
   def display_name
     name.presence || email
+  end
+
+  # The role as a person reads it: "Moderator", not "moderator".
+  def role_name
+    role.to_s.humanize
+  end
+
+  def role_description
+    ROLE_DESCRIPTIONS.fetch(role, "")
   end
 
   # The student's wallet, created empty the first time it is needed.
