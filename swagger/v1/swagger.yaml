@@ -331,6 +331,11 @@ components:
           nullable: true
           example:
           description: Campus the user asked to join, while the request is pending
+        shop:
+          type: string
+          nullable: true
+          example: Tandon Cafe
+          description: Shop a merchant works at
     PaydropSnapshot:
       type: object
       required:
@@ -405,15 +410,17 @@ paths:
       schema:
         type: integer
     patch:
-      summary: Change a user's role
+      summary: Change a user's role, plan or shop
       tags:
       - Admin
       security:
       - bearerAuth: []
       - oauth2: []
-      description: Admins only. Allowed roles are student, organizer, merchant and
-        moderator; nobody can be made admin, and admins cannot be changed. The change
-        is audit-logged.
+      description: Admins only. Send any of role, tier and merchant_id; what you leave
+        out stays as it is. Allowed roles are student, organizer, merchant and moderator;
+        nobody can be made admin, and admins cannot be changed. VIP is only for students
+        and organizers, and a person who becomes staff moves to the Free plan. merchant_id
+        links a merchant to a shop on the admin's campus. Every change is audit-logged.
       parameters: []
       responses:
         '200':
@@ -427,8 +434,14 @@ paths:
                 properties:
                   user:
                     "$ref": "#/components/schemas/AdminUser"
+        '422':
+          description: role is admin or not a known role
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
         '400':
-          description: user.role missing
+          description: user missing
           content:
             application/json:
               schema:
@@ -451,12 +464,6 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/ErrorResponse"
-        '422':
-          description: role is admin or not a known role
-          content:
-            application/json:
-              schema:
-                "$ref": "#/components/schemas/ErrorResponse"
       requestBody:
         content:
           application/json:
@@ -467,8 +474,6 @@ paths:
               properties:
                 user:
                   type: object
-                  required:
-                  - role
                   properties:
                     role:
                       type: string
@@ -478,6 +483,17 @@ paths:
                       - merchant
                       - moderator
                       example: moderator
+                    tier:
+                      type: string
+                      enum:
+                      - free
+                      - vip
+                      example: vip
+                    merchant_id:
+                      type: integer
+                      nullable: true
+                      example: 3
+                      description: Shop a merchant works at
         required: true
   "/api/v1/admin/users/{id}/approve_campus":
     parameters:
