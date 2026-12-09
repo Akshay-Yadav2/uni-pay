@@ -35,3 +35,7 @@ end
 Then("the cashier should see {string}") do |text|
   using_session("cashier") { expect(page).to have_content(text) }
 end
+
+Then("the cashier should see {string} in today's payments") do |text|
+  using_session("cashier") { expect(page).to have_css("section.todays-payments tbody tr", text: text) }
+end

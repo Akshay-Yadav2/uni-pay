@@ -17,8 +17,10 @@ Feature: Pay in store
     When I get a Pay in store code for 20 credits
     Then I should see "Show this to the cashier"
     When "casey@nyu.edu" enters my Pay in store code at the checkout terminal
-    Then the cashier should see "Token successfully redeemed."
+    Then the cashier should see "Token successfully redeemed. 20 credits from Maya Student."
+    And the cashier should see "Maya Student" in today's payments
     And the Uni Pay balance of "maya@nyu.edu" should be 80 credits
+    And the Uni Pay balance of "casey@nyu.edu" should be 20 credits
     When I visit the Pay in store page
     Then I should see "Paid 20 credits to Tandon Cafe"
 

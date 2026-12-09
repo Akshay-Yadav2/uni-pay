@@ -14,3 +14,31 @@
     <%= form.submit "Process Token" %>
   <% end %>
 </section>
+
+<section class="table-card todays-payments">
+  <h2>Today's payments</h2>
+  <% if @todays_payments.empty? %>
+    <p class="empty">No payments yet today.</p>
+  <% else %>
+    <table>
+      <thead>
+        <tr>
+          <th>Time</th>
+          <th>Student</th>
+          <th class="num">Amount</th>
+          <th>Reference</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @todays_payments.each do |payment| %>
+          <tr>
+            <td><%= payment.created_at.in_time_zone(@time_zone).strftime("%-l:%M %p") %></td>
+            <td><%= payment.user.display_name %></td>
+            <td class="num"><%= payment.amount %> credits</td>
+            <td class="mono"><%= payment.reference %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+</section>

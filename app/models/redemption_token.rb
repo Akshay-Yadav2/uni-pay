@@ -72,12 +72,12 @@ class RedemptionToken < ApplicationRecord
 
   # Charges the student and finalizes the token in one database transaction,
   # so a token can never be spent without the wallet being debited (or vice versa).
-  def redeem!(merchant:)
+  def redeem!(merchant:, cashier: nil)
     with_lock do
       raise AlreadyRedeemed if redeemed?
       raise NoLongerValid if cancelled? || expired?
 
-      payment = ::Transaction.redeem!(user: user, merchant: merchant, amount: amount)
+      payment = ::Transaction.redeem!(user: user, merchant: merchant, amount: amount, cashier: cashier)
       update!(status: "redeemed", merchant: merchant, redeemed_at: Time.current)
       payment
     end

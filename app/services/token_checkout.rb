@@ -16,8 +16,10 @@ class TokenCheckout
   EXPIRED = "This code has expired. Ask the student for a new one.".freeze
   CANCELLED = "This code is no longer valid. Ask the student for a new one.".freeze
 
-  def initialize(merchant:, code:)
+  # cashier is the staff account at the terminal; the payment goes into its wallet.
+  def initialize(merchant:, code:, cashier: nil)
     @merchant = merchant
+    @cashier = cashier
     @code = code.to_s.strip
   end
 
@@ -30,7 +32,7 @@ class TokenCheckout
     return failure(:expired, EXPIRED) if token.expired? && !token.redeemed?
     return failure(:cancelled, CANCELLED) if token.cancelled?
 
-    payment = token.redeem!(merchant: @merchant)
+    payment = token.redeem!(merchant: @merchant, cashier: @cashier)
     Result.new(success: true, message: "Token successfully redeemed.", payment: payment)
   rescue RedemptionToken::AlreadyRedeemed
     failure(:already_redeemed, "Token already redeemed.")

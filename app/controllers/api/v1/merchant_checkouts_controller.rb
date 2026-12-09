@@ -16,7 +16,7 @@ module Api
 
       # POST /api/v1/merchant_checkouts
       def create
-        result = TokenCheckout.new(merchant: current_merchant, code: params[:token_code]).call
+        result = TokenCheckout.new(merchant: current_merchant, code: params[:token_code], cashier: current_user).call
 
         if result.success?
           render json: { checkout: checkout_payload(result) }, status: :created
