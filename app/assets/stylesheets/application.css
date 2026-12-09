@@ -1387,6 +1387,8 @@ input[type="submit"].button-secondary:hover, button.button-secondary:hover { bac
 .item-redeemed { display: inline-block; align-self: flex-start; justify-self: start; margin: 0 0 8px; padding: 4px 12px; border-radius: 999px; background: var(--violet-100); color: var(--violet-700); font-size: 13px; font-weight: 700; }
 .receipts-table .receipt-kind, .receipts-table .receipt-date { display: block; font-size: 13px; color: var(--text-muted); }
 .reward-popup-receipts { font-size: 14px; color: var(--text-muted); }
+/* Checkout terminal: payments the shop took today, under the code box */
+.page section.table-card.todays-payments { max-width: 720px; margin: 24px auto 0; }
 .reward-popup-close {
   margin-top: 12px;
   border: 0;
