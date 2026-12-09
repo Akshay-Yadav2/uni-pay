@@ -164,6 +164,7 @@ Rails.application.routes.draw do
   # Marketplace reward redemption
   resources :marketplace_items, only: [] do
     resource :redemption, only: [ :create ], controller: "marketplace_redemptions"
+    resource :image, only: [ :show ], controller: "marketplace_item_images"
   end
   # PayDrop
   resource :paydrop, only: [ :show ], controller: "paydrop" do
