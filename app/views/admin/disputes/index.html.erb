@@ -42,3 +42,49 @@
     </div>
   <% end %>
 </section>
+
+<div class="page-head-row">
+  <div>
+    <h2>Dispute history</h2>
+    <p class="page-sub">Disputes that have been reversed or rejected, the latest decision first.</p>
+  </div>
+</div>
+
+<section class="table-card">
+  <table id="dispute-history">
+    <thead>
+      <tr>
+        <th>Transfer</th>
+        <th>Sender</th>
+        <th>Recipient</th>
+        <th class="num">Amount</th>
+        <th>Outcome</th>
+        <th>Decided by</th>
+        <th>Note</th>
+        <th>Decided</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @decided_disputes.each do |dispute| %>
+        <tr>
+          <td class="mono"><%= dispute.transfer.reference %></td>
+          <td><%= dispute.transfer.sender.email %></td>
+          <td><%= dispute.transfer.recipient.email %></td>
+          <td class="num"><%= dispute.transfer.amount %></td>
+          <td><%= dispute.outcome %></td>
+          <td><%= dispute.resolved_by&.email %></td>
+          <td><%= dispute.resolution_note %></td>
+          <td class="mono"><%= dispute.resolved_at&.strftime("%Y-%m-%d %H:%M") %></td>
+          <td class="num"><%= link_to "View", admin_dispute_path(dispute), class: "button button-secondary" %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+
+  <% if @decided_disputes.empty? %>
+    <div class="empty-state">
+      <p>No decided disputes yet</p>
+    </div>
+  <% end %>
+</section>

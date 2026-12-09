@@ -12,6 +12,15 @@ class Dispute < ApplicationRecord
   validate :opened_by_a_party, :transfer_completed, :only_open_dispute, on: :create
 
   scope :awaiting_review, -> { where(status: "open").order(:created_at) }
+  # Disputes staff have already reversed or rejected, the latest decision first.
+  scope :decided, -> { where.not(status: "open").order(resolved_at: :desc, id: :desc) }
+
+  # What staff did with it, in the words the dispute history shows.
+  OUTCOMES = { "resolved" => "Reversed", "rejected" => "Rejected" }.freeze
+
+  def outcome
+    OUTCOMES.fetch(status, status.humanize)
+  end
 
   def open?
     status == "open"
