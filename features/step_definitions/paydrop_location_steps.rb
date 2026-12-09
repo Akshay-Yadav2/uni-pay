@@ -18,6 +18,9 @@ module PaydropLocationHelpers
     fill_in "NYU Email", with: email
     fill_in "Password", with: DEFAULT_TEST_PASSWORD
     click_button "Log in"
+    # Wait for the redirect to finish before reading the page: reading it mid-navigation
+    # makes Chrome fail with "Node with given id does not belong to the document".
+    expect(page).to have_current_path(dashboard_path, wait: 15)
     expect(page).to have_content("Signed in successfully")
   end
 
