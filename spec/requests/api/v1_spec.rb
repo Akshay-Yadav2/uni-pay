@@ -167,7 +167,9 @@ RSpec.describe "PayDrop API", type: :request do
       consumes "application/json"
       produces "application/json"
       security [ { bearerAuth: [] }, { oauth2: [] } ]
-      description "Sends credits to another student by recipient_id or recipient_name. Daily limits depend on the tier (Free 50, VIP 500)."
+      description "Sends credits to another student by recipient_id or recipient_name. Daily limits depend on the tier " \
+                  "(Free 50, VIP 500). Moderators hold no credits and get 403. Admins have unlimited credits: no " \
+                  "balance, fee or daily limit, but they can only send to students."
       parameter name: :transfer, in: :body, required: true, schema: {
         type: :object,
         required: %w[recipient_name amount],
@@ -222,6 +224,18 @@ RSpec.describe "PayDrop API", type: :request do
         let(:transfer) { { recipient_name: "Hena Patel", amount: 25 } }
         schema "$ref" => "#/components/schemas/ErrorResponse"
         run_test!
+      end
+
+      response "403", "moderators hold no credits" do
+        let(:transfer) { { recipient_name: "Hena Patel", amount: 25 } }
+        let(:moderator) do
+          User.create!(name: "Mo Moderator", email: "moderator-api@nyu.edu", password: "password123",
+                       role: "moderator", tenant: Tenant.create!(name: "API Campus"))
+        end
+        let(:Authorization) { "Bearer #{ApiAccessToken.issue(user: moderator)}" }
+
+        schema "$ref" => "#/components/schemas/ErrorResponse"
+        run_test! { expect(response.parsed_body.dig("error", "code")).to eq("no_credits") }
       end
     end
   end

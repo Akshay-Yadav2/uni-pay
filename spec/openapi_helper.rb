@@ -152,7 +152,8 @@ RSpec.configure do |config|
               id: { type: :integer, example: 100 },
               title: { type: :string, example: "Transfer from Hena Patel" },
               amount: { type: :integer, example: -250 },
-              entry_type: { type: :string, example: "transfer_out" },
+              entry_type: { type: :string, enum: LedgerEntry::ENTRY_TYPES, example: "transfer_out",
+                            description: "shop_sale is a payment a merchant took at their shop" },
               created_at: { type: :string, format: :date_time }
             }
           },

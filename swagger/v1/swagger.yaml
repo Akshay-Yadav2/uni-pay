@@ -213,7 +213,19 @@ components:
           example: -250
         entry_type:
           type: string
+          enum:
+          - event_credit
+          - transfer_in
+          - transfer_out
+          - platform_fee
+          - redemption
+          - reversal
+          - vip_upgrade
+          - card_top_up
+          - welcome_bonus
+          - shop_sale
           example: transfer_out
+          description: shop_sale is a payment a merchant took at their shop
         created_at:
           type: string
           format: date_time
@@ -1789,6 +1801,12 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/ErrorResponse"
+        '403':
+          description: moderators and admins don't spend credits
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
         '401':
           description: missing or invalid token
           content:
@@ -2844,8 +2862,10 @@ paths:
       summary: Redeem a student's token at the merchant checkout
       tags:
       - Merchant
-      description: A merchant staff member submits the code scanned from a student's
-        redemption token. The student is charged and the token is spent in one step.
+      description: 'A merchant staff member submits the code scanned from a student''s
+        redemption token. The student is charged, the token is spent and the shop
+        is paid in one step: the credits go into the wallet of the staff member who
+        took the payment (a shop_sale entry).'
       security:
       - bearerAuth: []
       - oauth2: []
@@ -3445,8 +3465,10 @@ paths:
       security:
       - bearerAuth: []
       - oauth2: []
-      description: Sends credits to another student by recipient_id or recipient_name.
-        Daily limits depend on the tier (Free 50, VIP 500).
+      description: 'Sends credits to another student by recipient_id or recipient_name.
+        Daily limits depend on the tier (Free 50, VIP 500). Moderators hold no credits
+        and get 403. Admins have unlimited credits: no balance, fee or daily limit,
+        but they can only send to students.'
       parameters: []
       responses:
         '201':
@@ -3482,6 +3504,12 @@ paths:
                     "$ref": "#/components/schemas/Wallet"
         '401':
           description: not signed in
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '403':
+          description: moderators hold no credits
           content:
             application/json:
               schema:

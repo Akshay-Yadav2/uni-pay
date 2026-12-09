@@ -55,6 +55,17 @@ RSpec.describe "Pay in store API", type: :request do
         end
       end
 
+      response "403", "moderators and admins don't spend credits" do
+        let(:Authorization) do
+          moderator = User.create!(name: "Mo Moderator", email: "mo@nyu.edu", password: "password123",
+                                   role: "moderator", tenant: tenant)
+          "Bearer #{ApiAccessToken.issue(user: moderator)}"
+        end
+
+        schema "$ref" => "#/components/schemas/ErrorResponse"
+        run_test! { expect(response.parsed_body.dig("error", "code")).to eq("no_credits") }
+      end
+
       response "401", "missing or invalid token" do
         let(:Authorization) { "Bearer not-a-token" }
 
