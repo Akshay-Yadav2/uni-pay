@@ -65,21 +65,26 @@ RSpec.describe "Admin users API documentation", type: :request do
   path "/api/v1/admin/users/{id}" do
     parameter name: :id, in: :path, type: :integer, required: true
 
-    patch "Change a user's role" do
+    patch "Change a user's role, plan or shop" do
       tags "Admin"
       consumes "application/json"
       produces "application/json"
       security [ { bearerAuth: [] }, { oauth2: [] } ]
-      description "Admins only. Allowed roles are student, organizer, merchant and moderator; " \
-                  "nobody can be made admin, and admins cannot be changed. The change is audit-logged."
+      description "Admins only. Send any of role, tier and merchant_id; what you leave out stays as it is. " \
+                  "Allowed roles are student, organizer, merchant and moderator; nobody can be made admin, and admins " \
+                  "cannot be changed. VIP is only for students and organizers, and a person who becomes staff moves " \
+                  "to the Free plan. merchant_id links a merchant to a shop on the admin's campus. Every change is audit-logged."
       parameter name: :body, in: :body, required: true, schema: {
         type: :object,
         required: %w[user],
         properties: {
           user: {
             type: :object,
-            required: %w[role],
-            properties: { role: { type: :string, enum: %w[student organizer merchant moderator], example: "moderator" } }
+            properties: {
+              role: { type: :string, enum: %w[student organizer merchant moderator], example: "moderator" },
+              tier: { type: :string, enum: User::TIERS, example: "vip" },
+              merchant_id: { type: :integer, nullable: true, example: 3, description: "Shop a merchant works at" }
+            }
           }
         }
       }
@@ -97,7 +102,14 @@ RSpec.describe "Admin users API documentation", type: :request do
         end
       end
 
-      response "400", "user.role missing" do
+      response "422", "change not allowed, such as VIP for a staff account" do
+        let(:body) { { user: { role: "moderator", tier: "vip" } } }
+
+        schema "$ref" => "#/components/schemas/ErrorResponse"
+        run_test! { expect(student.reload.role).to eq("student") }
+      end
+
+      response "400", "user missing" do
         let(:body) { { role: "moderator" } }
 
         schema "$ref" => "#/components/schemas/ErrorResponse"

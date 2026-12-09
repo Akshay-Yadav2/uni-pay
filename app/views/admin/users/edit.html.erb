@@ -14,6 +14,17 @@
       <%= form.label :role, "Role" %>
       <%= form.select :role, Admin::UsersController::PERMITTED_ROLES %>
     </div>
+    <div>
+      <%= form.label :tier, "Plan" %>
+      <%= form.select :tier, [ %w[Free free], %w[VIP vip] ] %>
+      <p class="fine">VIP is for students and organizers. Anyone made staff moves to the Free plan.</p>
+    </div>
+    <div>
+      <%= form.label :merchant_id, "Shop (merchants only)" %>
+      <%= form.select :merchant_id, Merchant.where(tenant_id: @user.tenant_id).order(:name).pluck(:name, :id),
+                      include_blank: "No shop" %>
+      <p class="fine">A merchant needs a shop to use its checkout and see its sales.</p>
+    </div>
     <%= form.submit "Update user" %>
   <% end %>
 </section>

@@ -204,7 +204,8 @@ RSpec.configure do |config|
               tier: { type: :string, enum: User::TIERS, example: "free" },
               campus: { type: :string, nullable: true, example: "NYU Tandon" },
               requested_campus: { type: :string, nullable: true, example: nil,
-                                  description: "Campus the user asked to join, while the request is pending" }
+                                  description: "Campus the user asked to join, while the request is pending" },
+              shop: { type: :string, nullable: true, example: "Tandon Cafe", description: "Shop a merchant works at" }
             }
           },
           PaydropSnapshot: {

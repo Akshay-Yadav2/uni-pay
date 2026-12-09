@@ -1,6 +1,6 @@
 module Admin
   class UsersController < ApplicationController
-    PERMITTED_ROLES = %w[student organizer merchant moderator].freeze
+    PERMITTED_ROLES = AdminUserChange::PERMITTED_ROLES
 
     include AdminOnly
 
@@ -20,26 +20,15 @@ module Admin
     def edit
     end
 
+    # Role, plan (Free or VIP) and, for merchants, the shop they work at.
     def update
-      requested_role = requested_role_param
+      change = AdminUserChange.new(user: @user, admin: current_user, ip_address: request.remote_ip,
+                                   **user_change_params)
 
-      if @user.admin? || requested_role == "admin"
-        @user.errors.add(:role, "cannot be assigned or modified by campus administrators")
-        return render :edit, status: :unprocessable_content
-      end
-
-      unless PERMITTED_ROLES.include?(requested_role)
-        @user.errors.add(:role, "is not a permitted role")
-        return render :edit, status: :unprocessable_content
-      end
-
-      previous_role = @user.role
-      if @user.update(role: requested_role)
-        AuditLog.create!(user: current_user, event: "role.changed", ip_address: request.remote_ip,
-                         record_type: "User", record_id: @user.id,
-                         audited_changes: { "role" => [ previous_role, @user.role ] })
-        redirect_to admin_users_path, notice: "User role was successfully updated."
+      if change.call
+        redirect_to admin_users_path, notice: change.notice
       else
+        @user.errors.add(:base, change.error)
         render :edit, status: :unprocessable_content
       end
     end
@@ -69,8 +58,8 @@ module Admin
       redirect_to root_path, alert: "You are not authorized to manage that user."
     end
 
-    def requested_role_param
-      params.require(:user).fetch(:role).to_s
+    def user_change_params
+      params.require(:user).permit(:role, :tier, :merchant_id).to_h.symbolize_keys
     end
   end
 end
