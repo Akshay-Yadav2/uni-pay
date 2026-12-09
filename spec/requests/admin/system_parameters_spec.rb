@@ -20,6 +20,20 @@ RSpec.describe "Admin system parameters", type: :request do
     expect(SystemParameter.daily_limit_for("free")).to eq(75)
   end
 
+  it "lets an admin lower a limit again after raising it" do
+    sign_in_as(admin)
+
+    patch admin_system_parameters_path,
+          params: { system_parameters: { free_daily_transfer_limit: "100", vip_daily_transfer_limit: "800" } }
+    patch admin_system_parameters_path,
+          params: { system_parameters: { free_daily_transfer_limit: "30", vip_daily_transfer_limit: "400" } }
+
+    expect(response).to redirect_to(edit_admin_system_parameters_path)
+    expect(SystemParameter.daily_limit_for("free")).to eq(30)
+    expect(SystemParameter.daily_limit_for("vip")).to eq(400)
+    expect(AuditLog.where(event: "system_parameters.updated").count).to eq(2)
+  end
+
   it "rejects invalid values without persisting or auditing them" do
     sign_in_as(admin)
 
