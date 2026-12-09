@@ -2,6 +2,10 @@ module Api
   module V1
     class TransfersController < BaseController
       def create
+        unless current_user.can_send_credits?
+          return render_api_error("#{current_user.role_name} accounts don't hold credits.", status: :forbidden, code: "no_credits")
+        end
+
         recipient = if transfer_params[:recipient_id].present?
           User.sendable_by(current_user).find_by(id: transfer_params[:recipient_id])
         else
