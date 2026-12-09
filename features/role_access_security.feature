@@ -21,3 +21,19 @@ Feature: Campus-scoped role management
     And I am logged in to Uni Pay as "student@nyu.edu"
     When I visit "/admin/users"
     Then I should be redirected to the home page
+
+  Scenario: An administrator moves a student to the VIP plan and back
+    Given a tenant named "NYU Tandon" exists
+    And an admin named "Ada Admin" with email "admin@nyu.edu" belongs to "NYU Tandon"
+    And a student named "Sam Student" with email "student@nyu.edu" belongs to "NYU Tandon"
+    And I am logged in to Uni Pay as "admin@nyu.edu"
+    When I follow "Manage users"
+    And I follow "Edit Sam Student"
+    And I select "VIP" as the plan
+    And I press "Update user"
+    Then I should see "Sam Student is now on the VIP plan."
+    And I should see "Sam Student (student · VIP)"
+    When I follow "Edit Sam Student"
+    And I select "Free" as the plan
+    And I press "Update user"
+    Then I should see "Sam Student is now on the Free plan."

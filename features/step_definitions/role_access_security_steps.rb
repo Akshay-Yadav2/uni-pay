@@ -16,6 +16,10 @@ When("I select {string} as the role") do |role|
   select role, from: "Role"
 end
 
+When("I select {string} as the plan") do |plan|
+  select plan, from: "Plan"
+end
+
 Then("I should be redirected to the home page") do
   expect(page).to have_current_path(root_path)
 end
