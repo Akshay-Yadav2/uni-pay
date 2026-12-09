@@ -8,13 +8,15 @@ module Admin
 
     def update
       values = parameter_params.to_h
+      # Load the saved row when there is one, so changing a limit a second time doesn't trip the
+      # "key has already been taken" check the way a brand-new record would.
       parameters = values.map do |key, value|
-        SystemParameter.new(key: key, value: value)
+        SystemParameter.find_or_initialize_by(key: key).tap { |parameter| parameter.value = value }
       end
 
       if parameters.all?(&:valid?)
         SystemParameter.transaction do
-          parameters.each { |parameter| SystemParameter.upsert({ key: parameter.key, value: parameter.value, updated_at: Time.current }, unique_by: :key) }
+          parameters.each(&:save!)
           AuditLog.create!(user: current_user, event: "system_parameters.updated", ip_address: request.remote_ip,
                            audited_changes: values)
         end
