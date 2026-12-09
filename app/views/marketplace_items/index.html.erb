@@ -1,5 +1,7 @@
 <% content_for :title, "Marketplace Catalog" %>
 
+<%= render "redeemed_popup", redemption: @redeemed if @redeemed %>
+
 <div class="page-head-row">
   <div>
     <h1>Marketplace Catalog</h1>

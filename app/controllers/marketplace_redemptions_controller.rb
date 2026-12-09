@@ -11,8 +11,9 @@ class MarketplaceRedemptionsController < ApplicationController
       marketplace_item: @marketplace_item
     )
 
-    redirect_to marketplace_items_path,
-      notice: "Successfully redeemed #{@marketplace_item.name} for #{redemption.credits_spent} credits."
+    # The catalog confirms it in a popup with the reward's QR code.
+    flash[:redeemed_reward] = redemption.pass_token
+    redirect_to marketplace_items_path
   rescue MarketplaceRedemption::InsufficientCredits
     redirect_to marketplace_items_path,
       alert: "You do not have enough credits to redeem this reward."

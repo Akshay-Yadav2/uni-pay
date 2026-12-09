@@ -68,7 +68,7 @@ When("I submit the same redemption again") do
 end
 
 Then("the reward redemption should be confirmed") do
-  expect(page).to have_content("Successfully redeemed")
+  expect(page).to have_css("dialog.reward-popup[open]", text: "You have redeemed")
 end
 
 Then("my credit balance should be {int}") do |balance|
@@ -129,4 +129,28 @@ Then("I should see a valid reward pass for {string}") do |name|
   expect(page).to have_content("Valid reward")
   expect(page).to have_content(name)
   expect(page).to have_content(@redemption_user.name)
+end
+
+Then("I should see a popup saying {string}") do |message|
+  expect(page).to have_css("dialog.reward-popup[open]", text: message, visible: :visible)
+end
+
+Then("the QR code should be hidden") do
+  expect(page).to have_no_css("dialog.reward-popup img.reward-qr-image", visible: :visible)
+end
+
+When("I click {string} in the popup") do |label|
+  within("dialog.reward-popup") { find("summary, button", text: label, match: :first).click }
+end
+
+Then("I should see the QR code for my reward") do
+  qr = find("dialog.reward-popup img.reward-qr-image", visible: :visible)
+  token = URI(qr[:src]).path.split("/")[-2]
+  expect(MarketplaceRedemption.find_by_pass_token(token)).to eq(MarketplaceRedemption.find_by!(user: @redemption_user))
+  # The image really loaded: a broken image has no natural width.
+  expect(page.evaluate_script("arguments[0].naturalWidth", qr)).to be > 0
+end
+
+Then("the popup should be closed") do
+  expect(page).to have_no_css("dialog.reward-popup", visible: :visible)
 end
