@@ -12,43 +12,63 @@ button (see [Install the App](#install-the-app)).
 We developed this project as Team G2 for the CS-GY 6063
 Software Engineering course (Fall 2026).
 
-Live Application: https://nyu-pay.vercel.app · [![CI](https://github.com/NYU-CSE-Software-Engineering/cs-gy-6063-f26-team-g2/actions/workflows/ci.yml/badge.svg)](https://github.com/NYU-CSE-Software-Engineering/cs-gy-6063-f26-team-g2/actions/workflows/ci.yml)
+Live Application: https://uni-pay-d5582421021c.herokuapp.com · [![CI](https://github.com/NYU-CSE-Software-Engineering/cs-gy-6063-f26-team-g2/actions/workflows/ci.yml/badge.svg)](https://github.com/NYU-CSE-Software-Engineering/cs-gy-6063-f26-team-g2/actions/workflows/ci.yml)
 
 ## Features
 
 ### Students
 
 - Sign up using an NYU email address or Google.
-- Get 100 welcome credits the first time they log in.
-- Log in and manage personal profiles.
+- Get a welcome email after signing up.
+- Get 100 welcome credits once their campus is approved.
+- Log in and manage personal profiles. The profile shows
+  their role and plan.
 - View wallet balance and transaction history.
-- Send credits to other students.
+- Add money to the wallet by card. $1 buys 10 credits.
+- Send credits to other students by email or name.
 - Filter previous transactions.
 - Send credits to nearby students using PayDrop (VIP).
-  See [Using PayDrop](#using-paydrop).
+  The receiver's code and a "Payment received" message pop
+  up on screen. See [Using PayDrop](#using-paydrop).
+- See their campus's upcoming events.
 - Earn credits by scanning event QR codes.
 - Browse marketplace rewards based on membership tier.
-- Redeem rewards using available credits.
+- Redeem rewards using available credits. A popup confirms
+  the reward and shows its QR code behind **View QR**.
+- Get an email with the reward's QR code after redeeming.
+  Show the QR code to collect the reward.
+- Find every payment in **Receipts**: shop payments, rewards,
+  card top-ups and VIP. Rewards keep their **View QR** button.
 - Pay at a campus shop with Pay in store: get a one-time
   8-character code and QR code (valid for 10 minutes) and show
   it to the cashier.
 - Upgrade to NYU Violet VIP using 200 credits or $1.99.
+  VIP is only for students and organizers.
 - Verify high-value transfers through SMS.
-- Receive payment receipts through email.
+- Receive full payment receipts through email.
 - Install Uni Pay as an app on a phone or computer.
 
 Free plan users are charged a 2% transfer fee.
 Daily transfer limits depend on the membership plan.
+Admins can change these limits.
 
 ### Organizers, Merchants and Administrators
 
 - Create and manage campus events.
-- Create marketplace items.
+- Create marketplace items. Drag a picture onto the form to
+  add a photo.
 - Process payments through the merchant checkout terminal by
   scanning or typing a student's Pay in store code.
+- Receive shop payments in the merchant's wallet. The
+  terminal lists today's payments and who paid.
 - View merchant income and performance metrics.
+- Change a user's role and plan, and link merchants to a
+  shop.
+- Send students any number of credits as an admin, with no
+  fee, phone code or daily limit.
 - Track activities through admin audit logs.
 - Manage transaction disputes and reversals.
+- Look back at decided disputes in the dispute history.
 
 Uni Pay supports Tandon, CAS, Stern and Abu Dhabi.
 Each campus can only access its own data.
@@ -82,28 +102,38 @@ of the application.
 
 - **Jayant Katiyar:** Implemented credit transfers,
   VIP membership upgrades, transaction history, Stripe card
-  payments and the UI redesign.
+  payments and the UI redesign. Also added money by card,
+  Pay in store codes, receipts for every payment, merchant
+  wallets, staff credits and editable daily limits.
 
 - **Vansh Mehta:** Developed the marketplace catalog,
   reward redemption and marketplace item creation. Also
   added campus admins for every campus, welcome credits,
-  the installable app (PWA) and PayDrop location sharing.
+  the installable app (PWA), PayDrop location sharing,
+  the reward confirmation email and popup with QR codes,
+  and the Google sign-in setup.
 
 - **Abhigam Shah:** Worked on POS payments, payment
   receipts, ID card authentication and PayDrop designs.
 
 - **Manoj Patil:** Developed merchant checkout,
-  merchant metrics and campus events.
+  merchant metrics, campus events and the role on the
+  profile page.
 
 - **Riyansh Sachdev:** Implemented SMS verification,
-  SendGrid email receipts and webhooks.
+  SendGrid email receipts and webhooks. Also restyled the
+  app to match the Figma design, and added the welcome
+  email, full email receipts and the dispute history.
 
 - **Hena Patel:** Worked on wallet balance, event QR
-  credits and tenant isolation.
+  credits and tenant isolation. Also added pictures on
+  marketplace items and moved CI to the course runners.
 
 - **Akshay Yadav:** Developed PayDrop, admin audit
   logs, dispute management, Swagger documentation and
-  Google sign-in.
+  Google sign-in. Also added upcoming events, the Install
+  app button in every browser, editing a user's plan and
+  shop, and the rename to Uni Pay.
 
 Detailed feature documentation can be found in the
 [Team Feature Index](docs/team_feature_index.md).
@@ -115,11 +145,16 @@ Detailed feature documentation can be found in the
 - **Organizer:** creates campus events and issues event
   check-ins. Administrators can do this too.
 - **Merchant:** uses the checkout terminal and views
-  merchant metrics, once linked to a merchant record.
+  merchant metrics, once linked to a shop. Shop payments
+  go into the merchant's wallet.
 - **Moderator:** reviews and resolves transfer disputes.
+  Moderators hold no credits.
 - **Admin:** manages campus users, wallets, tenants,
   system parameters, marketplace items, audit logs and
-  disputes.
+  disputes. Admins have unlimited credits, shown as ∞.
+
+Staff see their role on the dashboard and profile instead
+of a plan.
 
 The main model relationships are shown in the
 [data model diagram](docs/data_model.md).
@@ -205,8 +240,10 @@ All test accounts use the password `password123`.
 Admins approve sign-ups only for their own campus, so each campus
 has its own admin.
 
-Every account gets 100 welcome credits the first time it logs in,
-so the balances above go up by 100 after the first login.
+Students, organizers and merchants get 100 welcome credits
+the first time they log in with a campus. So their balances
+above go up by 100 after the first login. Moderators get no
+credits, and admins have unlimited credits.
 
 These accounts are seeded in development and test. Production leaves
 them out unless the `SEED_DEMO_DATA` config var is `true`, which we
@@ -252,15 +289,18 @@ http://localhost:3000/auth/google_oauth2/callback
 For production, use:
 
 ```text
-https://nyu-pay.vercel.app/auth/google_oauth2/callback
+https://uni-pay-d5582421021c.herokuapp.com/auth/google_oauth2/callback
 ```
 
-The keys come from the **Uni Pay** project in Google Cloud
-(project ID `nyu-pay-517200`, owned by Vansh). Its web client,
-**Uni Pay web**, already allows both callback URLs above.
+The keys come from the **NYU Pay** project in Google Cloud
+(project ID `nyu-pay-517200`, owned by Vansh). Its web client
+is called **NYU Pay web**. Google's sign-in page shows the app
+as **Uni Pay**. The client already allows both callback URLs
+above, plus the older `https://nyu-pay.vercel.app` one.
 
-- In production, set the two keys as environment variables
-  in Vercel, then redeploy. Never commit them to the repo.
+- In production, set the two keys as Heroku config vars.
+  Heroku restarts the app with the new values. Never commit
+  them to the repo.
 - The app is in Google's **Testing** mode. Only accounts on
   its test-user list can sign in with Google. The eight team
   members' NYU accounts are on the list.
@@ -341,6 +381,9 @@ Always use test keys when testing payments locally.
   callback URL, `<host>/auth/google_oauth2/callback`, to the
   Google OAuth app's authorized redirect URIs. Locally, use
   `http://localhost:3000/auth/google_oauth2/callback`.
+  Google can take a few minutes to apply the change. If the
+  Heroku app gets a new address, ask Vansh to add its
+  callback URL.
 - **An integration doesn't work.** Check that its
   environment variables are set, then restart the app.
   Google sign-in needs `GOOGLE_CLIENT_ID` and
@@ -453,13 +496,20 @@ Bearer token unless noted.
 - `POST /transfers` sends credits to another user.
 - `GET /transactions` lists the signed-in user's
   transactions.
+- `GET /receipts` lists the signed-in user's receipts.
+- `POST /pay_in_store_codes` creates a one-time Pay in
+  store code.
 
 **Events and marketplace**
 
 - `GET` and `POST /checkins/:token` view or complete an
   event check-in.
+- `GET /upcoming_events` lists the campus's upcoming
+  events.
 - `GET /marketplace_items` lists marketplace items.
   `POST` creates one and is admin only.
+- `POST /marketplace_items/:id/redemption` redeems a
+  reward.
 - `GET /events/:id` shows an event. `POST /events` creates
   one and is organizer or admin only.
 
@@ -471,6 +521,9 @@ Bearer token unless noted.
 
 **Admin and disputes**
 
+- `GET /admin/users` lists campus users.
+  `PATCH /admin/users/:id` changes a user's role, plan or
+  shop. Admin only.
 - `GET /admin/wallets` lists campus wallets. Admin only.
 - `GET /audit_logs` shows audit records. Admin only.
 - `GET /disputes` lists transfer disputes.
@@ -480,15 +533,16 @@ Bearer token unless noted.
 
 ## Deployment
 
-The live application is available at:
+The live application runs on Heroku:
 
-https://nyu-pay.vercel.app
+https://uni-pay-d5582421021c.herokuapp.com
 
-Production environment variables are configured through
-the hosting dashboard.
+Its data is stored in Heroku Postgres. Every release runs
+`db:migrate` and `db:seed` first (see the `Procfile`).
 
-These include `RAILS_MASTER_KEY` and any required
-Google OAuth, Stripe, Twilio or SendGrid keys.
+Production settings are Heroku config vars. They include
+`RAILS_MASTER_KEY` and any Google OAuth, Stripe, Twilio,
+SendGrid or Gmail keys.
 
 Sensitive information should never be stored in
 the GitHub repository.
@@ -496,7 +550,8 @@ the GitHub repository.
 Live Stripe keys should only be used when real
 payments are required.
 
-<!-- TODO: Add the confirmed production deployment steps. -->
+An older copy of the app still runs at
+https://nyu-pay.vercel.app. It is not updated from `main`.
 
 ### Production Stripe Webhook
 
@@ -505,13 +560,14 @@ Webhooks section.
 
 Add a webhook endpoint using the following details:
 
-- Endpoint URL: `https://nyu-pay.vercel.app/webhooks/stripe`
+- Endpoint URL: `https://uni-pay-d5582421021c.herokuapp.com/webhooks/stripe`
 - Event: `checkout.session.completed`
 
 Copy the webhook signing secret into
 `STRIPE_WEBHOOK_SECRET`.
 
-Redeploy the application after updating the configuration.
+Heroku restarts the application after the config var
+changes.
 
 ## Install the App
 
@@ -527,9 +583,12 @@ at the top right of any page.
 - **iPhone or iPad:** tap **Install app** to see the steps.
   Tap **Share**, then **Add to Home Screen**.
 - **Safari on a Mac:** choose **File → Add to Dock**.
+- **Other browsers, such as Firefox:** tap **Install app**
+  to see the steps for that browser.
 
-The button is hidden once Uni Pay is installed, and in
-browsers that can't install apps, such as Firefox.
+The button shows in every browser and is hidden once Uni Pay
+is installed. If the browser can't open its own install
+prompt, the button shows the steps instead.
 
 To uninstall from Chrome, open Uni Pay, click the **⋮** menu
 and choose **Uninstall Uni Pay**, or remove it at
