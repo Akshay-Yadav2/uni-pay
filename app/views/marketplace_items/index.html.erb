@@ -71,7 +71,10 @@
             <% end %>
           </p>
 
-          <% if eligible && @wallet && @wallet.balance >= item.credit_cost %>
+          <% if (redemption = @redemptions[item.id]) %>
+            <p class="item-redeemed">Redeemed</p>
+            <%= render "shared/reward_qr", redemption: redemption %>
+          <% elsif eligible && @wallet && @wallet.balance >= item.credit_cost %>
             <%= button_to "Redeem reward",
                 marketplace_item_redemption_path(item),
                 method: :post %>

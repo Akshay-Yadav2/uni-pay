@@ -1,0 +1,9 @@
+<%# The QR code to collect a redeemed reward, behind a "View QR" toggle. Used on the
+    marketplace card and in receipts, so the QR is never lost after the popup closes. %>
+<details class="reward-qr reward-qr-inline">
+  <summary class="button button-secondary">View QR</summary>
+  <%= image_tag reward_pass_qr_path(token: redemption.pass_token),
+                alt: "QR code for #{redemption.marketplace_item.name}", class: "reward-qr-image", loading: "lazy",
+                width: RewardPassesController::QR_SIZE, height: RewardPassesController::QR_SIZE %>
+  <p class="reward-qr-hint">Show this QR code when you collect your reward.</p>
+</details>

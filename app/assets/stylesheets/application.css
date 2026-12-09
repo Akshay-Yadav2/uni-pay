@@ -1380,6 +1380,13 @@ input[type="submit"].button-secondary:hover, button.button-secondary:hover { bac
 .reward-qr[open] summary { display: none; }
 .reward-qr-image { display: block; width: min(220px, 100%); height: auto; aspect-ratio: 1; margin: 0 auto 8px; }
 .reward-qr-hint { font-size: 14px; }
+/* The same QR on a redeemed marketplace card and in receipts: the toggle stays, so it can be closed again */
+.reward-qr-inline[open] summary { display: inline-flex; }
+.reward-qr-inline .reward-qr-image { width: 180px; margin: 12px auto 4px; }
+.reward-qr-inline .reward-qr-hint { margin: 0; color: var(--text-muted); font-size: 13px; text-align: center; }
+.item-redeemed { display: inline-block; align-self: flex-start; justify-self: start; margin: 0 0 8px; padding: 4px 12px; border-radius: 999px; background: var(--violet-100); color: var(--violet-700); font-size: 13px; font-weight: 700; }
+.receipts-table .receipt-kind, .receipts-table .receipt-date { display: block; font-size: 13px; color: var(--text-muted); }
+.reward-popup-receipts { font-size: 14px; color: var(--text-muted); }
 .reward-popup-close {
   margin-top: 12px;
   border: 0;
