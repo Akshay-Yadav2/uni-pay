@@ -106,6 +106,54 @@ RSpec.describe "Disputes", type: :request do
     end
   end
 
+  describe "dispute history" do
+    def decided_dispute!(on:, status:, note:, at:)
+      dispute = Dispute.create!(transfer: on, opened_by: on.sender, reason: "Please check this")
+      dispute.update!(status: status, resolution_note: note, resolved_by: admin, resolved_at: at)
+      dispute
+    end
+
+    let(:other_transfer) { Transfer.create!(sender: maya, recipient: akshay, amount: 10, status: "completed", reference: "T-1002") }
+
+    def history_rows
+      Nokogiri::HTML(response.body).css("#dispute-history tbody tr").map { |row| row.text.squish }
+    end
+
+    [ :admin, :moderator ].each do |who|
+      it "shows decided disputes to #{who == :admin ? 'an admin' : 'a moderator'}, newest decision first" do
+        decided_dispute!(on: transfer, status: "resolved", note: "Wrong recipient", at: 2.days.ago)
+        decided_dispute!(on: other_transfer, status: "rejected", note: "The recipient was correct", at: 1.hour.ago)
+        sign_in_as(send(who))
+
+        get admin_disputes_path
+
+        expect(history_rows.size).to eq(2)
+        expect(history_rows.first).to include("T-1002", "Rejected", "admin@nyu.edu", "The recipient was correct")
+        expect(history_rows.last).to include("T-1001", "Reversed", "admin@nyu.edu", "Wrong recipient")
+      end
+    end
+
+    it "keeps open disputes out of the history" do
+      open_dispute!
+      sign_in_as(moderator)
+
+      get admin_disputes_path
+
+      expect(history_rows).to be_empty
+      expect(response.body).to include("No decided disputes yet")
+    end
+
+    it "lets a moderator open a decided dispute and read the decision" do
+      dispute = decided_dispute!(on: transfer, status: "rejected", note: "The recipient was correct", at: 1.hour.ago)
+      sign_in_as(moderator)
+
+      get admin_dispute_path(dispute)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("This dispute was rejected: The recipient was correct")
+    end
+  end
+
   describe "moderator side" do
     it "lists open disputes and links to them from the nav" do
       open_dispute!
