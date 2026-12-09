@@ -64,7 +64,7 @@ RSpec.describe "Merchant checkout terminal", type: :request do
         post merchant_checkout_path, params: { token_code: "VALID123" }
 
         expect(response).to redirect_to(new_merchant_checkout_path)
-        expect(flash[:notice]).to eq("Token successfully redeemed.")
+        expect(flash[:notice]).to eq("Token successfully redeemed. 50 credits from Maya Student.")
         expect(wallet.reload.balance).to eq(150)
       end
 
