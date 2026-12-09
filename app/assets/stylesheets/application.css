@@ -869,6 +869,9 @@ table.entries tr.ledger-entry[data-kind="vip_upgrade"]::before { background-colo
 .setting-note { display: block; font-size: 13px; font-weight: 400; color: var(--text-muted); }
 .setting-note.warn { color: #c2410c; }
 .setting-note.ok { color: var(--success); }
+.role-body { padding: 4px 28px 24px; }
+.role-name { display: inline-block; padding: 6px 14px; border-radius: 999px; background: var(--violet-100); color: var(--violet-700); font-weight: 700; }
+.role-description { margin: 12px 0 0; color: var(--text-muted); }
 .setting-phone { --setting-icon: var(--icon-phone); }
 .setting-phone::before { background-color: var(--coral-soft); }
 .setting-password { --setting-icon: var(--icon-key); }
