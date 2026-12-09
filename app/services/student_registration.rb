@@ -12,6 +12,7 @@ class StudentRegistration
     saved = user.errors.empty? && user.save
     # Receipts only go to a confirmed address, so ask the student to confirm it.
     DeliverEmailConfirmationJob.perform_later(user.id) if saved
+    DeliverWelcomeEmailJob.perform_later(user.id) if saved
     saved
   end
 end
