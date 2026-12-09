@@ -7,7 +7,7 @@ Screenshots: [`paydrop_proximity_transfer_1.jpg`](../features/screenshots/paydro
 Design: [PayDrop Product Design (Figma)](https://www.figma.com/design/7bk4FPotbl1Ugdol7pPLTP/Paydrop-Product-Design?node-id=0-1&p=f)
 
 PayDrop lets an NYU Violet VIP student send credits to someone standing next to them,
-without typing a NetID. The sender picks the recipient from a list of NYU Pay users within
+without typing a NetID. The sender picks the recipient from a list of Uni Pay users within
 15 meters, and the transfer only goes through once the sender enters the 6-digit code shown
 on the recipient's phone. This follows the project spec: PayDrop is VIP only (section 2.7),
 has no platform fee for VIP, and counts toward the same 500 credit VIP daily limit as regular
@@ -19,7 +19,7 @@ I want to pick a nearby student from a list and send them credits,
 so that I can pay a friend back on the spot without looking up their NetID.
 
 Acceptance criteria:
-1. When a VIP student opens the PayDrop page and another NYU Pay user is 10 meters away, that user's name appears in the PayDrop nearby list.
+1. When a VIP student opens the PayDrop page and another Uni Pay user is 10 meters away, that user's name appears in the PayDrop nearby list.
 2. After choosing "Maya Rao", entering 25 and pressing "Send with PayDrop", the page shows "Waiting for Maya Rao to confirm" and no credits have moved yet.
 3. After the sender enters the code shown on Maya's PayDrop page and presses "Confirm transfer", the page shows "Sent 25 credits to Maya Rao", the sender's balance drops from 200 to 175 and Maya's rises from 50 to 75.
 4. A VIP PayDrop of 40 credits shows "Platform fee: 0 credits" and only the 40 credits leave the sender's wallet.
@@ -42,7 +42,7 @@ I want the nearby list and the confirmation step to follow clear distance and ti
 so that PayDrop only matches people who are really next to me and stale requests cannot be used.
 
 Acceptance criteria:
-1. A user 40 meters away is not listed; when nobody is within 15 meters the page shows "No NYU Pay users nearby".
+1. A user 40 meters away is not listed; when nobody is within 15 meters the page shows "No Uni Pay users nearby".
 2. The signed-in student never appears in their own nearby list, even at 0 meters.
 3. A PayDrop request expires 2 minutes after it is started; confirming after 3 minutes shows "This PayDrop request has expired" and the recipient's balance does not change.
 4. Three wrong codes in a row cancel the request: the page shows "PayDrop request cancelled after too many attempts" and the request's status becomes "cancelled".

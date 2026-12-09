@@ -5,7 +5,7 @@ Feature file: [features/view_wallet_balance.feature](../features/view_wallet_bal
 
 ## Overview
 
-Each student in NYU Pay has a wallet that holds their credits. Students get credits
+Each student in Uni Pay has a wallet that holds their credits. Students get credits
 by going to campus events, and they can spend them in the marketplace or send them
 to friends with PayDrop. The wallet page shows the current balance, the latest
 transactions, and how many credits the student can still send today. The daily

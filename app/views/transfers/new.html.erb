@@ -11,7 +11,7 @@
     <% if flash.now[:alert] %><p class="alert"><%= flash.now[:alert] %></p><% end %>
 
     <%= form_with url: new_transfer_path, method: :get, class: "search-form" do |form| %>
-      <%= form.label :query, "Search NYU Pay users" %>
+      <%= form.label :query, "Search Uni Pay users" %>
       <div class="search-row">
         <%= form.search_field :query, value: @query, placeholder: "Name or NYU email" %>
         <%= form.submit "Search", name: nil, class: "button-dark" %>
@@ -22,7 +22,7 @@
       <% if @results %>
         <div id="recipient-search-results" class="recipient-list">
           <% if @results.empty? %>
-            <p class="empty">No NYU Pay users match "<%= @query %>".</p>
+            <p class="empty">No Uni Pay users match "<%= @query %>".</p>
           <% else %>
             <% @results.each do |user| %>
               <div class="recipient-option">

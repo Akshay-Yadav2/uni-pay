@@ -7,7 +7,7 @@ module MessagingClients
   SENDGRID_KEYS = %w[SENDGRID_API_KEY SENDGRID_FROM_EMAIL].freeze
   GMAIL_KEYS = %w[GMAIL_ADDRESS GMAIL_APP_PASSWORD].freeze
   EMAIL_KEYS = %w[TWILIO_ACCOUNT_SID TWILIO_AUTH_TOKEN TWILIO_EMAIL_FROM].freeze
-  EMAIL_FROM_NAME = "NYU Pay".freeze
+  EMAIL_FROM_NAME = "Uni Pay".freeze
 
   # Stands in for both real clients and answers the same way they do.
   class LoggingClient

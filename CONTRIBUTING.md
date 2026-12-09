@@ -1,4 +1,4 @@
-# Contributing to NYU Pay
+# Contributing to Uni Pay
 
 ## Branches and commits
 

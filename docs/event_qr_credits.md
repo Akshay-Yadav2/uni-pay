@@ -7,7 +7,7 @@
 
 Organizers create campus events (see [Create Campus Event](./create_campus_event.md)) and
 each event gets a QR code. The QR code points to a check-in link for that event. When a
-signed-in student opens the link and claims their credits, NYU Pay adds the event's credit
+signed-in student opens the link and claims their credits, Uni Pay adds the event's credit
 reward to the student's wallet and records it in the ledger. Each student can only claim
 once per event, and only while check-in is open.
 

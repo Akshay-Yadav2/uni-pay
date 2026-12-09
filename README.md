@@ -1,6 +1,6 @@
-# NYU Pay
+# Uni Pay
 
-NYU Pay is a digital campus wallet built for NYU students.
+Uni Pay is a digital campus wallet built for NYU students.
 It allows students to send, earn and spend campus credits.
 Students can earn credits by attending campus events and
 redeem them through the marketplace.
@@ -35,7 +35,7 @@ Live Application: https://nyu-pay.vercel.app · [![CI](https://github.com/NYU-CS
 - Upgrade to NYU Violet VIP using 200 credits or $1.99.
 - Verify high-value transfers through SMS.
 - Receive payment receipts through email.
-- Install NYU Pay as an app on a phone or computer.
+- Install Uni Pay as an app on a phone or computer.
 
 Free plan users are charged a 2% transfer fee.
 Daily transfer limits depend on the membership plan.
@@ -50,12 +50,12 @@ Daily transfer limits depend on the membership plan.
 - Track activities through admin audit logs.
 - Manage transaction disputes and reversals.
 
-NYU Pay supports Tandon, CAS, Stern and Abu Dhabi.
+Uni Pay supports Tandon, CAS, Stern and Abu Dhabi.
 Each campus can only access its own data.
 
 ## Technology Stack
 
-We used the following technologies to build and test NYU Pay.
+We used the following technologies to build and test Uni Pay.
 
 - Ruby 3.4.9 as the programming language.
 - Ruby on Rails as the application framework.
@@ -255,9 +255,9 @@ For production, use:
 https://nyu-pay.vercel.app/auth/google_oauth2/callback
 ```
 
-The keys come from the **NYU Pay** project in Google Cloud
+The keys come from the **Uni Pay** project in Google Cloud
 (project ID `nyu-pay-517200`, owned by Vansh). Its web client,
-**NYU Pay web**, already allows both callback URLs above.
+**Uni Pay web**, already allows both callback URLs above.
 
 - In production, set the two keys as environment variables
   in Vercel, then redeploy. Never commit them to the repo.
@@ -410,7 +410,7 @@ testing practices and pull request process.
 
 ## API Documentation
 
-NYU Pay provides JSON API endpoints for its features.
+Uni Pay provides JSON API endpoints for its features.
 We use Swagger to document and test these endpoints.
 
 Start the application and visit:
@@ -513,12 +513,12 @@ Redeploy the application after updating the configuration.
 
 ## Install the App
 
-NYU Pay is a Progressive Web App (PWA), so it can be
+Uni Pay is a Progressive Web App (PWA), so it can be
 installed like a native app. Use the **Install app** button
 at the top right of any page.
 
 - **Chrome or Edge on a computer, or Chrome on Android:**
-  click **Install app**, then **Install**. NYU Pay opens in
+  click **Install app**, then **Install**. Uni Pay opens in
   its own window. On a Mac it is saved in your home
   folder under **Applications → Chrome Apps**, and it also
   appears in Launchpad and Spotlight.
@@ -526,11 +526,11 @@ at the top right of any page.
   Tap **Share**, then **Add to Home Screen**.
 - **Safari on a Mac:** choose **File → Add to Dock**.
 
-The button is hidden once NYU Pay is installed, and in
+The button is hidden once Uni Pay is installed, and in
 browsers that can't install apps, such as Firefox.
 
-To uninstall from Chrome, open NYU Pay, click the **⋮** menu
-and choose **Uninstall NYU Pay**, or remove it at
+To uninstall from Chrome, open Uni Pay, click the **⋮** menu
+and choose **Uninstall Uni Pay**, or remove it at
 `chrome://apps`.
 
 If the connection drops, the app shows an offline page.
@@ -575,7 +575,7 @@ Things to know:
 
 ## About the Project
 
-We built NYU Pay to make campus transactions simpler.
+We built Uni Pay to make campus transactions simpler.
 Our goal was to create a platform where students could
 easily earn, send and spend campus credits.
 

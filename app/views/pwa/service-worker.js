@@ -1,4 +1,4 @@
-// NYU Pay service worker. Balances and payments must always be live, so pages and API
+// Uni Pay service worker. Balances and payments must always be live, so pages and API
 // responses are never cached: only the offline page and the app icons are, and the
 // offline page is shown when a page can't be reached at all.
 const CACHE = "nyu-pay-v1"

@@ -1,6 +1,6 @@
 # Finishes "Sign in with Google" (the button posts to /auth/google_oauth2 and
 # OmniAuth brings the student back here). Only verified @nyu.edu addresses from
-# NYU's Google Workspace get in. A student without an NYU Pay account yet is sent
+# NYU's Google Workspace get in. A student without an Uni Pay account yet is sent
 # on to pick a campus (GoogleSignupsController).
 class GoogleSessionsController < ApplicationController
   NYU_WORKSPACE = "nyu.edu".freeze
@@ -26,7 +26,7 @@ class GoogleSessionsController < ApplicationController
       redirect_to dashboard_path, notice: notice
     else
       session[:google_signup] = { "email" => email, "name" => auth.info.name.to_s.strip }
-      redirect_to new_google_signup_path, notice: "Pick your campus to finish creating your NYU Pay account."
+      redirect_to new_google_signup_path, notice: "Pick your campus to finish creating your Uni Pay account."
     end
   end
 

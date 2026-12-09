@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html>
   <head>
-    <title><%= [ content_for(:title), "NYU Pay" ].compact.join(" · ") %></title>
+    <title><%= [ content_for(:title), "Uni Pay" ].compact.join(" · ") %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="application-name" content="NYU Pay">
+    <meta name="application-name" content="Uni Pay">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#57068c">
     <%= csrf_meta_tags %>
@@ -19,7 +19,7 @@
     <%# Installable app (PWA) %>
     <link rel="manifest" href="<%= pwa_manifest_path(format: :json) %>">
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
-    <meta name="apple-mobile-web-app-title" content="NYU Pay">
+    <meta name="apple-mobile-web-app-title" content="Uni Pay">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <%= javascript_include_tag "pwa", defer: true %>
 

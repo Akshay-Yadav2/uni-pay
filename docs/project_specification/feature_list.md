@@ -1,11 +1,11 @@
 # 4.0 Comprehensive Feature List
 
-Following table details the primary functional capabilities of the NYU Pay platform:
+Following table details the primary functional capabilities of the Uni Pay platform:
 
 | Feature Name | Target User Role | Description | Tier Availability |
 |---|---|---|---|
 | Event Attendance Credit Minting | Organizer, Admin | Generates dynamic, time-bound QR codes for campus events. Scanning the QR code verifies student presence and mints credits into their account. | Available on All Tiers |
-| NYU PayDrop (P2P Transfers) | Student User | Proximity-based, peer-to-peer credit transfer system using real-time WebSockets and OTP verification. | Free: Up to $50/day; Pro: Up to $500/day |
+| Uni PayDrop (P2P Transfers) | Student User | Proximity-based, peer-to-peer credit transfer system using real-time WebSockets and OTP verification. | Free: Up to $50/day; Pro: Up to $500/day |
 | Campus Marketplace Catalog | Student User | E-commerce portal allowing students to spend accumulated credits on meal plan top-ups, NYU swag, and gift cards. | Free: Basic Catalog; Pro: Full VIP Catalog |
 | Insurance Fee Waiver Claims | Student User | High-value credit redemption portal where students convert earned credits into an administrative fee waiver voucher. | Pro Tier Only |
 | Merchant Checkout Terminal | Merchant | Digital point-of-sale interface for campus vendors to scan student redemption barcodes and collect credit payments. | Available on All Tiers |

@@ -55,7 +55,7 @@
     <%= form_with model: @paydrop_request, url: paydrop_requests_path do |form| %>
       <div id="paydrop-nearby" class="recipient-list">
         <% if @nearby.empty? %>
-          <p>No NYU Pay users nearby</p>
+          <p>No Uni Pay users nearby</p>
         <% else %>
           <% @nearby.each do |user| %>
             <div class="recipient-option">

@@ -10,7 +10,7 @@ module Twilio
     def call
       sent = CodeDelivery.new(VerificationSender.client).call(
         to: @phone_number,
-        message: ->(code) { "Your NYU Pay code to verify this phone number is #{code}. It expires in 10 minutes." }
+        message: ->(code) { "Your Uni Pay code to verify this phone number is #{code}. It expires in 10 minutes." }
       )
       verification = PhoneVerification.issue(@user, @phone_number, code: sent.code, provider_sid: sent.sid)
       AuditLog.record!("sms.sent", user: @user, record: verification, changes: { "provider_sid" => sent.sid })
