@@ -8,3 +8,7 @@
 When("I fill in {string} with {string}") do |field, value|
   fill_in field, with: value
 end
+
+Then("the {string} field should contain {string}") do |label, value|
+  expect(page).to have_field(label, with: value)
+end
