@@ -1,5 +1,6 @@
 class MembershipsController < ApplicationController
   before_action -> { require_sign_in("Please sign in to manage your membership.") }
+  before_action :require_vip_eligible
 
   # GET /membership
   def show
@@ -40,5 +41,12 @@ class MembershipsController < ApplicationController
     end
   rescue Stripe::StripeError
     redirect_to membership_path, alert: "We couldn't reach Stripe. Please try again."
+  end
+
+  private
+
+  # Merchants, moderators and admins run the app; VIP is a student plan.
+  def require_vip_eligible
+    redirect_to profile_path, alert: User::VIP_STUDENTS_ONLY_MESSAGE unless current_user.vip_eligible?
   end
 end

@@ -117,6 +117,36 @@ RSpec.describe User, type: :model do
     end
   end
 
+  # VIP is a student plan: staff accounts run the app and never buy it.
+  describe "#vip_eligible?" do
+    it "is true for students and event organizers" do
+      expect(build_user(role: "student")).to be_vip_eligible
+      expect(build_user(role: "organizer")).to be_vip_eligible
+    end
+
+    it "is false for merchants, moderators and admins" do
+      %w[merchant moderator admin].each do |role|
+        expect(build_user(role: role)).not_to be_vip_eligible
+      end
+    end
+  end
+
+  describe "VIP upgrades for staff accounts" do
+    let(:merchant) { User.create!(name: "Campus Cafe", email: "cafe@nyu.edu", password: "password123", role: "merchant") }
+    let!(:wallet) { Wallet.create!(user: merchant, balance: 300) }
+
+    it "refuses to sell VIP for credits and takes nothing" do
+      expect(merchant.upgrade_to_vip(ip_address: "127.0.0.1")).to be(false)
+      expect(merchant.reload).not_to be_vip
+      expect(wallet.reload.balance).to eq(300)
+    end
+
+    it "refuses to switch a staff account to VIP from a card payment" do
+      expect(merchant.upgrade_to_vip_by_card(stripe_session_id: "cs_test_paid", ip_address: "127.0.0.1")).to be(false)
+      expect(merchant.reload).not_to be_vip
+    end
+  end
+
   describe "#upgrade_to_vip" do
     let(:student) { User.create!(name: "Fiona Free", email: "ff1000@nyu.edu", password: "password123") }
 

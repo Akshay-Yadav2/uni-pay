@@ -37,7 +37,7 @@ RSpec.describe "Users API", type: :request do
       security [ { bearerAuth: [] }, { oauth2: [] } ]
       parameter name: :Authorization, in: :header, required: false, schema: { type: :string },
                 description: "Bearer token from POST /api/v1/session"
-      description "Pays 200 credits from the wallet and switches the tier to vip. Only {\"user\": {\"tier\": \"vip\"}} on your own id is accepted."
+      description "Pays 200 credits from the wallet and switches the tier to vip. Only {\"user\": {\"tier\": \"vip\"}} on your own id is accepted. VIP is a student plan: merchants, moderators and admins get 403."
       parameter name: :id, in: :path, type: :integer, required: true
       parameter name: :body, in: :body, required: true, schema: {
         type: :object, required: %w[user],
@@ -60,7 +60,7 @@ RSpec.describe "Users API", type: :request do
         run_test!
       end
 
-      response "403", "changing another student's tier" do
+      response "403", "changing another student's tier, or a merchant, moderator or admin account" do
         let(:id) { User.create!(email: "as23662@nyu.edu", password: "password123", tenant: tenant).id }
         before { sign_in }
         schema "$ref" => "#/components/schemas/ErrorResponse"

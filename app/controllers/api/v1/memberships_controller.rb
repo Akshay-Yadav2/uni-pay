@@ -9,7 +9,7 @@ module Api
           tier: current_user.tier,
           plan_name: current_user.plan_name,
           daily_transfer_limit: SystemParameter.daily_limit_for(current_user.tier),
-          vip_offer: current_user.vip? ? nil : vip_offer
+          vip_offer: current_user.can_go_vip? ? vip_offer : nil
         }
 
         render json: { membership: membership }

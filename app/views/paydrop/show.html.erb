@@ -73,8 +73,10 @@
 
       <%= form.submit "Send with PayDrop", class: "button-accent" %>
     <% end %>
-  <% else %>
+  <% elsif current_user.vip_eligible? %>
     <p><%= PaydropRequest::VIP_ONLY_MESSAGE %></p>
     <%= link_to "Upgrade to VIP", profile_path, class: "button button-accent" %>
+  <% else %>
+    <p>PayDrop is for student accounts.</p>
   <% end %>
 </section>
