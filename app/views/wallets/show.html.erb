@@ -14,31 +14,42 @@
         <span class="chip tier"><%= current_user.tier_label %></span>
       </div>
       <p class="pay-card-balance balance-amount"><%= @wallet.formatted_balance %></p>
-      <% if @wallet.empty? %>
+      <% if @wallet.empty? && current_user.holds_credits? %>
         <p class="pay-card-meta">You have no credits yet. Attend a campus event to earn some!</p>
       <% end %>
     </section>
 
     <div class="card-actions action-row">
       <%= link_to "Send credits", new_transfer_path, class: "button button-accent" %>
-      <%= link_to "Add money", new_wallet_top_up_path, class: "button button-on-dark" %>
+      <% if current_user.holds_credits? %>
+        <%= link_to "Add money", new_wallet_top_up_path, class: "button button-on-dark" %>
+      <% end %>
       <% if current_user.can_go_vip? %>
         <%= link_to "Go VIP", membership_path, class: "button button-on-dark" %>
       <% end %>
     </div>
   </div>
 
-  <section id="allowance" class="allowance-card">
-    <h2 class="visually-hidden">Tier</h2>
-    <p class="stat-label">Daily transfer limit: <%= @wallet.daily_transfer_limit %> credits</p>
-    <% if @wallet.daily_limit_reached? %>
-      <p class="allowance-big">You have reached today's transfer limit.</p>
-    <% else %>
-      <p class="allowance-big"><%= @wallet.remaining_daily_allowance %> credits left to send today</p>
-    <% end %>
-    <progress class="meter meter-light" value="<%= [ @wallet.sent_today, @wallet.daily_transfer_limit ].min %>" max="<%= @wallet.daily_transfer_limit %>" aria-label="Sent today"></progress>
-    <p class="fine">Resets at midnight.</p>
-  </section>
+  <% if current_user.unlimited_credits? %>
+    <section id="allowance" class="allowance-card">
+      <h2 class="visually-hidden">Tier</h2>
+      <p class="stat-label">Admin account</p>
+      <p class="allowance-big">No balance or daily limit</p>
+      <p class="fine">Every send is recorded in the audit log.</p>
+    </section>
+  <% else %>
+    <section id="allowance" class="allowance-card">
+      <h2 class="visually-hidden">Tier</h2>
+      <p class="stat-label">Daily transfer limit: <%= @wallet.daily_transfer_limit %> credits</p>
+      <% if @wallet.daily_limit_reached? %>
+        <p class="allowance-big">You have reached today's transfer limit.</p>
+      <% else %>
+        <p class="allowance-big"><%= @wallet.remaining_daily_allowance %> credits left to send today</p>
+      <% end %>
+      <progress class="meter meter-light" value="<%= [ @wallet.sent_today, @wallet.daily_transfer_limit ].min %>" max="<%= @wallet.daily_transfer_limit %>" aria-label="Sent today"></progress>
+      <p class="fine">Resets at midnight.</p>
+    </section>
+  <% end %>
 </div>
 
 <div class="page-grid">
@@ -97,6 +108,7 @@
     </section>
   <% end %>
 
+  <% if current_user.holds_credits? %>
   <section class="list-section">
     <div class="section-head">
       <h2>Spend your credits</h2>
@@ -108,4 +120,5 @@
       <% end %>
     </ul>
   </section>
+  <% end %>
 </div>

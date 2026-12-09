@@ -3,6 +3,7 @@ class TransfersController < ApplicationController
   PROVIDER_FAILURE_MESSAGE = "We could not send your verification code. Please try again.".freeze
 
   before_action :require_transfer_sign_in
+  before_action :require_credit_sender
 
   def new
     @transfer = Transfer.new
@@ -15,7 +16,7 @@ class TransfersController < ApplicationController
     @transfer = build_transfer
 
     return reject(missing_recipient_message) unless @transfer.recipient
-    return reject("That transfer is not valid.") unless @transfer.valid?
+    return reject(@transfer.errors[:base].first || "That transfer is not valid.") unless @transfer.valid?
     return reject(Transfer.daily_limit_message(current_user)) if @transfer.exceeds_daily_limit?
 
     @transfer.requires_sms_verification? ? start_verification : post_immediately

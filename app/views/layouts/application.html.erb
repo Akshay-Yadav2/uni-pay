@@ -39,7 +39,7 @@
         <div class="tabs">
           <%= nav_tab :home, dashboard_path %>
           <% unless current_user.campus_approval_pending? %>
-            <%= nav_tab :wallet, wallet_path %>
+            <%= nav_tab :wallet, wallet_path if current_user.can_send_credits? %>
             <%= nav_tab :campus, marketplace_items_path %>
           <% end %>
           <%= nav_tab :account, profile_path %>
@@ -69,7 +69,9 @@
 
         <div class="nav-right">
           <%= render "layouts/install_button" %>
-          <% if current_user.wallet && !current_user.campus_approval_pending? %>
+          <% if current_user.unlimited_credits? %>
+            <%= link_to "∞ cr", wallet_path, class: "nav-balance", aria: { label: "Wallet balance: unlimited" } %>
+          <% elsif current_user.wallet && current_user.holds_credits? && !current_user.campus_approval_pending? %>
             <%= link_to "#{number_with_delimiter(current_user.wallet.balance)} cr", wallet_path, class: "nav-balance", aria: { label: "Wallet balance" } %>
           <% end %>
           <%= link_to profile_path, class: "nav-avatar", aria: { label: "Your account" } do %><%= initials(current_user) %><% end %>

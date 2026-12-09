@@ -57,6 +57,9 @@ class TransferReversal
 
     recipient_wallet.ledger_entries.create!(amount: -amount, description: description, entry_type: "reversal")
     recipient_wallet.update!(balance: recipient_wallet.balance - amount)
+    # An admin's send never came out of their wallet, so there is nothing to hand back.
+    return if @transfer.sender.unlimited_credits?
+
     sender_wallet.ledger_entries.create!(amount: amount, description: description, entry_type: "reversal")
     sender_wallet.update!(balance: sender_wallet.balance + amount)
     refund_fee(sender_wallet)

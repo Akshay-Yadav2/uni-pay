@@ -12,6 +12,8 @@ class Wallet < ApplicationRecord
   validates :balance, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
 
   def formatted_balance
+    return "∞ credits" if user&.unlimited_credits?
+
     "#{ActiveSupport::NumberHelper.number_to_delimited(balance)} credits"
   end
 

@@ -5,6 +5,10 @@ module Api
     class PayInStoreCodesController < BaseController
       # POST /api/v1/pay_in_store_codes with { amount: 20 }
       def create
+        unless current_user.holds_credits?
+          return render_api_error("#{current_user.role_name} accounts don't spend credits.", status: :forbidden, code: "no_credits")
+        end
+
         token = RedemptionToken.issue(user: current_user, amount: params[:amount])
 
         if token.persisted?

@@ -3,6 +3,7 @@ class MarketplaceRedemptionsController < ApplicationController
     require_sign_in("Please sign in to redeem marketplace rewards.")
   }
 
+  before_action :require_credit_holder
   before_action :load_marketplace_item
 
   def create

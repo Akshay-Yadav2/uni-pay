@@ -20,6 +20,20 @@ class ApplicationController < ActionController::Base
     @current_wallet ||= current_user.wallet!
   end
 
+  # Money pages a moderator never uses, and buying pages an admin never uses.
+  def require_credit_holder
+    return if current_user.nil? || current_user.holds_credits?
+
+    redirect_to dashboard_path, alert: "#{current_user.role_name} accounts don't spend credits."
+  end
+
+  # Sending credits and the wallet: everyone but moderators.
+  def require_credit_sender
+    return if current_user.nil? || current_user.can_send_credits?
+
+    redirect_to dashboard_path, alert: "#{current_user.role_name} accounts don't hold credits."
+  end
+
   def require_sign_in(message, allow_pending: false)
     if current_user.nil?
       redirect_to login_path, alert: message

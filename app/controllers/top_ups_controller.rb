@@ -1,5 +1,6 @@
 class TopUpsController < ApplicationController
   before_action -> { require_sign_in("Please sign in to add money.") }
+  before_action :require_credit_holder
 
   # GET /wallet/add-money/new
   def new

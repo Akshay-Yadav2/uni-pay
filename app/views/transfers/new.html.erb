@@ -46,8 +46,12 @@
         <%= form.label :amount, "Amount" %>
         <%= form.number_field :amount, min: 1, inputmode: "numeric", placeholder: "0" %>
         <p class="hint">
-          <% if current_user.vip? %>
+          <% if current_user.unlimited_credits? %>
+            Admin: no platform fee, balance or daily limit.
+          <% elsif current_user.vip? %>
             VIP: no platform fee on sends.
+          <% elsif current_user.staff_role? %>
+            A <%= Transfer::PLATFORM_FEE_PERCENT %>% platform fee is added, rounded up.
           <% else %>
             Free plan: a <%= Transfer::PLATFORM_FEE_PERCENT %>% platform fee is added, rounded up.
           <% end %>
@@ -63,12 +67,18 @@
       <h2>Your wallet</h2>
       <div class="send-summary">
         <span>Available <strong><%= @wallet.formatted_balance %></strong></span>
-        <span><%= @wallet.remaining_daily_allowance %> of <%= @wallet.daily_transfer_limit %> left today</span>
+        <% if current_user.unlimited_credits? %>
+          <span>No daily limit</span>
+        <% else %>
+          <span><%= @wallet.remaining_daily_allowance %> of <%= @wallet.daily_transfer_limit %> left today</span>
+        <% end %>
       </div>
     </section>
     <section class="send-note">
       <h2>Good to know</h2>
-      <p class="fine">Large transfers ask for a code sent to your phone before they go through.</p>
+      <% unless current_user.unlimited_credits? %>
+        <p class="fine">Large transfers ask for a code sent to your phone before they go through.</p>
+      <% end %>
       <p class="fine">Transfers arrive straight away, so check the name before you send.</p>
     </section>
   </aside>
