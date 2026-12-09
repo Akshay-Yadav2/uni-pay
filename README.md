@@ -291,9 +291,11 @@ Use Stripe test keys during local development.
 
 - `SENDGRID_API_KEY` enables email services.
 - `SENDGRID_FROM_EMAIL` specifies the sender email address.
-- Reset and email confirmation links use `https://nyu-pay.vercel.app` in production.
+- Links in emails use `https://uni-pay-d5582421021c.herokuapp.com` in production.
   Set `APP_HOST` to the deployed domain if it changes.
-- `SENDGRID_WEBHOOK_SIGNING_KEY` verifies delivery webhooks.
+- `SENDGRID_WEBHOOK_PUBLIC_KEY` verifies delivery webhooks.
+- Without the SendGrid keys, `GMAIL_ADDRESS` and `GMAIL_APP_PASSWORD` send the same
+  emails through Gmail. Heroku uses Gmail at the moment, with SendGrid as the backup.
 
 The `.env` file is ignored by Git.
 Never commit API keys or sensitive information.
