@@ -162,6 +162,10 @@ Rails.application.routes.draw do
   resources :marketplace_items, only: [ :index, :new, :create ]
 
   # Marketplace reward redemption
+  # The QR code in the redemption email opens this pass; no sign-in needed.
+  get "rewards/pass/:token", to: "reward_passes#show", as: :reward_pass
+  get "rewards/pass/:token/qr", to: "reward_passes#qr", as: :reward_pass_qr
+
   resources :marketplace_items, only: [] do
     resource :redemption, only: [ :create ], controller: "marketplace_redemptions"
   end
