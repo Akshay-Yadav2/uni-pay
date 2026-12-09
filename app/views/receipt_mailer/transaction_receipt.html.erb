@@ -1,13 +1,35 @@
-<h1>NYU Credits receipt</h1>
+<% tenant = @transaction.tenant %>
+<% paid_at = @transaction.created_at.in_time_zone(tenant&.time_zone || "UTC") %>
+<% cell = "padding: 8px 12px; border-bottom: 1px solid #e5e5e5; text-align: left;" %>
+<% label = "#{cell} color: #555; font-weight: normal; white-space: nowrap;" %>
+
+<h1 style="font-size: 22px;">Uni Pay receipt</h1>
 
 <p>Hi <%= @user.name %>,</p>
 
 <p>
   Your <%= @transaction.kind %> of <strong><%= @transaction.amount %> credits</strong>
   at <strong><%= @transaction.counterparty_name %></strong> was completed on
-  <%= @transaction.created_at.in_time_zone(@transaction.tenant.time_zone).strftime('%B %-d, %Y at %-l:%M %p %Z') %>.
+  <%= paid_at.strftime('%B %-d, %Y at %-l:%M %p %Z') %>. Here is your receipt.
 </p>
 
-<p>Reference: <%= @transaction.reference %></p>
+<table role="presentation" cellspacing="0" cellpadding="0"
+       style="border-collapse: collapse; border: 1px solid #e5e5e5; min-width: 320px; font-size: 15px;">
+  <tr><th style="<%= label %>">Receipt number</th><td style="<%= cell %>"><%= @transaction.reference %></td></tr>
+  <tr><th style="<%= label %>">Date</th><td style="<%= cell %>"><%= paid_at.strftime('%B %-d, %Y at %-l:%M %p %Z') %></td></tr>
+  <tr><th style="<%= label %>">Paid to</th><td style="<%= cell %>"><%= @transaction.counterparty_name %></td></tr>
+  <tr><th style="<%= label %>">Campus</th><td style="<%= cell %>"><%= tenant&.name %></td></tr>
+  <tr><th style="<%= label %>">Type</th><td style="<%= cell %>"><%= @transaction.kind.humanize %></td></tr>
+  <tr><th style="<%= label %>">Status</th><td style="<%= cell %>"><%= @transaction.status.humanize %></td></tr>
+  <tr><th style="<%= label %>">Student</th><td style="<%= cell %>"><%= @user.name %> (<%= @user.email %>)</td></tr>
+  <tr>
+    <th style="<%= label %> font-weight: bold; color: #000; border-bottom: 0;">Total</th>
+    <td style="<%= cell %> font-weight: bold; border-bottom: 0;"><%= pluralize(@transaction.amount, "credit") %></td>
+  </tr>
+</table>
 
-<%# TODO: running balance line and the tenant's logo/footer partial %>
+<p><%= link_to "See all your receipts", receipts_url %></p>
+
+<p style="color: #555; font-size: 13px;">
+  Keep this email as your receipt. If you did not make this payment, contact your campus Uni Pay admin.
+</p>
