@@ -154,3 +154,22 @@ end
 Then("the popup should be closed") do
   expect(page).to have_no_css("dialog.reward-popup", visible: :visible)
 end
+
+Then("the reward {string} should be marked as redeemed with its QR code") do |name|
+  visit marketplace_items_path
+  card = find("li.item-card", text: name)
+  expect(card).to have_css(".item-redeemed", text: "Redeemed")
+  expect(card).to have_no_button("Redeem reward")
+  expect(card).to have_css("details.reward-qr img.reward-qr-image", visible: :all)
+end
+
+When("I open my receipts") do
+  visit receipts_path
+end
+
+Then("my receipts should list {string} for {int} credits with its QR code") do |name, credits|
+  row = find("table.receipts-table tbody tr", text: name)
+  expect(row).to have_content("#{credits} credits")
+  pass = MarketplaceRedemption.find_by!(user: @redemption_user, marketplace_item: @redemption_item).pass_token
+  expect(row).to have_css(%(img.reward-qr-image[src="#{reward_pass_qr_path(token: pass)}"]), visible: :all)
+end

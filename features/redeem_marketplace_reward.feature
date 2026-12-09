@@ -26,6 +26,14 @@ Feature: Redeem a marketplace reward
     When I click "Close" in the popup
     Then the popup should be closed
 
+  Scenario: Find a redeemed reward and its QR code again later
+    Given my credit balance is 100
+    And an available reward named "Wireless Mouse" costs 60 credits
+    When I redeem the reward "Wireless Mouse"
+    Then the reward "Wireless Mouse" should be marked as redeemed with its QR code
+    When I open my receipts
+    Then my receipts should list "Wireless Mouse" for 60 credits with its QR code
+
   Scenario: Get a confirmation email with a QR code after redeeming
     Given my credit balance is 100
     And an available reward named "Wireless Mouse" costs 60 credits
