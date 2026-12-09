@@ -95,6 +95,15 @@ RSpec.describe "Sign in with Google", type: :request do
       expect(response).to redirect_to(dashboard_path)
     end
 
+    it "thanks the student by email for creating an account" do
+      google_returns(email: "new123@nyu.edu", name: "Nia New")
+      sign_in_with_google
+
+      expect do
+        post google_signup_path, params: { tenant_id: tandon.id }
+      end.to have_enqueued_job(DeliverWelcomeEmailJob)
+    end
+
     it "asks again when no campus is picked" do
       google_returns(email: "new123@nyu.edu")
       sign_in_with_google
