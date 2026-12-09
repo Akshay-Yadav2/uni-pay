@@ -13,7 +13,7 @@ lists, filters and opens those entries. It never edits or deletes them.
 ## User Story 1: Browse the audit log (happy path)
 As a System Administrator,
 I want to see every audit entry, newest first,
-so that I can quickly check what just happened on NYU Pay.
+so that I can quickly check what just happened on Uni Pay.
 
 Acceptance criteria:
 1. An admin who visits the audit log page sees a table with one row per entry, showing the event, the user's email, the record type and id, the source IP and the time.

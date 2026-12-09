@@ -43,7 +43,7 @@ When("I back out of Stripe Checkout") do
   visit membership_path(checkout: "canceled")
 end
 
-Then("the NYU Pay tier of {string} should be {string}") do |email, tier|
+Then("the Uni Pay tier of {string} should be {string}") do |email, tier|
   expect(nyu_pay_user(email).reload.tier).to eq(tier)
 end
 

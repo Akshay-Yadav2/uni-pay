@@ -103,7 +103,7 @@ def redemption_confirmation_email
 end
 
 Then("a redemption confirmation email for {string} should be sent to my email address") do |name|
-  mails = FakeSendgrid.mails.select { |mail| mail.subject == "You redeemed #{name} on NYU Pay" }
+  mails = FakeSendgrid.mails.select { |mail| mail.subject == "You redeemed #{name} on Uni Pay" }
   expect(mails.size).to eq(1)
   expect(mails.first.to).to eq(@redemption_user.email)
 end

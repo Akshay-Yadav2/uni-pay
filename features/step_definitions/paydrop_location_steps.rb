@@ -61,7 +61,7 @@ end
 
 Then("{string} should not see {string} in their PayDrop nearby list") do |email, name|
   using_session(session_for(email)) do
-    expect(page).to have_content("Looking for NYU Pay users near you", wait: 15)
+    expect(page).to have_content("Looking for Uni Pay users near you", wait: 15)
     expect(find(PAYDROP_NEARBY_LIST)).to have_no_content(name, wait: 6)
   end
 end

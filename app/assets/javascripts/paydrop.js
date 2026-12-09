@@ -58,7 +58,7 @@
         body: new URLSearchParams({ latitude, longitude })
       })
       if (response.ok) {
-        say("Looking for NYU Pay users near you. Keep this page open.")
+        say("Looking for Uni Pay users near you. Keep this page open.")
         refresh()
       } else {
         say("We couldn't share your location. Reload the page to try again.")
@@ -111,7 +111,7 @@
 
   const onError = (error) => {
     if (error.code === error.PERMISSION_DENIED) {
-      say("Location is blocked for NYU Pay. Allow location for this site in your browser settings, then reload, so friends nearby can find you.")
+      say("Location is blocked for Uni Pay. Allow location for this site in your browser settings, then reload, so friends nearby can find you.")
       stopSharing() // keep refreshing: a code, and the payment, can still arrive without location
     } else {
       say("We can't find your location right now. Still trying...")

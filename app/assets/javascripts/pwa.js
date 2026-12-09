@@ -1,6 +1,6 @@
 // Installable app (PWA): registers the service worker and runs the "Install app" button.
 //
-// The button shows in every browser unless NYU Pay is already installed. When the browser
+// The button shows in every browser unless Uni Pay is already installed. When the browser
 // hands us a beforeinstallprompt event (Chrome, Edge, Android) the button opens the browser's
 // own install dialog. Otherwise (Safari, Firefox, or Chrome on a site it won't offer to
 // install) it shows the steps for that browser's menu.

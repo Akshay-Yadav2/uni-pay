@@ -107,7 +107,7 @@ The application uses **Role-Based Access Control (RBAC)** with the Pundit author
 - **Shared transaction visibility:** Transaction history can be made visible to all users to support transparency across the campus ecosystem.
 2.3 Non-Trivial External API Integration
 
-NYU Pay integrates two complementary third-party external services involving complex two-way data processing:
+Uni Pay integrates two complementary third-party external services involving complex two-way data processing:
 
 1. **Twilio Programmable SMS API:**
    1.1 **Workflow:** Intercepts high-value PayDrop transfers (exceeding $100 credits) or out-of-geofence device sessions. Rails dispatches a background job via Sidekiq to trigger Twilio's REST API, issuing a dynamic 6-digit verification code. The user must verify the SMS payload before the database transaction lock is released.

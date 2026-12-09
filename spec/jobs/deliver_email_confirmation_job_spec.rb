@@ -26,7 +26,7 @@ RSpec.describe DeliverEmailConfirmationJob do
     described_class.perform_now(user.id)
 
     mail = client.sent.last
-    expect(mail).to include(to: "student@nyu.edu", subject: "Confirm your NYU Pay email address")
+    expect(mail).to include(to: "student@nyu.edu", subject: "Confirm your Uni Pay email address")
     link = Nokogiri::HTML(mail[:body]).at_css("a")["href"]
     token = Rack::Utils.parse_query(URI(link).query)["token"]
     expect(EmailConfirmation.confirm!(token).first).to eq(:confirmed)

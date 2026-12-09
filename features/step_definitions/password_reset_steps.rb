@@ -9,7 +9,7 @@ end
 
 Then("a password reset email should be sent to {string}") do |email|
   @reset_mail = FakeSendgrid.mails.find do |mail|
-    mail.to == email && mail.subject == "Reset your NYU Pay password"
+    mail.to == email && mail.subject == "Reset your Uni Pay password"
   end
   expect(@reset_mail).not_to be_nil
 end

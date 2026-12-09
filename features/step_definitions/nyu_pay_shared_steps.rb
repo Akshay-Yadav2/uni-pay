@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Shared NYU Pay steps (users, login, balances, transfer history, generic page actions).
+# Shared Uni Pay steps (users, login, balances, transfer history, generic page actions).
 # Based on Akshay's shared steps (606508c). Teammates: please reuse these instead of
 # redefining them, otherwise Cucumber raises "Ambiguous match" errors.
 
@@ -31,7 +31,7 @@ end
 
 # ---------- Users and login ----------
 
-Given("the following NYU Pay users exist:") do |table|
+Given("the following Uni Pay users exist:") do |table|
   table.hashes.each do |row|
     user = User.create!(
       name: row["name"],
@@ -44,7 +44,7 @@ Given("the following NYU Pay users exist:") do |table|
   end
 end
 
-Given("I am logged in to NYU Pay as {string}") do |email|
+Given("I am logged in to Uni Pay as {string}") do |email|
   @current_user = nyu_pay_user(email)
   visit login_path
   fill_in "NYU Email", with: email
@@ -55,7 +55,7 @@ end
 
 # ---------- Balances and transfer history ----------
 
-Given("the NYU Pay balance of {string} is {int} credits") do |email, credits|
+Given("the Uni Pay balance of {string} is {int} credits") do |email, credits|
   nyu_pay_user(email).wallet.update!(balance: credits)
 end
 
@@ -67,7 +67,7 @@ Given("{string} has already sent {int} credits yesterday") do |email, credits|
   record_past_transfer(email, credits, at: Time.zone.yesterday.noon)
 end
 
-Then("the NYU Pay balance of {string} should be {int} credits") do |email, credits|
+Then("the Uni Pay balance of {string} should be {int} credits") do |email, credits|
   expect(nyu_pay_user(email).wallet.reload.balance).to eq(credits)
 end
 

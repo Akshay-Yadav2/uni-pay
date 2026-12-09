@@ -5,7 +5,7 @@
 
 ## Overview
 
-NYU Pay serves several NYU campuses and schools (tenants), such as NYU Tandon and NYU Stern.
+Uni Pay serves several NYU campuses and schools (tenants), such as NYU Tandon and NYU Stern.
 Every student and campus event belongs to a tenant. Tenant data isolation makes sure that a
 campus admin only sees the students and wallet balances of their own tenant, and that
 campus events only pay credits to students of the tenant that runs them. University-wide

@@ -60,7 +60,7 @@ RSpec.describe "Small fixes", type: :request do
   end
 
   describe "site icon" do
-    it "serves a favicon and an NYU Pay icon instead of the Rails default" do
+    it "serves a favicon and an Uni Pay icon instead of the Rails default" do
       expect(Rails.public_path.join("favicon.ico")).to exist
       expect(Rails.public_path.join("icon.svg").read).not_to include('fill="red"')
     end

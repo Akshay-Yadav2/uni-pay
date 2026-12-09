@@ -46,7 +46,7 @@ class CardTopUp
       client_reference_id: user.id.to_s,
       metadata: { purpose: PURPOSE, user_id: user.id.to_s, credits: credits.to_s },
       line_items: [
-        { quantity: 1, price_data: { currency: "usd", unit_amount: dollars * 100, product_data: { name: "NYU Pay credits (#{credits})" } } }
+        { quantity: 1, price_data: { currency: "usd", unit_amount: dollars * 100, product_data: { name: "Uni Pay credits (#{credits})" } } }
       ],
       success_url: success_url,
       cancel_url: cancel_url

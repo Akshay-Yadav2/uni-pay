@@ -1,7 +1,7 @@
 Feature: Sign in with Google
   As an NYU student
   I want to use my NYU Google account to log in or sign up
-  So that I do not need a separate NYU Pay password
+  So that I do not need a separate Uni Pay password
 
   Scenario: Student with an account signs in with Google
     Given a registered student exists

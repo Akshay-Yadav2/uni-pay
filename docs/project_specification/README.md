@@ -1,6 +1,6 @@
-# Project Specification: NYU Pay
+# Project Specification: Uni Pay
 
-This directory contains the full project specification for NYU Pay. Each major section is maintained as a separate Markdown file, linked below.
+This directory contains the full project specification for Uni Pay. Each major section is maintained as a separate Markdown file, linked below.
 
 ## Table of Contents
 

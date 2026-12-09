@@ -6,6 +6,6 @@ class RewardRedemptionMailer < ApplicationMailer
     @pass_url = reward_pass_url(token: redemption.pass_token)
     @qr_url = reward_pass_qr_url(token: redemption.pass_token)
 
-    mail(to: @user.email, subject: "You redeemed #{@item.name} on NYU Pay")
+    mail(to: @user.email, subject: "You redeemed #{@item.name} on Uni Pay")
   end
 end

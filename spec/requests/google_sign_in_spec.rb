@@ -25,7 +25,7 @@ RSpec.describe "Sign in with Google", type: :request do
     follow_redirect!
   end
 
-  describe "an existing NYU Pay account" do
+  describe "an existing Uni Pay account" do
     let!(:student) { User.create!(name: "Ana Lopez", email: "al1234@nyu.edu", password: "password123", tenant: tandon) }
 
     it "signs the student in and audit-logs it" do

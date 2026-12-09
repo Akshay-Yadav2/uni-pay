@@ -20,7 +20,7 @@ RSpec.describe "Reward passes", type: :request do
       get reward_pass_path(token: "#{redemption.pass_token}x")
 
       expect(response).to have_http_status(:not_found)
-      expect(response.body).to include("not a valid NYU Pay reward")
+      expect(response.body).to include("not a valid Uni Pay reward")
     end
 
     it "does not accept a redemption's plain id as a code" do
