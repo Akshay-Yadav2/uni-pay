@@ -1,9 +1,9 @@
 // Installable app (PWA): registers the service worker and runs the "Install app" button.
 //
-// Chrome, Edge and Android hand us a beforeinstallprompt event, so the button opens the
-// browser's own install dialog straight away. Safari has no such event, so on iPhone/iPad
-// and on Safari for Mac the button shows the two-tap steps instead. The button stays
-// hidden when the app is already installed or the browser can't install apps.
+// The button shows in every browser unless NYU Pay is already installed. When the browser
+// hands us a beforeinstallprompt event (Chrome, Edge, Android) the button opens the browser's
+// own install dialog. Otherwise (Safari, Firefox, or Chrome on a site it won't offer to
+// install) it shows the steps for that browser's menu.
 (() => {
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
@@ -15,9 +15,18 @@
   if (installed) return
 
   const ua = navigator.userAgent
-  const ios = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
-  const macSafari = !ios && /^((?!chrome|chromium|crios|fxios|edg|android).)*safari/i.test(ua)
-  const manualSteps = ios ? "ios" : (macSafari ? "safari" : null)
+  const android = /android/i.test(ua)
+  // iPads say they are Macs, so a "Mac" with a touch screen is an iPad.
+  const ios = !android && (/iphone|ipad|ipod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1))
+  const browserSteps = () => {
+    if (ios) return "ios"
+    if (android) return "android"
+    if (/firefox|fxios/i.test(ua)) return "firefox"
+    if (/chrome|chromium|crios|edg/i.test(ua)) return "chrome"
+    if (/safari/i.test(ua)) return "safari"
+    return "other"
+  }
+  const manualSteps = browserSteps()
 
   let installPrompt = null
   const all = (selector) => document.querySelectorAll(selector)
@@ -48,16 +57,15 @@
       installPrompt = null // a prompt can only be shown once
       prompt.prompt()
       await prompt.userChoice
-      // Installed or dismissed, this prompt is spent. If the student dismissed it, the
-      // browser fires beforeinstallprompt again when it may ask again, and the button returns.
-      showButtons(false)
-    } else if (manualSteps) {
+      // Installed or dismissed, this prompt is spent. After that the button shows the menu
+      // steps, and the browser fires beforeinstallprompt again when it may ask again.
+    } else {
       openHelp(button)
     }
   }
 
   const start = () => {
-    if (manualSteps) showButtons(true)
+    showButtons(true)
     all("[data-pwa-install]").forEach((button) => button.addEventListener("click", () => install(button)))
     all("[data-pwa-install-close]").forEach((close) => close.addEventListener("click", closeHelp))
     document.addEventListener("keydown", (event) => { if (event.key === "Escape") closeHelp() })
