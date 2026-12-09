@@ -43,6 +43,7 @@
       <div id="dashboard-links" class="shortcuts shortcuts-panel" role="group" aria-label="Shortcuts">
         <%= link_to "Send credits", new_transfer_path, class: "shortcut shortcut-send" %>
         <%= link_to "Add money", new_wallet_top_up_path, class: "shortcut shortcut-add" %>
+        <%= link_to "Pay in store", pay_in_store_path, class: "shortcut shortcut-pay-in-store" %>
         <% if current_user.vip? %>
           <%= link_to "PayDrop", paydrop_path, class: "shortcut shortcut-paydrop" %>
         <% end %>

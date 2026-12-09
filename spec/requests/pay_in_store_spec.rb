@@ -42,7 +42,7 @@ RSpec.describe "Pay in store", type: :request do
 
     token = student.redemption_tokens.last
     expect(response.body).to include(token.code, "20 credits", "Show this to the cashier")
-    expect(response.parsed_body.css("svg.pay-in-store-qr")).to be_present
+    expect(response.parsed_body.css("img.pay-in-store-qr")).to be_present
   end
 
   it "refuses more credits than the student has" do

@@ -36,6 +36,9 @@ tags:
   description: Create campus events and look them up. Organizers and admins create.
 - name: Event check-in
   description: Check in to an event with the token from its QR code.
+- name: Pay in store
+  description: Make a one-time code the student shows at a campus shop's checkout
+    terminal.
 - name: Merchant
   description: Charge a student at a campus merchant and read merchant income metrics.
 - name: Admin
@@ -1724,6 +1727,70 @@ paths:
                   type: string
                   format: password
                   example: password123
+        required: true
+  "/api/v1/pay_in_store_codes":
+    post:
+      summary: Make a one-time code to pay at a campus shop
+      tags:
+      - Pay in store
+      security:
+      - bearerAuth: []
+      - oauth2: []
+      description: Makes an 8-character code worth the given credits, valid for 10
+        minutes and only once. The shop enters it at POST /api/v1/merchant_checkouts.
+        Making a new code cancels the student's older unused one.
+      parameters: []
+      responses:
+        '201':
+          description: code made
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - pay_in_store_code
+                properties:
+                  pay_in_store_code:
+                    type: object
+                    required:
+                    - code
+                    - amount
+                    - expires_at
+                    properties:
+                      code:
+                        type: string
+                        example: K7Q2M9XA
+                      amount:
+                        type: integer
+                        example: 20
+                      expires_at:
+                        type: string
+                        format: date-time
+        '422':
+          description: more credits than the student has, or not a positive whole
+            number
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - amount
+              properties:
+                amount:
+                  type: integer
+                  example: 20
+                  description: Credits to pay
         required: true
   "/api/v1/paydrop_requests":
     post:

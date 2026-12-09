@@ -20,11 +20,11 @@ RSpec.describe TokenCheckout do
     expect(wallet.reload.balance).to eq(150)
   end
 
-  it "fails with a format error for a blank scan" do
+  it "asks for a code on a blank scan" do
     result = scan(nil)
 
     expect(result).not_to be_success
-    expect(result.message).to eq("Invalid QR format.")
+    expect(result.message).to eq("Enter a token code.")
   end
 
   it "fails when no token has that code" do

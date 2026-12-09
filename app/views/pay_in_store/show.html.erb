@@ -1,0 +1,37 @@
+<% content_for :title, "Pay in store" %>
+<% content_for :head do %><%= javascript_include_tag "pay_in_store", defer: true %><% end %>
+
+<section class="focus-card centered pay-in-store">
+  <div class="focus-icon focus-icon-violet icon-qr" aria-hidden="true"></div>
+  <h1>Pay in store</h1>
+
+  <%# While a code is waiting, pay_in_store.js reloads this slot every few seconds, so the
+      student sees "Paid" as soon as the shop enters the code. %>
+  <div id="pay-in-store-slot" aria-live="polite" <%= "data-pay-in-store-waiting" if @token&.active? %>>
+    <% if @token&.active? %>
+      <p>Show this to the cashier to pay <strong><%= pluralize(@token.amount, "credit") %></strong>.</p>
+      <%= image_tag RQRCode::QRCode.new(@token.code).as_png(size: 240, border_modules: 2).to_data_url,
+                    class: "pay-in-store-qr", alt: "QR code for #{@token.code}", width: 240, height: 240 %>
+      <p class="big-code" id="pay-in-store-code"><%= @token.code %></p>
+      <p class="fine">Works once, until <%= @token.expires_at.in_time_zone(current_user.tenant&.time_zone.presence || Time.zone).strftime("%-l:%M %p") %>.</p>
+      <%= button_to "Cancel code", pay_in_store_path, method: :delete, class: "button button-secondary" %>
+    <% else %>
+      <% if @errors.present? %>
+        <p class="alert"><%= @errors.to_sentence %></p>
+      <% elsif @token&.redeemed? %>
+        <p class="notice">Paid <%= pluralize(@token.amount, "credit") %> to <%= @token.merchant.name %>.</p>
+      <% elsif @token&.expired? && @token.status == "unused" %>
+        <p class="alert">Your last code expired. Get a new one when you're at the counter.</p>
+      <% end %>
+
+      <p>Get a one-time code to pay at a campus shop. You have <%= pluralize(current_user.wallet&.balance.to_i, "credit") %>.</p>
+      <%= form_with url: pay_in_store_path, method: :post do |form| %>
+        <div class="amount-field">
+          <%= form.label :amount, "Amount" %>
+          <%= form.number_field :amount, min: 1, step: 1, inputmode: "numeric", value: params[:amount] %>
+        </div>
+        <%= form.submit "Get a code", class: "button-accent" %>
+      <% end %>
+    <% end %>
+  </div>
+</section>

@@ -29,6 +29,9 @@ Live Application: https://nyu-pay.vercel.app · [![CI](https://github.com/NYU-CS
 - Earn credits by scanning event QR codes.
 - Browse marketplace rewards based on membership tier.
 - Redeem rewards using available credits.
+- Pay at a campus shop with Pay in store: get a one-time
+  8-character code and QR code (valid for 10 minutes) and show
+  it to the cashier.
 - Upgrade to NYU Violet VIP using 200 credits or $1.99.
 - Verify high-value transfers through SMS.
 - Receive payment receipts through email.
@@ -41,7 +44,8 @@ Daily transfer limits depend on the membership plan.
 
 - Create and manage campus events.
 - Create marketplace items.
-- Process payments through the merchant checkout terminal.
+- Process payments through the merchant checkout terminal by
+  scanning or typing a student's Pay in store code.
 - View merchant income and performance metrics.
 - Track activities through admin audit logs.
 - Manage transaction disputes and reversals.

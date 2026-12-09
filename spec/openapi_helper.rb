@@ -46,6 +46,7 @@ RSpec.configure do |config|
         { name: "Marketplace", description: "Browse campus rewards by tier, list new items, and redeem them with credits." },
         { name: "Events", description: "Create campus events and look them up. Organizers and admins create." },
         { name: "Event check-in", description: "Check in to an event with the token from its QR code." },
+        { name: "Pay in store", description: "Make a one-time code the student shows at a campus shop's checkout terminal." },
         { name: "Merchant", description: "Charge a student at a campus merchant and read merchant income metrics." },
         { name: "Admin", description: "Campus admin tools: student wallets, users, roles and campus approvals." },
         { name: "SMS verification", description: "Confirm or resend the texted code for a transfer above the campus SMS threshold." },
