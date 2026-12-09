@@ -6,18 +6,42 @@
 // after 5 minutes), and every 5 seconds it reloads the nearby list and the incoming-code
 // panel, so a friend appears, and a code shows up, without anyone reloading the page.
 // Sharing stops while the page is hidden, to save battery, and starts again when it's back.
+//
+// A friend's code pops up over the page. When they type it in, the server starts sending a
+// hidden "Payment received" pop-up; if it is for a code this page was showing, it is shown
+// instead of the code, and a few seconds later the student is taken home.
 (() => {
   const root = document.querySelector("[data-paydrop]")
   if (!root) return
 
   const SEND_EVERY_MS = 15000
   const REFRESH_EVERY_MS = 5000
+  const GO_HOME_AFTER_MS = 4000
   const status = root.querySelector("[data-paydrop-status]")
   const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content
 
   let lastPosition = null
   let watchId = null
   let timers = []
+  let received = false
+  // PayDrops whose code this page has shown, so only those pop up "Payment received".
+  const shownCodes = new Set()
+
+  const rememberShownCode = () => {
+    const popup = document.querySelector("#paydrop-incoming-slot [data-paydrop-request-id]")
+    if (popup) shownCodes.add(popup.dataset.paydropRequestId)
+  }
+
+  const showReceived = (popup) => {
+    received = true
+    stop()
+    document.getElementById("paydrop-incoming-slot").innerHTML = ""
+    const slot = document.getElementById("paydrop-received-slot")
+    slot.replaceChildren(popup)
+    popup.hidden = false
+    popup.querySelector("a")?.focus()
+    setTimeout(() => { window.location.assign(root.dataset.homeUrl) }, GO_HOME_AFTER_MS)
+  }
 
   const say = (text) => { if (status) status.textContent = text }
 
@@ -60,10 +84,17 @@
         }
       }
 
+      const freshReceived = fresh.querySelector("#paydrop-received-slot [data-paydrop-received-id]")
+      if (!received && freshReceived && shownCodes.has(freshReceived.dataset.paydropReceivedId)) {
+        showReceived(document.importNode(freshReceived, true))
+        return
+      }
+
       const incoming = document.getElementById("paydrop-incoming-slot")
       const freshIncoming = fresh.getElementById("paydrop-incoming-slot")
       if (incoming && freshIncoming && incoming.innerHTML !== freshIncoming.innerHTML) {
         incoming.innerHTML = freshIncoming.innerHTML
+        rememberShownCode()
       }
     } catch {
       // Offline for a moment: the next refresh will catch up.
@@ -86,7 +117,7 @@
   }
 
   const start = () => {
-    if (watchId !== null) return
+    if (watchId !== null || received) return
     say("Finding your location...")
     watchId = navigator.geolocation.watchPosition(onPosition, onError, { enableHighAccuracy: true, maximumAge: 10000, timeout: 20000 })
     timers = [ setInterval(sendLocation, SEND_EVERY_MS), setInterval(refresh, REFRESH_EVERY_MS) ]
@@ -98,6 +129,8 @@
     timers.forEach(clearInterval)
     timers = []
   }
+
+  rememberShownCode()
 
   if (!("geolocation" in navigator)) {
     say("This browser can't share your location, so PayDrop can't find people nearby.")

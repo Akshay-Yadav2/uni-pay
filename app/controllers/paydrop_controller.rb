@@ -3,6 +3,7 @@ class PaydropController < ApplicationController
 
   def show
     @incoming = PaydropRequest.incoming_for(current_user)
+    @received = PaydropRequest.recently_received_by(current_user)
     @nearby = PaydropPresence.nearby_for(current_user) if current_user.vip?
     @paydrop_request = PaydropRequest.new
   end
