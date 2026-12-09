@@ -22,7 +22,9 @@
 
   let lastPosition = null
   let watchId = null
-  let timers = []
+  let sendTimer = null
+  let refreshTimer = null
+  const canLocate = "geolocation" in navigator
   let received = false
   // PayDrops whose code this page has shown, so only those pop up "Payment received".
   const shownCodes = new Set()
@@ -110,32 +112,37 @@
   const onError = (error) => {
     if (error.code === error.PERMISSION_DENIED) {
       say("Location is blocked for NYU Pay. Allow location for this site in your browser settings, then reload, so friends nearby can find you.")
-      stop()
+      stopSharing() // keep refreshing: a code, and the payment, can still arrive without location
     } else {
       say("We can't find your location right now. Still trying...")
     }
   }
 
   const start = () => {
-    if (watchId !== null || received) return
+    if (received) return
+    if (refreshTimer === null) refreshTimer = setInterval(refresh, REFRESH_EVERY_MS)
+    if (watchId !== null || !canLocate) return
     say("Finding your location...")
     watchId = navigator.geolocation.watchPosition(onPosition, onError, { enableHighAccuracy: true, maximumAge: 10000, timeout: 20000 })
-    timers = [ setInterval(sendLocation, SEND_EVERY_MS), setInterval(refresh, REFRESH_EVERY_MS) ]
+    sendTimer = setInterval(sendLocation, SEND_EVERY_MS)
+  }
+
+  const stopSharing = () => {
+    if (watchId !== null) navigator.geolocation.clearWatch(watchId)
+    watchId = null
+    clearInterval(sendTimer)
+    sendTimer = null
   }
 
   const stop = () => {
-    if (watchId !== null) navigator.geolocation.clearWatch(watchId)
-    watchId = null
-    timers.forEach(clearInterval)
-    timers = []
+    stopSharing()
+    clearInterval(refreshTimer)
+    refreshTimer = null
   }
 
   rememberShownCode()
 
-  if (!("geolocation" in navigator)) {
-    say("This browser can't share your location, so PayDrop can't find people nearby.")
-    return
-  }
+  if (!canLocate) say("This browser can't share your location, so PayDrop can't find people nearby.")
 
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
