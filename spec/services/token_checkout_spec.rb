@@ -20,11 +20,11 @@ RSpec.describe TokenCheckout do
     expect(wallet.reload.balance).to eq(150)
   end
 
-  it "fails with a format error for a blank scan" do
+  it "asks for a code on a blank scan" do
     result = scan(nil)
 
     expect(result).not_to be_success
-    expect(result.message).to eq("Invalid QR format.")
+    expect(result.message).to eq("Enter a token code.")
   end
 
   it "fails when no token has that code" do
@@ -63,12 +63,53 @@ RSpec.describe TokenCheckout do
       RedemptionToken.create!(user: student, code: "USED456", amount: 50, status: "redeemed")
       RedemptionToken.create!(user: student, code: "BIGSPEND1", amount: 500)
 
-      expect(scan(nil).code).to eq(:invalid_format)
+      expect(scan(nil).code).to eq(:blank)
       expect(scan("bad code!").code).to eq(:invalid_format)
       expect(scan("NOSUCH999").code).to eq(:not_found)
       expect(scan("USED456").code).to eq(:already_redeemed)
       expect(scan("BIGSPEND1").code).to eq(:insufficient_credits)
       expect(scan("NOSUCH999").payment).to be_nil
+    end
+  end
+
+  describe "Pay in store codes" do
+    it "asks for a code when the box is left blank" do
+      result = scan("   ")
+
+      expect(result).not_to be_success
+      expect(result.code).to eq(:blank)
+      expect(result.message).to eq("Enter a token code.")
+    end
+
+    it "accepts a code typed in lower case" do
+      token = RedemptionToken.issue(user: student, amount: 20)
+
+      expect(scan(token.code.downcase)).to be_success
+      expect(wallet.reload.balance).to eq(180)
+    end
+
+    it "refuses an expired code without charging the student" do
+      token = RedemptionToken.issue(user: student, amount: 20)
+
+      travel 11.minutes do
+        result = scan(token.code)
+
+        expect(result.code).to eq(:expired)
+        expect(result.message).to eq("This code has expired. Ask the student for a new one.")
+      end
+      expect(wallet.reload.balance).to eq(200)
+      expect(token.reload.status).to eq("unused")
+    end
+
+    it "refuses a code the student replaced with a newer one" do
+      old = RedemptionToken.issue(user: student, amount: 20)
+      RedemptionToken.issue(user: student, amount: 30)
+
+      result = scan(old.code)
+
+      expect(result.code).to eq(:cancelled)
+      expect(result.message).to eq("This code is no longer valid. Ask the student for a new one.")
+      expect(wallet.reload.balance).to eq(200)
     end
   end
 end

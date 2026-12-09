@@ -111,7 +111,7 @@ RSpec.describe "Merchant checkout terminal", type: :request do
         post merchant_checkout_path, params: { token_code: "" }
 
         expect(response).to have_http_status(:unprocessable_content)
-        expect(response.body).to include("Invalid QR format.")
+        expect(response.body).to include("Enter a token code.")
       end
 
       it "rejects a code made only of special characters" do

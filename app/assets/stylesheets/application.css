@@ -623,6 +623,7 @@ progress.meter::-moz-progress-bar { background: var(--lime); border-radius: 6px;
 .shortcut-add { --shortcut-icon: var(--icon-plus-violet); }
 .shortcut-market { --shortcut-icon: var(--icon-bag-violet); }
 .shortcut-receipts { --shortcut-icon: var(--icon-receipt-violet); }
+.shortcut-pay-in-store { --shortcut-icon: var(--icon-qr); }
 .shortcut-paydrop { --shortcut-icon: var(--icon-drop-violet); }
 .shortcut-event { --shortcut-icon: var(--icon-calendar-violet); }
 
@@ -1048,6 +1049,9 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 /* Big code or token on display (PayDrop code, redemption token) */
 .big-code { display: inline-block; margin: 12px 0; padding: 14px 24px; border-radius: 18px; background: var(--violet-100); color: var(--violet-700); font-family: var(--font-mono); font-size: 32px; font-weight: 700; letter-spacing: 0.12em; }
 .dark-card .big-code { background: rgba(255, 255, 255, 0.1); color: var(--lime); }
+/* Pay in store: the QR code and one-time code the student shows the cashier */
+.pay-in-store-qr { display: block; width: 240px; height: 240px; margin: 16px auto 4px; border-radius: 12px; image-rendering: pixelated; }
+.pay-in-store .button_to { margin-top: 12px; text-align: center; }
 
 /* Plain lists drawn as rows */
 .row-list { list-style: none; margin: 0; padding: 0; }

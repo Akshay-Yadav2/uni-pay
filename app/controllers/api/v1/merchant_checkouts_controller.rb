@@ -5,8 +5,11 @@ module Api
 
       # How each TokenCheckout failure is named for API clients.
       ERROR_CODES = {
+        blank: "invalid_token_format", # kept from before blank codes had their own message
         invalid_format: "invalid_token_format",
         not_found: "token_not_found",
+        expired: "token_expired",
+        cancelled: "token_cancelled",
         already_redeemed: "token_already_redeemed",
         insufficient_credits: "insufficient_credits"
       }.freeze

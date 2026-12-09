@@ -52,6 +52,7 @@ Rails.application.routes.draw do
       resources :metrics, only: [ :index ]
       resources :events, only: [ :create, :show ]
       resources :upcoming_events, only: [ :index ]
+      resources :pay_in_store_codes, only: [ :create ]
     end
   end
 
@@ -170,6 +171,9 @@ Rails.application.routes.draw do
     resource :redemption, only: [ :create ], controller: "marketplace_redemptions"
     resource :image, only: [ :show ], controller: "marketplace_item_images"
   end
+  # Pay in store: a one-time code the student shows at a campus shop's checkout terminal
+  resource :pay_in_store, only: [ :show, :create, :destroy ], controller: "pay_in_store", path: "pay-in-store"
+
   # PayDrop
   resource :paydrop, only: [ :show ], controller: "paydrop" do
     patch "location", action: :update_location
