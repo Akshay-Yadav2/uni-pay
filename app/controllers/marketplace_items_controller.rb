@@ -4,7 +4,9 @@ class MarketplaceItemsController < ApplicationController
   before_action :require_catalog_manager, only: [ :new, :create ]
 
   def index
+    # Pictures are sent by their own route, so the list skips loading their bytes.
     @items = MarketplaceItem
+      .select(MarketplaceItem.column_names - [ "image_data" ])
       .where(tenant: current_user.tenant, listed: true)
       .order(:name)
 
@@ -49,6 +51,6 @@ class MarketplaceItemsController < ApplicationController
   end
 
   def marketplace_item_params
-    params.require(:marketplace_item).permit(:name, :credit_cost, :required_tier, :image_url)
+    params.require(:marketplace_item).permit(:name, :credit_cost, :required_tier, :image)
   end
 end

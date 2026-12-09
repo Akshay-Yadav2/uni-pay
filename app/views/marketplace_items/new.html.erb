@@ -1,4 +1,7 @@
 <% content_for :title, "Create Marketplace Item" %>
+<% content_for :head do %>
+  <%= javascript_include_tag "image_drop", defer: true %>
+<% end %>
 
 <section class="focus-card">
   <div class="focus-icon focus-icon-violet icon-bag" aria-hidden="true"></div>
@@ -33,10 +36,14 @@
           {} %>
     </div>
 
-    <div>
-      <%= form.label :image_url, "Image link (optional)" %>
-      <%= form.url_field :image_url, placeholder: "https://example.com/hoodie.jpg" %>
-      <p class="hint">Paste a link to a picture of the item. Without one, the listing shows a placeholder.</p>
+    <div class="image-drop" data-image-drop>
+      <span class="field-label">Picture (optional)</span>
+      <label class="drop-zone" for="marketplace_item_image">
+        <img class="drop-preview" alt="" hidden data-drop-preview>
+        <span class="drop-text" data-drop-text><strong>Drag a picture here</strong> or click to choose one</span>
+        <span class="hint">PNG, JPG, GIF or WebP, up to 2 MB. Without one, the listing shows a placeholder.</span>
+      </label>
+      <%= form.file_field :image, accept: MarketplaceItem::IMAGE_TYPES.join(","), class: "visually-hidden" %>
     </div>
 
     <div class="form-actions">

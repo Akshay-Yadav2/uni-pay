@@ -62,36 +62,47 @@ RSpec.describe MarketplaceItem, type: :model do
     end
   end
 
-  describe "image_url" do
-    def item_with_image(url)
-      MarketplaceItem.new(tenant: tenant, name: "NYU Hoodie", credit_cost: 100, image_url: url)
+  describe "picture upload" do
+    def item_with_picture(upload)
+      MarketplaceItem.new(tenant: tenant, name: "NYU Hoodie", credit_cost: 100, image: upload)
+    end
+
+    def upload(name, type)
+      Rack::Test::UploadedFile.new(file_fixture(name), type)
     end
 
     it "is optional" do
-      expect(item_with_image(nil)).to be_valid
-    end
-
-    it "accepts an http or https link" do
-      expect(item_with_image("https://example.com/hoodie.jpg")).to be_valid
-      expect(item_with_image("http://example.com/hoodie.png")).to be_valid
-    end
-
-    it "rejects text that is not a web link" do
-      item = item_with_image("hoodie picture")
-
-      expect(item).not_to be_valid
-      expect(item.errors[:image_url]).to include("must be a link starting with http:// or https://")
-    end
-
-    it "rejects javascript links" do
-      expect(item_with_image("javascript:alert(1)")).not_to be_valid
-    end
-
-    it "saves a blank link as no image" do
-      item = item_with_image("   ")
+      item = item_with_picture(nil)
 
       expect(item).to be_valid
-      expect(item.image_url).to be_nil
+      expect(item.image?).to be(false)
+    end
+
+    it "stores an uploaded picture and its type" do
+      item = item_with_picture(upload("hoodie.png", "image/png"))
+
+      expect(item).to be_valid
+      expect(item.image?).to be(true)
+      expect(item.image_content_type).to eq("image/png")
+      expect(item.image_data).to eq(file_fixture("hoodie.png").binread)
+    end
+
+    it "rejects a file that is not a picture, even when it claims to be one" do
+      item = item_with_picture(upload("not_a_picture.txt", "image/png"))
+
+      expect(item).not_to be_valid
+      expect(item.errors[:image]).to include("must be a PNG, JPG, GIF or WebP picture")
+      expect(item.image?).to be(false)
+    end
+
+    it "rejects a picture over 2 MB" do
+      big = file_fixture("hoodie.png").binread + ("0" * 2.megabytes)
+      big_upload = Rack::Test::UploadedFile.new(StringIO.new(big), "image/png", original_filename: "big.png")
+
+      item = item_with_picture(big_upload)
+
+      expect(item).not_to be_valid
+      expect(item.errors[:image]).to include("must be smaller than 2 MB")
     end
   end
 
