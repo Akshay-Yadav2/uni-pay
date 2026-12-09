@@ -147,10 +147,24 @@ class User < ApplicationRecord
     tier == "vip"
   end
 
-  # Pays for VIP from the wallet. Returns true on success, or false (changing nothing) for a VIP
-  # or a student without enough credits.
+  # VIP is a student plan. Event organizers are student club leaders, so they can have it too;
+  # merchants, moderators and admins run the app and never buy it.
+  VIP_ROLES = %w[student organizer].freeze
+  VIP_STUDENTS_ONLY_MESSAGE = "VIP is only for student accounts.".freeze
+
+  def vip_eligible?
+    role.in?(VIP_ROLES)
+  end
+
+  # Whether to show this user the VIP offers (eligible and not VIP yet).
+  def can_go_vip?
+    vip_eligible? && !vip?
+  end
+
+  # Pays for VIP from the wallet. Returns true on success, or false (changing nothing) for a VIP,
+  # a staff account, or a student without enough credits.
   def upgrade_to_vip(ip_address:)
-    return false if vip? || wallet.nil? || wallet.balance < VIP_UPGRADE_COST
+    return false if vip? || !vip_eligible? || wallet.nil? || wallet.balance < VIP_UPGRADE_COST
 
     transaction do
       wallet.lock!
@@ -167,6 +181,8 @@ class User < ApplicationRecord
   # VIP paid by card through Stripe (see VipCardCheckout), so no credits move. Stripe can confirm
   # the same payment twice (the return page and the webhook), so an existing VIP is left as is.
   def upgrade_to_vip_by_card(stripe_session_id:, ip_address:)
+    return false unless vip_eligible?
+
     with_lock do
       next if vip?
 

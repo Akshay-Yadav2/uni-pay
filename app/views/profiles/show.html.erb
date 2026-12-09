@@ -48,11 +48,13 @@
     <section class="list-section">
       <h2>Membership and receipts</h2>
       <ul class="settings-list">
-        <li>
-          <%= link_to membership_path, class: "setting setting-membership" do %>
-            <span>Membership <small class="setting-note"><%= @user.vip? ? @user.plan_name : "Free · Upgrade to VIP" %></small></span>
-          <% end %>
-        </li>
+        <% if @user.vip_eligible? %>
+          <li>
+            <%= link_to membership_path, class: "setting setting-membership" do %>
+              <span>Membership <small class="setting-note"><%= @user.vip? ? @user.plan_name : "Free · Upgrade to VIP" %></small></span>
+            <% end %>
+          </li>
+        <% end %>
         <li><%= link_to "Receipts", receipts_path, class: "setting setting-receipts" %></li>
       </ul>
     </section>

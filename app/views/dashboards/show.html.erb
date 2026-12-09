@@ -55,7 +55,7 @@
         <% end %>
       </div>
 
-      <% unless current_user.vip? %>
+      <% if current_user.can_go_vip? %>
         <%= link_to membership_path, class: "vip-banner" do %>
           <span class="vip-banner-text"><strong>NYU Violet VIP</strong> <span>Send <%= SystemParameter.daily_limit_for("vip") %> a day with no fees</span></span>
           <span class="vip-banner-go">See plans</span>

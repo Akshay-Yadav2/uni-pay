@@ -3145,7 +3145,8 @@ paths:
         schema:
           type: integer
       description: 'Pays 200 credits from the wallet and switches the tier to vip.
-        Only {"user": {"tier": "vip"}} on your own id is accepted.'
+        Only {"user": {"tier": "vip"}} on your own id is accepted. VIP is a student
+        plan: merchants, moderators and admins get 403.'
       responses:
         '200':
           description: upgraded to VIP
@@ -3168,7 +3169,8 @@ paths:
               schema:
                 "$ref": "#/components/schemas/ErrorResponse"
         '403':
-          description: changing another student's tier
+          description: changing another student's tier, or a merchant, moderator or
+            admin account
           content:
             application/json:
               schema:

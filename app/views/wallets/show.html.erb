@@ -22,7 +22,7 @@
     <div class="card-actions action-row">
       <%= link_to "Send credits", new_transfer_path, class: "button button-accent" %>
       <%= link_to "Add money", new_wallet_top_up_path, class: "button button-on-dark" %>
-      <% unless current_user.vip? %>
+      <% if current_user.can_go_vip? %>
         <%= link_to "Go VIP", membership_path, class: "button button-on-dark" %>
       <% end %>
     </div>

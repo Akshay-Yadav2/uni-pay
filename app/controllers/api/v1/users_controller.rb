@@ -11,6 +11,9 @@ module Api
           return render_api_error("Only upgrading to VIP is supported", status: :unprocessable_entity,
                                   code: "validation_failed")
         end
+        unless current_user.vip_eligible?
+          return render_api_error(User::VIP_STUDENTS_ONLY_MESSAGE, status: :forbidden, code: "forbidden")
+        end
         if current_user.vip?
           return render_api_error("You are already NYU Violet VIP", status: :unprocessable_entity, code: "already_vip")
         end
