@@ -11,6 +11,7 @@ class MarketplaceItemsController < ApplicationController
       .order(:name)
 
     @wallet = current_user.wallet
+    @redeemed = just_redeemed
 
     if params[:tier].present? && User::TIERS.include?(params[:tier])
       @items = @items.where(required_tier: [ nil, params[:tier] ])
@@ -35,6 +36,12 @@ class MarketplaceItemsController < ApplicationController
   end
 
   private
+
+  # The reward redeemed on the previous request, for the confirmation popup.
+  def just_redeemed
+    redemption = MarketplaceRedemption.includes(:marketplace_item).find_by_pass_token(flash[:redeemed_reward])
+    redemption if redemption&.user_id == current_user.id
+  end
 
   # Admins and campus merchants list rewards; students only browse.
   def require_catalog_manager

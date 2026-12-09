@@ -1,0 +1,21 @@
+<%# Confirms a reward right after it is redeemed. Works without JavaScript: the
+    dialog starts open, "View QR" is a <details> toggle, and Close is a dialog form. %>
+<dialog class="reward-popup" open aria-labelledby="reward-popup-title">
+  <div class="reward-popup-card">
+    <div class="focus-icon focus-icon-violet icon-bag" aria-hidden="true"></div>
+    <h2 id="reward-popup-title">You have redeemed <%= redemption.marketplace_item.name %></h2>
+    <p><%= pluralize(redemption.credits_spent, "credit") %> were taken from your wallet. We also emailed you the confirmation.</p>
+
+    <details class="reward-qr">
+      <summary class="button">View QR</summary>
+      <%= image_tag reward_pass_qr_path(token: redemption.pass_token),
+                    alt: "QR code for your reward", class: "reward-qr-image",
+                    width: RewardPassesController::QR_SIZE, height: RewardPassesController::QR_SIZE %>
+      <p class="reward-qr-hint">Show this QR code when you collect your reward.</p>
+    </details>
+
+    <form method="dialog">
+      <button type="submit" class="reward-popup-close">Close</button>
+    </form>
+  </div>
+</dialog>
