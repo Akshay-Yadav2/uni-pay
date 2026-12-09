@@ -2,7 +2,8 @@
 <% content_for :head do %><%= javascript_include_tag "paydrop", defer: true %><% end %>
 
 <section class="focus-card wide dark-card paydrop-card centered" data-paydrop
-         data-location-url="<%= location_paydrop_path %>" data-refresh-url="<%= paydrop_path %>">
+         data-location-url="<%= location_paydrop_path %>" data-refresh-url="<%= paydrop_path %>"
+         data-home-url="<%= dashboard_path %>">
   <div class="paydrop-radar" aria-hidden="true"><span class="paydrop-core"></span></div>
   <span class="chip chip-gold">VIP only</span>
   <h1>PayDrop</h1>
@@ -14,11 +15,34 @@
     Both of you need PayDrop open, with location allowed, to find each other.
   </p>
 
+  <%# A friend's PayDrop pops its code up over the page. Once they type it in, paydrop.js swaps
+      in the hidden "Payment received" pop-up from #paydrop-received-slot and then goes home. %>
   <div id="paydrop-incoming-slot" aria-live="polite">
     <% if @incoming %>
-      <div class="paydrop-incoming">
-        <p><%= @incoming.sender.display_name %> wants to send you <%= @incoming.amount %> credits. Show them this code:</p>
-        <p class="big-code" id="paydrop-code"><%= @incoming.code %></p>
+      <div class="paydrop-popup" role="dialog" aria-modal="true" aria-labelledby="paydrop-incoming-title"
+           data-paydrop-request-id="<%= @incoming.id %>">
+        <div class="paydrop-popup-card paydrop-incoming">
+          <span class="chip chip-gold">PayDrop</span>
+          <h2 id="paydrop-incoming-title">Show this code</h2>
+          <p><%= @incoming.sender.display_name %> wants to send you <%= @incoming.amount %> credits. Show them this code:</p>
+          <p class="big-code" id="paydrop-code"><%= @incoming.code %></p>
+          <p class="fine">Keep this open until they type it in.</p>
+        </div>
+      </div>
+    <% end %>
+  </div>
+
+  <div id="paydrop-received-slot">
+    <% if @received %>
+      <div class="paydrop-popup paydrop-received" role="dialog" aria-modal="true" aria-labelledby="paydrop-received-title"
+           data-paydrop-received-id="<%= @received.id %>" hidden>
+        <div class="paydrop-popup-card">
+          <span class="paydrop-check" aria-hidden="true"></span>
+          <h2 id="paydrop-received-title">Payment received</h2>
+          <p>You received <%= @received.amount %> credits from <%= @received.sender.display_name %>.</p>
+          <p class="fine">Taking you home...</p>
+          <%= link_to "Go home now", dashboard_path, class: "button button-accent" %>
+        </div>
       </div>
     <% end %>
   </div>

@@ -25,6 +25,12 @@ class PaydropRequest < ApplicationRecord
     pending.where(recipient: user).order(created_at: :desc).first
   end
 
+  # The PayDrop most recently paid to the user, if it went through in the last 2 minutes,
+  # so their PayDrop page can pop up "Payment received".
+  def self.recently_received_by(user)
+    where(recipient: user, status: "completed", updated_at: EXPIRES_IN.ago..).order(updated_at: :desc).first
+  end
+
   # Returns :completed, :sms_required, :sms_failed, :incorrect, :cancelled, :expired
   # or :insufficient_balance.
   def confirm!(entered_code)

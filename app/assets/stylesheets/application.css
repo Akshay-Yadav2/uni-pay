@@ -1174,7 +1174,38 @@ progress.meter.meter-light::-moz-progress-bar { background: var(--violet-700); }
   box-shadow: 0 0 0 12px rgba(200, 241, 105, 0.25);
 }
 @keyframes paydrop-pulse { from { transform: scale(0.6); opacity: 1; } to { transform: scale(1.15); opacity: 0; } }
-.paydrop-incoming { margin: 8px 0 20px; padding: 18px; border-radius: 18px; background: rgba(255, 255, 255, 0.08); }
+
+/* PayDrop pop-ups: the recipient's code, then "Payment received" */
+.paydrop-popup {
+  position: fixed; inset: 0; z-index: 50;
+  display: flex; align-items: center; justify-content: center; padding: 20px;
+  background: rgba(20, 10, 31, 0.72);
+  animation: paydrop-fade 0.2s ease-out;
+}
+.paydrop-popup[hidden] { display: none; }
+.paydrop-popup-card {
+  width: 100%; max-width: 380px; padding: 28px 24px; border-radius: var(--radius);
+  background: var(--violet-900); color: #ffffff; text-align: center;
+  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.6);
+  animation: paydrop-pop 0.25s ease-out;
+}
+.paydrop-popup-card h2 { color: #ffffff; font-size: 28px; margin: 12px 0 8px; }
+.paydrop-popup-card p { color: rgba(255, 255, 255, 0.8); }
+.paydrop-popup-card .fine { color: var(--violet-300); }
+.paydrop-popup-card .big-code { color: var(--lime); }
+.paydrop-popup-card .button { margin-top: 8px; }
+.paydrop-popup-card .button-accent { color: var(--ink); }
+.paydrop-check {
+  display: block; width: 72px; height: 72px; margin: 0 auto; border-radius: 50%;
+  background: var(--lime); box-shadow: 0 0 0 12px rgba(200, 241, 105, 0.2);
+  position: relative;
+}
+.paydrop-check::after {
+  content: ""; position: absolute; left: 26px; top: 16px; width: 16px; height: 30px;
+  border: solid var(--ink); border-width: 0 5px 5px 0; transform: rotate(45deg);
+}
+@keyframes paydrop-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes paydrop-pop { from { transform: scale(0.92); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
 /* Forms with several buttons, and filter rows */
 .form-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }

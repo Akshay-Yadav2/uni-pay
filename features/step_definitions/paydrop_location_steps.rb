@@ -18,6 +18,9 @@ module PaydropLocationHelpers
     fill_in "NYU Email", with: email
     fill_in "Password", with: DEFAULT_TEST_PASSWORD
     click_button "Log in"
+    # Wait for the redirect to finish before reading the page: reading it mid-navigation
+    # makes Chrome fail with "Node with given id does not belong to the document".
+    expect(page).to have_current_path(dashboard_path, wait: 15)
     expect(page).to have_content("Signed in successfully")
   end
 
@@ -85,4 +88,17 @@ end
 
 Then("{string} should see {string} on their phone") do |email, text|
   using_session(session_for(email)) { expect(page).to have_content(text, wait: 15) }
+end
+
+Then("{string} should be taken to their dashboard") do |email|
+  using_session(session_for(email)) { expect(page).to have_current_path(dashboard_path, wait: 15) }
+end
+
+Given("{string} has started a PayDrop of {int} credits to {string}") do |sender, credits, recipient|
+  PaydropRequest.create!(sender: User.find_by!(email: sender), recipient: User.find_by!(email: recipient), amount: credits)
+end
+
+When("the PayDrop to {string} is confirmed") do |recipient|
+  paydrop = PaydropRequest.incoming_for(User.find_by!(email: recipient))
+  expect(paydrop.confirm!(paydrop.code)).to eq(:completed)
 end
