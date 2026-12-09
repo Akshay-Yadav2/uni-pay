@@ -1187,6 +1187,7 @@ progress.meter.meter-light::-moz-progress-bar { background: var(--violet-700); }
 .paydrop-popup-card .fine { color: var(--violet-300); }
 .paydrop-popup-card .big-code { color: var(--lime); }
 .paydrop-popup-card .button { margin-top: 8px; }
+.paydrop-popup-card .button-accent { color: var(--ink); }
 .paydrop-check {
   display: block; width: 72px; height: 72px; margin: 0 auto; border-radius: 50%;
   background: var(--lime); box-shadow: 0 0 0 12px rgba(200, 241, 105, 0.2);
