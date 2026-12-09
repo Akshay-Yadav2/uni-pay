@@ -5,7 +5,7 @@
 # Users, login, balances and "I press" / "I should see" live in nyu_pay_shared_steps.rb.
 
 def send_credits_search(query)
-  fill_in "Search NYU Pay users", with: query
+  fill_in "Search Uni Pay users", with: query
   click_button "Search"
 end
 

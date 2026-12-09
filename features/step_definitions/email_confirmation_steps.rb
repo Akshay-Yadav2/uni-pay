@@ -1,12 +1,12 @@
 # Steps for the email confirmation scenarios in feature 17
 
 Then('a confirmation email should have been sent to my email address') do
-  mails = FakeSendgrid.mails.select { |m| m.to == @user.email && m.subject == 'Confirm your NYU Pay email address' }
+  mails = FakeSendgrid.mails.select { |m| m.to == @user.email && m.subject == 'Confirm your Uni Pay email address' }
   expect(mails.size).to eq(1)
 end
 
 When('I follow the confirmation link in that email') do
-  mail = FakeSendgrid.mails.reverse.find { |m| m.subject == 'Confirm your NYU Pay email address' }
+  mail = FakeSendgrid.mails.reverse.find { |m| m.subject == 'Confirm your Uni Pay email address' }
   href = Nokogiri::HTML(mail.body).at_css('a')['href']
   visit URI(href).request_uri
 end

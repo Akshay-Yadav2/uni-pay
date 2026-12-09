@@ -3,7 +3,7 @@
 INSTALL_BUTTON = ".auth-install [data-pwa-install]".freeze
 INSTALL_HELP = ".auth-install [data-pwa-install-help]".freeze
 
-When("I open the NYU Pay login page in a browser that won't offer to install apps") do
+When("I open the Uni Pay login page in a browser that won't offer to install apps") do
   # Swallow Chrome's beforeinstallprompt before the page's own script can see it.
   @install_prompt_blocker = page.driver.browser.execute_cdp("Page.addScriptToEvaluateOnNewDocument", source: <<~JS)["identifier"]
     window.addEventListener("beforeinstallprompt", (event) => event.stopImmediatePropagation(), true)
@@ -28,7 +28,7 @@ end
 
 Then("I should see the install steps for Chrome") do
   within(INSTALL_HELP) do
-    expect(page).to have_text("Install NYU Pay")
+    expect(page).to have_text("Install Uni Pay")
     expect(find("[data-pwa-help='chrome']")).to have_text("Install")
   end
 end

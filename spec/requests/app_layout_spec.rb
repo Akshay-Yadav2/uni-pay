@@ -28,10 +28,10 @@ RSpec.describe "App layout", type: :request do
     expect(response).to redirect_to(login_path)
   end
 
-  it "names the app NYU Pay in the tab title" do
+  it "names the app Uni Pay in the tab title" do
     get login_path
 
-    expect(response.body).to include("<title>Log in · NYU Pay</title>")
+    expect(response.body).to include("<title>Log in · Uni Pay</title>")
   end
 
   it "gives a signed-in student tabs for home, wallet, campus and account" do

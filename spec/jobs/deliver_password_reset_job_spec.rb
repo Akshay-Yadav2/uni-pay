@@ -18,7 +18,7 @@ RSpec.describe DeliverPasswordResetJob do
   it "sends a working reset link through the configured email client" do
     described_class.perform_now(user.id)
 
-    expect(sent.first).to include(to: user.email, subject: "Reset your NYU Pay password")
+    expect(sent.first).to include(to: user.email, subject: "Reset your Uni Pay password")
     link = Nokogiri::HTML(sent.first[:body]).at_css("a")["href"]
     token = Rack::Utils.parse_query(URI(link).query)["token"]
     expect(PasswordReset.user_for(token)).to eq(user)

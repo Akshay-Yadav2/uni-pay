@@ -12,7 +12,7 @@ Given("I am signed in to the application") do
     tenant: @creation_tenant
   )
 
-  step("I am logged in to NYU Pay as \"#{@creation_user.email}\"")
+  step("I am logged in to Uni Pay as \"#{@creation_user.email}\"")
 end
 
 Given("I am an authorized marketplace creator") do

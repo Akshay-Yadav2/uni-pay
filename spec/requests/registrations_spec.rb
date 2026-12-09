@@ -18,7 +18,7 @@ RSpec.describe "Student registration", type: :request do
 
       page = response.parsed_body
       expect(page.at_css("title").text).to include("Sign up")
-      expect(page.at_css(".auth-card h1").text).to eq("Sign up for NYU Pay")
+      expect(page.at_css(".auth-card h1").text).to eq("Sign up for Uni Pay")
       expect(page.at_css('input[name="user[email]"][autocomplete="email"]')).to be_present
       expect(page.at_css('input[name="user[password]"][autocomplete="new-password"]')).to be_present
       expect(page.at_css('a[href="/login"]')&.text).to include("Log in")

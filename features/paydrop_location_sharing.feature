@@ -1,11 +1,11 @@
 @javascript
 Feature: PayDrop finds friends nearby by sharing location
-  As an NYU Pay student with PayDrop open
+  As an Uni Pay student with PayDrop open
   I want my phone to share where I am
   So that a VIP friend standing next to me can find me and send me credits
 
   Background:
-    Given the following NYU Pay users exist:
+    Given the following Uni Pay users exist:
       | name         | email          | role    | tier | balance |
       | Akshay Yadav | ay3417@nyu.edu | student | vip  | 200     |
       | Maya Rao     | mr1234@nyu.edu | student | free | 50      |
@@ -22,7 +22,7 @@ Feature: PayDrop finds friends nearby by sharing location
     And "mr1234@nyu.edu" should see "Payment received" on their phone
     And "mr1234@nyu.edu" should see "You received 25 credits from Akshay Yadav" on their phone
     And "mr1234@nyu.edu" should be taken to their dashboard
-    And the NYU Pay balance of "mr1234@nyu.edu" should be 75 credits
+    And the Uni Pay balance of "mr1234@nyu.edu" should be 75 credits
 
   # Sad path
   Scenario: A student across the street is not listed
@@ -42,4 +42,4 @@ Feature: PayDrop finds friends nearby by sharing location
   # Sad path
   Scenario: A student who blocks location is told how to turn it on
     Given "ay3417@nyu.edu" has PayDrop open on their phone with location blocked
-    Then "ay3417@nyu.edu" should see "Location is blocked for NYU Pay" on their phone
+    Then "ay3417@nyu.edu" should see "Location is blocked for Uni Pay" on their phone

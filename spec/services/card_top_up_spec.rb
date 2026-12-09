@@ -54,7 +54,7 @@ RSpec.describe CardTopUp do
                                 success_url: "https://pay.test/success", cancel_url: "https://pay.test/add-money")
       expect(params[:metadata]).to eq(purpose: "credit_top_up", user_id: student.id.to_s, credits: "100")
       expect(params[:line_items]).to eq([
-        { quantity: 1, price_data: { currency: "usd", unit_amount: 1000, product_data: { name: "NYU Pay credits (100)" } } }
+        { quantity: 1, price_data: { currency: "usd", unit_amount: 1000, product_data: { name: "Uni Pay credits (100)" } } }
       ])
     end
 

@@ -20,7 +20,7 @@ RSpec.describe Sendgrid::MailClient do
     Twilio::HttpTransport::Response.new(code: 202, body: "", headers: { "x-message-id" => "msg_abc" })
   end
   let(:client) do
-    described_class.new(api_key: "SG.test", from_email: "receipts@example.com", from_name: "NYU Pay",
+    described_class.new(api_key: "SG.test", from_email: "receipts@example.com", from_name: "Uni Pay",
                         transport: transport)
   end
 
@@ -39,7 +39,7 @@ RSpec.describe Sendgrid::MailClient do
 
     expect(transport.calls.last[:json]).to eq(
       personalizations: [ { to: [ { email: "student@nyu.edu" } ] } ],
-      from: { email: "receipts@example.com", name: "NYU Pay" },
+      from: { email: "receipts@example.com", name: "Uni Pay" },
       subject: "Your receipt",
       content: [ { type: "text/html", value: "<p>Thanks</p>" } ]
     )

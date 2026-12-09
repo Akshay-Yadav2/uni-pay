@@ -22,7 +22,7 @@ RSpec.describe "Send credits", type: :request do
     it "says so when nobody matches" do
       get new_transfer_path, params: { query: "Nobody" }
 
-      expect(response.body).to include("No NYU Pay users match")
+      expect(response.body).to include("No Uni Pay users match")
     end
   end
 

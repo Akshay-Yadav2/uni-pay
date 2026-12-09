@@ -28,7 +28,7 @@ RSpec.describe DeliverRedemptionConfirmationJob do
   it "emails the student at their registered address" do
     described_class.perform_now(redemption.id)
 
-    expect(sent.sole).to include(to: "al1234@nyu.edu", subject: "You redeemed NYU Hoodie on NYU Pay")
+    expect(sent.sole).to include(to: "al1234@nyu.edu", subject: "You redeemed NYU Hoodie on Uni Pay")
   end
 
   it "says what was redeemed and for how many credits" do

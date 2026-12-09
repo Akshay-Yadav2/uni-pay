@@ -4,13 +4,13 @@ Feature: Merchant Vendor Income Metrics
   So that I can track and analyze my business performance
 
   Background:
-    Given the following NYU Pay users exist:
+    Given the following Uni Pay users exist:
       | name          | email         | role     | balance |
       | Maya Student  | maya@nyu.edu  | student  | 500     |
       | Casey Cashier | casey@nyu.edu | merchant | 0       |
-    And the NYU Pay users all belong to the campus "NYU Tandon"
+    And the Uni Pay users all belong to the campus "NYU Tandon"
     And "casey@nyu.edu" is staff at the merchant "Tandon Cafe"
-    And I am logged in to NYU Pay as "casey@nyu.edu"
+    And I am logged in to Uni Pay as "casey@nyu.edu"
 
   Scenario: Merchant views today's total income
     Given "Tandon Cafe" has a completed sale of 30 credits to "maya@nyu.edu" on "today"

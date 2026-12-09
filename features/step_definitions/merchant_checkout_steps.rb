@@ -4,7 +4,7 @@
 # nyu_pay_shared_steps.rb and web_steps.rb. Reuse them instead of redefining them,
 # otherwise Cucumber raises "Ambiguous match" errors.
 
-Given("the NYU Pay users all belong to the campus {string}") do |campus_name|
+Given("the Uni Pay users all belong to the campus {string}") do |campus_name|
   tenant = Tenant.find_or_create_by!(name: campus_name)
   User.update_all(tenant_id: tenant.id)
 end

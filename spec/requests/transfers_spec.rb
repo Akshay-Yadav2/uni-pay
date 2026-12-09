@@ -132,7 +132,7 @@ RSpec.describe "Transfers", type: :request do
       get new_transfer_path, params: { query: "hena@nyu.edu" }
 
       expect(response.body).to include("Hena Patel")
-      expect(response.body).not_to include("No NYU Pay users match")
+      expect(response.body).not_to include("No Uni Pay users match")
     end
 
     it "rejects a transfer beyond the configured daily allowance" do

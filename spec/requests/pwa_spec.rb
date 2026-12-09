@@ -6,9 +6,9 @@ RSpec.describe "Installable app (PWA)", type: :request do
 
     let(:manifest) { response.parsed_body }
 
-    it "describes NYU Pay as a standalone app in NYU violet" do
+    it "describes Uni Pay as a standalone app in NYU violet" do
       expect(response).to have_http_status(:ok)
-      expect(manifest).to include("name" => "NYU Pay", "short_name" => "NYU Pay", "start_url" => "/",
+      expect(manifest).to include("name" => "Uni Pay", "short_name" => "Uni Pay", "start_url" => "/",
                                   "scope" => "/", "display" => "standalone", "theme_color" => "#57068c")
     end
 

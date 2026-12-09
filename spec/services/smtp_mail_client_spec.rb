@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe SmtpMailClient do
   # Mail's :test delivery method collects messages instead of opening an SMTP connection.
   let(:client) do
-    described_class.new(from_address: "nyupay.demo@gmail.com", from_name: "NYU Pay", delivery_method: :test)
+    described_class.new(from_address: "nyupay.demo@gmail.com", from_name: "Uni Pay", delivery_method: :test)
   end
 
   before { Mail::TestMailer.deliveries.clear }
@@ -19,7 +19,7 @@ RSpec.describe SmtpMailClient do
   it "sends from the Gmail account under the app's name" do
     send_receipt
 
-    expect(delivered[:from].formatted).to eq([ "NYU Pay <nyupay.demo@gmail.com>" ])
+    expect(delivered[:from].formatted).to eq([ "Uni Pay <nyupay.demo@gmail.com>" ])
   end
 
   it "addresses the student with the receipt's subject" do
@@ -42,7 +42,7 @@ RSpec.describe SmtpMailClient do
 
   it "uses Gmail's SMTP server with the app password" do
     gmail = described_class.gmail(address: "nyupay.demo@gmail.com", app_password: "abcd efgh ijkl mnop",
-                                  from_name: "NYU Pay")
+                                  from_name: "Uni Pay")
 
     expect(gmail.smtp_settings).to include(
       address: "smtp.gmail.com", port: 587, user_name: "nyupay.demo@gmail.com",
@@ -61,7 +61,7 @@ RSpec.describe SmtpMailClient do
       end
     end
     let(:client) do
-      described_class.new(from_address: "nyupay.demo@gmail.com", from_name: "NYU Pay",
+      described_class.new(from_address: "nyupay.demo@gmail.com", from_name: "Uni Pay",
                           delivery_method: refusing_server)
     end
 

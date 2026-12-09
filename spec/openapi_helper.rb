@@ -25,7 +25,7 @@ RSpec.configure do |config|
     "v1/swagger.yaml" => {
       openapi: "3.0.1",
       info: {
-        title: "NYU Pay API",
+        title: "Uni Pay API",
         version: "v1",
         description: "Versioned JSON API authenticated with Bearer JWTs."
       },

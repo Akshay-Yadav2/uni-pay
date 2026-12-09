@@ -4,10 +4,10 @@ Feature: Tenant creation
   So that each campus can use an isolated PayDrop environment
 
   Scenario: An administrator creates a campus tenant
-    Given the following NYU Pay users exist:
+    Given the following Uni Pay users exist:
       | name       | email          | role  |
       | Ada Admin  | admin@nyu.edu  | admin |
-    And I am logged in to NYU Pay as "admin@nyu.edu"
+    And I am logged in to Uni Pay as "admin@nyu.edu"
     When I follow "Manage Tenants"
     And I follow "New Tenant"
     And I fill in "Campus name" with "NYU Tandon"

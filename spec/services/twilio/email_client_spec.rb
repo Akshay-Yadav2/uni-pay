@@ -19,7 +19,7 @@ RSpec.describe Twilio::EmailClient do
   let(:response) { Twilio::HttpTransport::Response.new(code: 202, body: { operationId: "op_123" }.to_json) }
   let(:client) do
     described_class.new(account_sid: "AC_test", auth_token: "secret",
-                        from_address: "receipts@twilio.email", from_name: "NYU Pay", transport: transport)
+                        from_address: "receipts@twilio.email", from_name: "Uni Pay", transport: transport)
   end
 
   def send_receipt
@@ -38,7 +38,7 @@ RSpec.describe Twilio::EmailClient do
     send_receipt
 
     expect(transport.calls.last[:json]).to eq(
-      from: { address: "receipts@twilio.email", name: "NYU Pay" },
+      from: { address: "receipts@twilio.email", name: "Uni Pay" },
       to: [ { address: "student@nyu.edu" } ],
       content: { subject: "Your receipt", html: "<p>Thanks</p>" }
     )
