@@ -31,6 +31,15 @@ Feature: PayDrop finds friends nearby by sharing location
     Then "ay3417@nyu.edu" should not see "Maya Rao" in their PayDrop nearby list
 
   # Sad path
+  Scenario: A student who blocks location still sees the payment arrive
+    Given "ay3417@nyu.edu" has started a PayDrop of 25 credits to "mr1234@nyu.edu"
+    And "mr1234@nyu.edu" has PayDrop open on their phone with location blocked
+    Then "mr1234@nyu.edu" should see a PayDrop code on their phone without reloading
+    When the PayDrop to "mr1234@nyu.edu" is confirmed
+    Then "mr1234@nyu.edu" should see "Payment received" on their phone
+    And "mr1234@nyu.edu" should be taken to their dashboard
+
+  # Sad path
   Scenario: A student who blocks location is told how to turn it on
     Given "ay3417@nyu.edu" has PayDrop open on their phone with location blocked
     Then "ay3417@nyu.edu" should see "Location is blocked for NYU Pay" on their phone

@@ -90,3 +90,12 @@ end
 Then("{string} should be taken to their dashboard") do |email|
   using_session(session_for(email)) { expect(page).to have_current_path(dashboard_path, wait: 15) }
 end
+
+Given("{string} has started a PayDrop of {int} credits to {string}") do |sender, credits, recipient|
+  PaydropRequest.create!(sender: User.find_by!(email: sender), recipient: User.find_by!(email: recipient), amount: credits)
+end
+
+When("the PayDrop to {string} is confirmed") do |recipient|
+  paydrop = PaydropRequest.incoming_for(User.find_by!(email: recipient))
+  expect(paydrop.confirm!(paydrop.code)).to eq(:completed)
+end
