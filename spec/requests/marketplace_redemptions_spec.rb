@@ -49,7 +49,8 @@ RSpec.describe "Marketplace reward redemptions", type: :request do
         post marketplace_item_redemption_path(marketplace_item)
 
         expect(response).to redirect_to(marketplace_items_path)
-        expect(flash[:notice]).to include("Successfully redeemed NYU Hoodie")
+        follow_redirect!
+        expect(response.body).to include("You have redeemed NYU Hoodie")
         expect(wallet.reload.balance).to eq(400)
         expect(MarketplaceRedemption.count).to eq(1)
       end

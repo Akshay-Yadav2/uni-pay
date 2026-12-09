@@ -14,6 +14,18 @@ Feature: Redeem a marketplace reward
     Then the reward redemption should be confirmed
     And my credit balance should be 40
 
+  @javascript
+  Scenario: See a confirmation popup and view the QR code after redeeming
+    Given my credit balance is 100
+    And an available reward named "Wireless Mouse" costs 60 credits
+    When I redeem the reward "Wireless Mouse"
+    Then I should see a popup saying "You have redeemed Wireless Mouse"
+    And the QR code should be hidden
+    When I click "View QR" in the popup
+    Then I should see the QR code for my reward
+    When I click "Close" in the popup
+    Then the popup should be closed
+
   Scenario: Get a confirmation email with a QR code after redeeming
     Given my credit balance is 100
     And an available reward named "Wireless Mouse" costs 60 credits
