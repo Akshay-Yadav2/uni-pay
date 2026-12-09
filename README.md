@@ -251,6 +251,23 @@ For production, use:
 https://nyu-pay.vercel.app/auth/google_oauth2/callback
 ```
 
+The keys come from the **NYU Pay** project in Google Cloud
+(project ID `nyu-pay-517200`, owned by Vansh). Its web client,
+**NYU Pay web**, already allows both callback URLs above.
+
+- In production, set the two keys as environment variables
+  in Vercel, then redeploy. Never commit them to the repo.
+- The app is in Google's **Testing** mode. Only accounts on
+  its test-user list can sign in with Google. The eight team
+  members' NYU accounts are on the list.
+- To let someone else sign in with Google, such as the
+  professor or a TA, ask Vansh to add their NYU email under
+  Google Auth Platform > Audience > Test users. The list
+  holds up to 100 accounts.
+- Opening Google sign-in to every NYU student requires
+  publishing the app. Google only allows that once the app
+  has a public privacy policy page.
+
 ### Stripe
 
 - `STRIPE_SECRET_KEY` enables card payments for VIP upgrades.
