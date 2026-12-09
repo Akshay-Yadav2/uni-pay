@@ -9,7 +9,7 @@ class ReceiptsController < ApplicationController
   end
 
   def index
-    @transactions = current_user.transactions.includes(:merchant, :receipts).order(created_at: :desc)
+    @payments = PaymentHistory.new(current_user).items
   end
 
   def create

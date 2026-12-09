@@ -5,6 +5,7 @@
     <div class="focus-icon focus-icon-violet icon-bag" aria-hidden="true"></div>
     <h2 id="reward-popup-title">You have redeemed <%= redemption.marketplace_item.name %></h2>
     <p><%= pluralize(redemption.credits_spent, "credit") %> were taken from your wallet. We also emailed you the confirmation.</p>
+    <p class="reward-popup-balance">Your balance is now <strong><%= pluralize(redemption.user.wallet.balance, "credit") %></strong>.</p>
 
     <details class="reward-qr">
       <summary class="button">View QR</summary>
@@ -13,6 +14,8 @@
                     width: RewardPassesController::QR_SIZE, height: RewardPassesController::QR_SIZE %>
       <p class="reward-qr-hint">Show this QR code when you collect your reward.</p>
     </details>
+
+    <p class="reward-popup-receipts">Find this QR any time in <%= link_to "Receipts", receipts_path %>.</p>
 
     <form method="dialog">
       <button type="submit" class="reward-popup-close">Close</button>

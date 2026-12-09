@@ -48,7 +48,7 @@ RSpec.describe "Receipts for every payment", type: :request do
     student.update!(tier: "free")
     wallet.ledger_entries.create!(amount: -200, description: "VIP upgrade", entry_type: "vip_upgrade")
     AuditLog.create!(user: student, event: "user.tier_change", record_type: "User", record_id: student.id,
-                     audited_changes: { "tier" => %w[free vip], "paid_with" => "card", "stripe_session" => "cs_vip" })
+                     audited_changes: { "tier" => %w[free vip], "paid_with" => "card", "stripe_session" => "cs_vip" }, ip_address: "127.0.0.1")
 
     get receipts_path
 

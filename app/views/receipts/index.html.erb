@@ -15,37 +15,49 @@
 <% end %>
 
 <section class="table-card">
-  <% if @transactions.none? %>
-    <p class="empty">No transactions yet.</p>
-  <% end %>
-
-  <% if @transactions.any? %>
+  <% if @payments.none? %>
+    <p class="empty">No payments yet.</p>
+  <% else %>
     <table class="receipts-table">
       <thead>
         <tr>
           <th>Receipt</th>
-          <th>Merchant</th>
+          <th>For</th>
           <th class="num">Amount</th>
           <th>Status</th>
           <th><span class="visually-hidden">Actions</span></th>
         </tr>
       </thead>
       <tbody>
-        <% @transactions.each do |transaction| %>
-          <tr>
-            <td class="mono"><%= transaction.reference %></td>
-            <td><strong><%= transaction.merchant.name %></strong></td>
-            <td class="num"><%= transaction.amount %> credits</td>
+        <% @payments.each do |payment| %>
+          <tr class="receipt-<%= payment.kind.to_s.dasherize %>">
             <td>
-              <% if transaction.receipt_failed? %>
+              <% if payment.kind == :shop %>
+                <span class="mono"><%= payment.record.reference %></span>
+              <% end %>
+              <span class="receipt-kind"><%= payment.detail %></span>
+              <span class="receipt-date"><%= payment.at.in_time_zone(current_user.tenant&.time_zone.presence || "UTC").strftime("%b %-d, %Y") %></span>
+            </td>
+            <td><strong><%= payment.title %></strong></td>
+            <td class="num"><%= payment.amount %></td>
+            <td>
+              <% if payment.kind != :shop %>
+                <span class="status status-muted"><%= payment.status %></span>
+              <% elsif payment.record.receipt_failed? %>
                 <span class="receipt-failed status status-bad">Receipt not sent</span>
-              <% elsif transaction.receipt_sent? %>
-                <span class="receipt-delivery status"><%= transaction.latest_receipt.delivery_label(transaction.tenant&.time_zone || "UTC") %></span>
+              <% elsif payment.record.receipt_sent? %>
+                <span class="receipt-delivery status"><%= payment.record.latest_receipt.delivery_label(payment.record.tenant&.time_zone || "UTC") %></span>
               <% else %>
                 <span class="status status-muted">Not emailed yet</span>
               <% end %>
             </td>
-            <td class="num"><%= button_to "Email receipt", transaction_receipts_path(transaction), method: :post, class: "button-secondary" %></td>
+            <td class="num">
+              <% if payment.kind == :shop %>
+                <%= button_to "Email receipt", transaction_receipts_path(payment.record), method: :post, class: "button-secondary" %>
+              <% elsif payment.kind == :reward %>
+                <%= render "shared/reward_qr", redemption: payment.record %>
+              <% end %>
+            </td>
           </tr>
         <% end %>
       </tbody>

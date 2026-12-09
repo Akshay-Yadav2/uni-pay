@@ -12,6 +12,8 @@ class MarketplaceItemsController < ApplicationController
 
     @wallet = current_user.wallet
     @redeemed = just_redeemed
+    # Rewards this student already redeemed (once each): their cards show the QR instead.
+    @redemptions = current_user.marketplace_redemptions.includes(:marketplace_item).index_by(&:marketplace_item_id)
 
     if params[:tier].present? && User::TIERS.include?(params[:tier])
       @items = @items.where(required_tier: [ nil, params[:tier] ])
