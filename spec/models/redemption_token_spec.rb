@@ -134,4 +134,60 @@ RSpec.describe RedemptionToken, type: :model do
       expect(RedemptionToken.for_tenant(tenant)).to contain_exactly(local_token)
     end
   end
+
+  # Pay in store: a student makes a short one-time code to show at a campus shop.
+  describe ".issue" do
+    let!(:wallet) { Wallet.create!(user: student, balance: 100) }
+
+    it "makes an 8-character code that is easy to read out, valid for 10 minutes" do
+      freeze_time do
+        token = RedemptionToken.issue(user: student, amount: 20)
+
+        expect(token).to be_persisted
+        expect(token.code).to match(/\A[A-HJ-NP-Z2-9]{8}\z/)
+        expect(token.expires_at).to eq(10.minutes.from_now)
+        expect(token).to be_active
+      end
+    end
+
+    it "cancels the student's older unused code" do
+      old = RedemptionToken.issue(user: student, amount: 20)
+      RedemptionToken.issue(user: student, amount: 30)
+
+      expect(old.reload.status).to eq("cancelled")
+      expect(old).not_to be_active
+    end
+
+    it "refuses an amount the student cannot cover, and keeps the older code" do
+      old = RedemptionToken.issue(user: student, amount: 20)
+      token = RedemptionToken.issue(user: student, amount: 150)
+
+      expect(token).not_to be_persisted
+      expect(token.errors.full_messages).to include("You only have 100 credits")
+      expect(old.reload).to be_active
+    end
+
+    it "refuses an amount that is not a positive whole number" do
+      expect(RedemptionToken.issue(user: student, amount: 0)).not_to be_persisted
+      expect(RedemptionToken.issue(user: student, amount: "abc")).not_to be_persisted
+    end
+  end
+
+  describe "#expired?" do
+    it "is true once the code is past its 10 minutes, and never for codes without an expiry" do
+      token = build_token(expires_at: 1.minute.ago).tap(&:save!)
+
+      expect(token).to be_expired
+      expect(token).not_to be_active
+      expect(build_token(expires_at: nil)).not_to be_expired
+    end
+  end
+
+  describe ".find_by_code" do
+    it "ignores upper and lower case, since staff may type the code" do
+      token = build_token(code: "K7Q2M9XA").tap(&:save!)
+
+      expect(RedemptionToken.find_by_code("k7q2m9xa")).to eq(token)
+    end
+  end
 end
