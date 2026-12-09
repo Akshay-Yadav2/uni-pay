@@ -101,6 +101,22 @@ RSpec.describe "Staff accounts and credits", type: :request do
     end
   end
 
+  describe "moderators through the API" do
+    let(:moderator) { make_user("moderator", "mod@nyu.edu", balance: 100) }
+    let(:headers) { { "Authorization" => "Bearer #{ApiAccessToken.issue(user: moderator)}" } }
+
+    it "cannot send credits or make a Pay in store code" do
+      post "/api/v1/transfers", params: { recipient_id: student.id, amount: 5 }, headers: headers
+      expect(response).to have_http_status(:forbidden)
+
+      post "/api/v1/pay_in_store_codes", params: { amount: 5 }, headers: headers
+      expect(response).to have_http_status(:forbidden)
+
+      expect(moderator.wallet.reload.balance).to eq(100)
+      expect(student.wallet.reload.balance).to eq(10)
+    end
+  end
+
   describe "admins" do
     let(:admin) { make_user("admin", "admin@nyu.edu") }
 
