@@ -1,0 +1,12 @@
+<% content_for :title, "Reward pass" %>
+
+<section class="focus-card centered">
+  <div class="focus-icon focus-icon-violet icon-bag" aria-hidden="true"></div>
+  <h1>Valid reward</h1>
+  <p><strong><%= @redemption.marketplace_item.name %></strong></p>
+  <p>Redeemed by <%= @redemption.user.display_name %></p>
+  <p>
+    <%= pluralize(@redemption.credits_spent, "credit") %> on
+    <%= l(@redemption.created_at.in_time_zone("Eastern Time (US & Canada)"), format: :long) %>
+  </p>
+</section>

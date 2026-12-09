@@ -97,3 +97,36 @@ Then("the reward should not be redeemed twice") do
 
   expect(@redemption_user.wallet.reload.balance).to eq(40)
 end
+
+def redemption_confirmation_email
+  FakeSendgrid.mails.reverse.find { |mail| mail.subject.start_with?("You redeemed") }
+end
+
+Then("a redemption confirmation email for {string} should be sent to my email address") do |name|
+  mails = FakeSendgrid.mails.select { |mail| mail.subject == "You redeemed #{name} on NYU Pay" }
+  expect(mails.size).to eq(1)
+  expect(mails.first.to).to eq(@redemption_user.email)
+end
+
+Then("that email should show a QR code for my reward") do
+  html = Nokogiri::HTML(redemption_confirmation_email.body)
+  qr_src = html.at_css("img[alt='QR code for your reward']")["src"]
+  pass_href = html.css("a").find { |a| a.text.include?("Open your reward pass") }["href"]
+
+  # The QR image is drawn from the same reward pass that the link opens.
+  expect(qr_src).to eq("#{pass_href}/qr")
+  visit URI(qr_src).request_uri
+  expect(page.response_headers["Content-Type"]).to start_with("image/png")
+end
+
+When("I open the reward pass link in that email") do
+  html = Nokogiri::HTML(redemption_confirmation_email.body)
+  pass_href = html.css("a").find { |a| a.text.include?("Open your reward pass") }["href"]
+  visit URI(pass_href).request_uri
+end
+
+Then("I should see a valid reward pass for {string}") do |name|
+  expect(page).to have_content("Valid reward")
+  expect(page).to have_content(name)
+  expect(page).to have_content(@redemption_user.name)
+end

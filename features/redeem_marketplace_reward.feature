@@ -14,6 +14,15 @@ Feature: Redeem a marketplace reward
     Then the reward redemption should be confirmed
     And my credit balance should be 40
 
+  Scenario: Get a confirmation email with a QR code after redeeming
+    Given my credit balance is 100
+    And an available reward named "Wireless Mouse" costs 60 credits
+    When I redeem the reward "Wireless Mouse"
+    Then a redemption confirmation email for "Wireless Mouse" should be sent to my email address
+    And that email should show a QR code for my reward
+    When I open the reward pass link in that email
+    Then I should see a valid reward pass for "Wireless Mouse"
+
   Scenario: Reject redemption when the user has insufficient credits
     Given my credit balance is 20
     And an available reward named "Wireless Mouse" costs 60 credits

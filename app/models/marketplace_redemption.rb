@@ -47,8 +47,30 @@ class MarketplaceRedemption < ApplicationRecord
       wallet.update!(balance: wallet.balance - credits)
     end
 
-    find_by!(user: user, marketplace_item: marketplace_item)
+    redemption = find_by!(user: user, marketplace_item: marketplace_item)
+    DeliverRedemptionConfirmationJob.perform_later(redemption.id)
+    redemption
   rescue ActiveRecord::RecordNotUnique
     raise AlreadyRedeemed
+  end
+
+  # The code in the QR of the confirmation email. It is signed, so it cannot be
+  # guessed from an id or altered, and it never expires: a pass stays valid.
+  def pass_token
+    self.class.pass_verifier.generate(id, purpose: :reward_pass)
+  end
+
+  def self.find_by_pass_token(token)
+    return if token.blank?
+
+    id = pass_verifier.verified(token.to_s, purpose: :reward_pass)
+    find_by(id: id) if id
+  end
+
+  def self.pass_verifier
+    @pass_verifier ||= ActiveSupport::MessageVerifier.new(
+      Rails.application.key_generator.generate_key("marketplace_redemption/pass"),
+      digest: "SHA256", url_safe: true
+    )
   end
 end
