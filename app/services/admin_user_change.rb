@@ -21,7 +21,7 @@ class AdminUserChange
     @error = problem
     return false if @error
 
-    @before = { "role" => user.role, "tier" => user.tier, "merchant_id" => user.merchant_id }
+    @before = { "role" => user.role, "tier" => user.tier, "merchant_id" => user.merchant_id, "shop" => user.merchant&.name }
     User.transaction do
       user.update!(role: new_role, tier: new_tier, merchant: new_merchant)
       log_changes
@@ -56,13 +56,19 @@ class AdminUserChange
     return ADMIN_LOCKED if user.admin? || @role == "admin"
     return "Role is not a permitted role" if @role && !PERMITTED_ROLES.include?(@role)
     return "Plan must be Free or VIP" if @tier && !User::TIERS.include?(@tier)
-    return User::VIP_STUDENTS_ONLY_MESSAGE if @tier == "vip" && !new_role.in?(User::VIP_ROLES)
+    return User::VIP_STUDENTS_ONLY_MESSAGE if turning_vip_on_for_staff?
 
     "Pick a shop on this campus." if @merchant_id && new_role == "merchant" && chosen_shop.nil?
   end
 
   def new_role
     @role || user.role
+  end
+
+  # Asking for VIP is only refused when it would make a staff account VIP. A VIP who is being made
+  # staff arrives with "vip" still picked on the Edit page; they simply move to Free (see new_tier).
+  def turning_vip_on_for_staff?
+    @tier == "vip" && !user.vip? && !new_role.in?(User::VIP_ROLES)
   end
 
   # Staff never keep VIP, so becoming staff moves the person to the Free plan.
@@ -89,10 +95,15 @@ class AdminUserChange
                        record_type: "User", record_id: user.id,
                        audited_changes: { "role" => [ @before["role"], user.role ] })
     end
-    return unless tier_changed?
+    if tier_changed?
+      AuditLog.create!(user: @admin, event: "user.tier_change", ip_address: @ip_address,
+                       record_type: "User", record_id: user.id,
+                       audited_changes: { "tier" => [ @before["tier"], user.tier ], "changed_by" => "admin" })
+    end
+    return unless shop_changed?
 
-    AuditLog.create!(user: @admin, event: "user.tier_change", ip_address: @ip_address,
+    AuditLog.create!(user: @admin, event: "user.shop_changed", ip_address: @ip_address,
                      record_type: "User", record_id: user.id,
-                     audited_changes: { "tier" => [ @before["tier"], user.tier ], "changed_by" => "admin" })
+                     audited_changes: { "shop" => [ @before["shop"], user.merchant&.name ] })
   end
 end
