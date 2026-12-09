@@ -21,15 +21,19 @@ RSpec.describe "Marketplace items", type: :request do
     }
   end
 
-  def create_item(tenant:, name:, cost:, tier: nil, listed: true, image_url: nil)
+  def create_item(tenant:, name:, cost:, tier: nil, listed: true, image: nil)
     MarketplaceItem.create!(
       tenant: tenant,
       name: name,
       credit_cost: cost,
       required_tier: tier,
       listed: listed,
-      image_url: image_url
+      image: image
     )
+  end
+
+  def picture_upload
+    fixture_file_upload("hoodie.png", "image/png")
   end
 
   describe "GET /marketplace_items" do
@@ -62,16 +66,16 @@ RSpec.describe "Marketplace items", type: :request do
         expect(response.body).to include("100 credits")
       end
 
-      it "shows the listing image when the item has one" do
-        create_item(tenant: tenant, name: "NYU Hoodie", cost: 100, image_url: "https://example.com/hoodie.jpg")
+      it "shows the uploaded picture when the item has one" do
+        item = create_item(tenant: tenant, name: "NYU Hoodie", cost: 100, image: picture_upload)
 
         get marketplace_items_path
 
-        expect(response.body).to include('src="https://example.com/hoodie.jpg"')
+        expect(response.body).to include(marketplace_item_image_path(item))
         expect(response.body).to include('alt="NYU Hoodie"')
       end
 
-      it "shows a placeholder when the item has no image" do
+      it "shows a placeholder when the item has no picture" do
         create_item(tenant: tenant, name: "Coffee voucher", cost: 15)
 
         get marketplace_items_path
@@ -271,25 +275,35 @@ RSpec.describe "Marketplace items", type: :request do
         expect(flash[:notice]).to include("created")
       end
 
-      it "saves an image link with the item" do
+      it "shows a drag-and-drop box for the picture on the form" do
+        get new_marketplace_item_path
+
+        expect(response.body).to include("Drag a picture here")
+        expect(response.body).to include('name="marketplace_item[image]"')
+        expect(response.body).to include('enctype="multipart/form-data"')
+      end
+
+      it "saves an uploaded picture with the item" do
         params = valid_params.deep_dup
-        params[:marketplace_item][:image_url] = "https://example.com/hoodie.jpg"
+        params[:marketplace_item][:image] = picture_upload
 
         post marketplace_items_path, params: params
 
-        expect(MarketplaceItem.last.image_url).to eq("https://example.com/hoodie.jpg")
+        item = MarketplaceItem.last
+        expect(item.image?).to be(true)
+        expect(item.image_content_type).to eq("image/png")
       end
 
-      it "does not create an item with an image that is not a link" do
+      it "does not create an item when the upload is not a picture" do
         params = valid_params.deep_dup
-        params[:marketplace_item][:image_url] = "hoodie picture"
+        params[:marketplace_item][:image] = fixture_file_upload("not_a_picture.txt", "text/plain")
 
         expect {
           post marketplace_items_path, params: params
         }.not_to change(MarketplaceItem, :count)
 
         expect(response).to have_http_status(:unprocessable_entity)
-        expect(response.body).to include("Image link must be a link starting with http:// or https://")
+        expect(response.body).to include("Picture must be a PNG, JPG, GIF or WebP picture")
       end
 
       it "does not create an item with a missing name" do
@@ -334,6 +348,44 @@ RSpec.describe "Marketplace items", type: :request do
         expect(response).to redirect_to(root_path)
         expect(flash[:alert]).to include("not authorized")
       end
+    end
+  end
+
+  describe "GET /marketplace_items/:id/image" do
+    let(:item) { create_item(tenant: tenant, name: "NYU Hoodie", cost: 100, image: picture_upload) }
+
+    it "sends the picture to a signed-in member of the same campus" do
+      sign_in(user)
+
+      get marketplace_item_image_path(item)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.media_type).to eq("image/png")
+      expect(response.body.b).to eq(file_fixture("hoodie.png").binread)
+    end
+
+    it "hides another campus's picture" do
+      stern_item = create_item(tenant: other_tenant, name: "Stern Mug", cost: 30, image: picture_upload)
+      sign_in(user)
+
+      get marketplace_item_image_path(stern_item)
+
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it "returns not found for an item without a picture" do
+      plain = create_item(tenant: tenant, name: "Coffee voucher", cost: 15)
+      sign_in(user)
+
+      get marketplace_item_image_path(plain)
+
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it "asks visitors to sign in" do
+      get marketplace_item_image_path(item)
+
+      expect(response).to redirect_to(login_path)
     end
   end
 end
