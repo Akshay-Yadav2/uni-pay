@@ -17,6 +17,7 @@ class Transfer < ApplicationRecord
   validates :status, inclusion: { in: STATUSES }
   validates :reference, uniqueness: true, allow_nil: true
   validate :recipient_differs_from_sender
+  validate :unlimited_credits_go_to_students
 
   # Statuses that use up the sender's daily allowance. Pending SMS transfers count
   # too, so several of them can't be started and then confirmed past the limit.
@@ -54,17 +55,9 @@ class Transfer < ApplicationRecord
       sender_wallet = wallet_for(sender)
       recipient_wallet = wallet_for(recipient)
 
-      sender_wallet.lock!
-      sender_wallet.ledger_entries.create!(
-        amount: -amount,
-        description: "Transfer to #{recipient.display_name}",
-        entry_type: "transfer_out"
-      )
-      if fee.positive?
-        sender_wallet.ledger_entries.create!(amount: -fee, description: "Platform fee", entry_type: "platform_fee")
-      end
-      # An admin's credits are unlimited: the send is recorded, but nothing comes off a balance.
-      sender_wallet.update!(balance: sender_wallet.balance - amount - fee) unless sender.unlimited_credits?
+      # An admin's credits are unlimited: nothing comes out of their wallet, so nothing goes in its
+      # ledger either (the transfer itself and the audit log record the send).
+      debit_sender(sender_wallet) unless sender.unlimited_credits?
 
       recipient_wallet.ledger_entries.create!(
         amount: amount,
@@ -120,8 +113,28 @@ class Transfer < ApplicationRecord
     self.fee = channel == "standard" && sender && !sender.vip? && !sender.unlimited_credits? ? (amount.to_i * PLATFORM_FEE_PERCENT / 100.0).ceil : 0
   end
 
+  def debit_sender(sender_wallet)
+    sender_wallet.lock!
+    sender_wallet.ledger_entries.create!(
+      amount: -amount,
+      description: "Transfer to #{recipient.display_name}",
+      entry_type: "transfer_out"
+    )
+    if fee.positive?
+      sender_wallet.ledger_entries.create!(amount: -fee, description: "Platform fee", entry_type: "platform_fee")
+    end
+    sender_wallet.update!(balance: sender_wallet.balance - amount - fee)
+  end
+
   def wallet_for(user)
     user.wallet || user.create_wallet!(balance: 0)
+  end
+
+  # Unlimited credits are for students only, so admins can't mint credits for staff or themselves.
+  def unlimited_credits_go_to_students
+    return unless sender&.unlimited_credits? && recipient && recipient.role != "student"
+
+    errors.add(:base, "Admins can only send credits to students.")
   end
 
   def recipient_differs_from_sender
