@@ -1,6 +1,8 @@
 class ApplicationController < ActionController::Base
   # Only allow modern browsers supporting webp images, web push, badges, import maps, CSS nesting, and CSS :has.
-  allow_browser versions: :modern
+  # Images that emails load are left out: mail providers fetch them through
+  # proxies that name themselves as old browsers.
+  allow_browser versions: :modern, unless: :email_image_request?
 
   # Changes to the importmap will invalidate the etag for HTML responses
   stale_when_importmap_changes
@@ -10,6 +12,10 @@ class ApplicationController < ActionController::Base
   before_action { Current.ip_address = request.remote_ip }
 
   private
+
+  def email_image_request?
+    false
+  end
 
   def current_user
     @current_user ||= User.active.find_by(id: session[:user_id]) if session[:user_id]

@@ -16,6 +16,11 @@ class RewardPassesController < ApplicationController
 
   private
 
+  # Gmail shows the QR in the redemption email by fetching it through its image proxy.
+  def email_image_request?
+    action_name == "qr"
+  end
+
   def load_redemption
     @redemption = MarketplaceRedemption.includes(:user, :marketplace_item).find_by_pass_token(params[:token])
     return if @redemption

@@ -41,6 +41,23 @@ RSpec.describe "Reward passes", type: :request do
       expect(response.body.b).to eq(expected.b)
     end
 
+    # Gmail fetches email images through its own proxy, which names itself as an
+    # old Firefox. Turning it away left the QR code blank in students' inboxes.
+    it "serves the QR code to Gmail's image proxy, so it shows in the email" do
+      get reward_pass_qr_path(token: redemption.pass_token),
+          headers: { "User-Agent" => "Mozilla/5.0 (Windows NT 5.1; rv:11.0) Gecko Firefox/11.0 (via ggpht.com GoogleImageProxy)" }
+
+      expect(response).to have_http_status(:ok)
+      expect(response.media_type).to eq("image/png")
+    end
+
+    it "still asks an old browser to upgrade before showing the pass page" do
+      get reward_pass_path(token: redemption.pass_token),
+          headers: { "User-Agent" => "Mozilla/5.0 (Windows NT 5.1; rv:11.0) Gecko Firefox/11.0" }
+
+      expect(response).to have_http_status(:not_acceptable)
+    end
+
     it "draws nothing for an invalid code" do
       get reward_pass_qr_path(token: "nope")
 
