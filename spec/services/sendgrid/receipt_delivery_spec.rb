@@ -48,6 +48,31 @@ RSpec.describe Sendgrid::ReceiptDelivery do
       expect(client.sent.last[:body]).to include("Tandon Cafe")
       expect(client.sent.last[:body]).to include(transaction.reference)
     end
+
+    it "lays out a full receipt, one line per detail, so the email itself is the receipt" do
+      transaction.update!(created_at: Time.utc(2026, 12, 9, 3, 46))
+      described_class.new(receipt).call
+
+      html = Nokogiri::HTML(client.sent.last[:body])
+      lines = html.css("table tr").to_h { |row| row.css("th, td").map { |cell| cell.text.squish } }
+      expect(lines).to include(
+        "Receipt number" => transaction.reference,
+        "Date" => "December 8, 2026 at 10:46 PM EST",
+        "Paid to" => "Tandon Cafe",
+        "Campus" => "NYU Tandon",
+        "Type" => "Redemption",
+        "Status" => "Completed",
+        "Student" => "Riyansh Sachdev (rs10248@nyu.edu)",
+        "Total" => "50 credits"
+      )
+    end
+
+    it "links to the student's receipts page in the app" do
+      described_class.new(receipt).call
+
+      link = Nokogiri::HTML(client.sent.last[:body]).at_css("a[href$='/receipts']")
+      expect(link&.text).to eq("See all your receipts")
+    end
   end
 
   describe "when SendGrid rejects the mail" do
