@@ -1,0 +1,29 @@
+# Free deploy on Render (web) + Neon (Postgres). Render's free Postgres is deleted after 30 days,
+# so the database lives on Neon's free plan instead. Paste Neon's connection string into
+# DATABASE_URL when Render asks for it.
+services:
+  - type: web
+    name: uni-pay
+    runtime: ruby
+    plan: free
+    region: virginia
+    buildCommand: bundle install && bin/rails assets:precompile && bin/rails db:migrate && bin/rails db:seed
+    startCommand: bundle exec puma -C config/puma.rb
+    healthCheckPath: /up
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: SECRET_KEY_BASE
+        generateValue: true
+      - key: RAILS_ENV
+        value: production
+      - key: BUNDLE_WITHOUT
+        value: development:test
+      - key: WEB_CONCURRENCY
+        value: "0"
+      - key: SEED_DEMO_DATA
+        value: "true"
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
