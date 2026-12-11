@@ -24,7 +24,7 @@ gem "rswag-ui", "~> 2.17"
 
 # Use Active Model has_secure_password [https://guides.rubyonrails.org/active_model_basics.html#securepassword]
 gem "bcrypt", "~> 3.1.7"
-gem "jwt", "~> 3.3"
+gem "jwt", "~> 3.4"
 
 # Card payments for the VIP upgrade through Stripe Checkout [https://github.com/stripe/stripe-ruby]
 gem "stripe", "~> 21.1"
