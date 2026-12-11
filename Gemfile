@@ -48,7 +48,7 @@ gem "net-ssh", ">= 7.3.10", "< 8.0"
 gem "thruster", require: false
 
 # Use Active Storage variants [https://guides.rubyonrails.org/active_storage_overview.html#transforming-images]
-gem "image_processing", "~> 2.2"
+gem "image_processing", "~> 2.3"
 
 # Draw event check-in links as QR code images
 gem "rqrcode", "~> 2.2"
