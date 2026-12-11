@@ -6,6 +6,7 @@ RSpec.describe "Admin API across campuses", type: :request do
   let(:admin) { User.create!(email: "admin@nyu.edu", password: "password123", role: "admin", tenant: tandon) }
   let!(:ana) { User.create!(name: "Ana Lopez", email: "ana@nyu.edu", password: "password123", tenant: tandon) }
   let!(:ben) { User.create!(name: "Ben Carter", email: "ben@nyu.edu", password: "password123", tenant: stern) }
+  let!(:ana_wallet) { ana.wallet || ana.create_wallet!(balance: 120) }
   let!(:ben_wallet) { ben.wallet || ben.create_wallet!(balance: 75) }
   let(:headers) { { "Authorization" => "Bearer #{ApiAccessToken.issue(user: admin)}" } }
 

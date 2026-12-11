@@ -1,0 +1,5 @@
+<%= form_with url: request.path, method: :get, class: "campus-picker", data: { turbo: false } do |form| %>
+  <%= form.label :campus, "Campus" %>
+  <%= form.select :campus, options_for_select(CampusFilter.options, filter.value) %>
+  <%= form.submit "Show", name: nil, class: "button button-secondary" %>
+<% end %>

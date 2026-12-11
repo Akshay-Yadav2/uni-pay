@@ -2,20 +2,22 @@
 
 <div class="page-head-row">
   <div>
-    <h1>Student wallets<% if current_user.tenant %> - <%= current_user.tenant.name %><% end %></h1>
-    <p class="page-sub">Balances for every student on your campus.</p>
+    <h1>Student wallets - <%= @campus_filter.label %></h1>
+    <p class="page-sub">Balances for every student on <%= @campus_filter.all? ? "every campus" : @campus_filter.label %>.</p>
   </div>
+  <%= render "admin/shared/campus_picker", filter: @campus_filter %>
 </div>
 
 <section class="table-card">
   <% if @wallets.empty? %>
-    <p class="empty">No student wallets in your campus yet.</p>
+    <p class="empty">No student wallets on <%= @campus_filter.label %> yet.</p>
   <% else %>
     <table id="admin-wallets">
       <thead>
         <tr>
           <th>Name</th>
           <th>Email</th>
+          <% if @campus_filter.all? %><th>Campus</th><% end %>
           <th class="num">Balance</th>
         </tr>
       </thead>
@@ -24,6 +26,7 @@
           <tr>
             <td><%= link_to wallet.user.display_name, admin_wallet_path(wallet) %></td>
             <td><%= wallet.user.email %></td>
+            <% if @campus_filter.all? %><td><%= wallet.user.tenant&.name || "No campus" %></td><% end %>
             <td class="num"><strong><%= wallet.formatted_balance %></strong></td>
           </tr>
         <% end %>

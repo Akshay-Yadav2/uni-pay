@@ -371,13 +371,21 @@ components:
 paths:
   "/api/v1/admin/users":
     get:
-      summary: List users and pending campus requests on the admin's campus
+      summary: List users and pending campus requests, by campus
       tags:
       - Admin
       security:
       - bearerAuth: []
       - oauth2: []
-      description: Admins only. Users from other campuses are never included.
+      description: Admins only. Starts on the admin's own campus; pass campus=<id>
+        for another campus or campus=all for every campus.
+      parameters:
+      - name: campus
+        in: query
+        required: false
+        schema:
+          type: string
+        description: A campus id, or "all". Defaults to the admin's own campus.
       responses:
         '200':
           description: users listed
@@ -471,7 +479,7 @@ paths:
               schema:
                 "$ref": "#/components/schemas/ErrorResponse"
         '404':
-          description: user is on another campus or does not exist
+          description: user does not exist
           content:
             application/json:
               schema:
@@ -549,20 +557,28 @@ paths:
               schema:
                 "$ref": "#/components/schemas/ErrorResponse"
         '404':
-          description: no pending request for this campus
+          description: user is not waiting on a campus
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/ErrorResponse"
   "/api/v1/admin/wallets":
     get:
-      summary: List student wallets on the admin's campus
+      summary: List student wallets, by campus
       tags:
       - Admin
       security:
       - bearerAuth: []
       - oauth2: []
-      description: Only wallets of students in the signed-in admin's tenant are returned.
+      description: Starts on the admin's own campus; pass campus=<id> for another
+        campus or campus=all for every campus.
+      parameters:
+      - name: campus
+        in: query
+        required: false
+        schema:
+          type: string
+        description: A campus id, or "all". Defaults to the admin's own campus.
       responses:
         '401':
           description: missing or invalid token
@@ -621,7 +637,7 @@ paths:
       schema:
         type: integer
     get:
-      summary: Show one student wallet on the admin's campus
+      summary: Show one student wallet on any campus
       tags:
       - Admin
       security:
@@ -671,7 +687,7 @@ paths:
                         items:
                           type: object
         '404':
-          description: wallet is on another campus or does not exist
+          description: wallet does not exist
           content:
             application/json:
               schema:

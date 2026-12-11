@@ -5,8 +5,11 @@ class Wallet < ApplicationRecord
   has_many :ledger_entries, dependent: :destroy
 
   scope :for_tenant, ->(tenant) { tenant ? joins(:user).where(users: { tenant_id: tenant.id }) : none }
-  # What a campus admin sees: their tenant's wallets, sorted by student name.
-  scope :campus_directory, ->(tenant) { for_tenant(tenant).where(users: { deleted_at: nil }).includes(:user).order("users.name") }
+  # What an admin sees: one campus's wallets, or every campus's when tenant is nil, sorted by student name.
+  scope :campus_directory, lambda { |tenant|
+    wallets = joins(:user).where(users: { deleted_at: nil }).includes(user: :tenant).order("users.name")
+    tenant ? wallets.where(users: { tenant_id: tenant.id }) : wallets
+  }
 
   validates :user_id, uniqueness: true
   validates :balance, numericality: { only_integer: true, greater_than_or_equal_to: 0 }

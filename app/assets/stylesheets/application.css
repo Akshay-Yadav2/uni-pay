@@ -919,6 +919,9 @@ table.entries tr.ledger-entry[data-kind="vip_upgrade"]::before { background-colo
 .page-head-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin: 0 0 28px; }
 .page-head-row h1 { margin: 0; }
 .page-head-row .page-head { margin: 0; }
+.campus-picker { display: flex; align-items: center; gap: 8px; }
+.campus-picker label { font-weight: 600; }
+.campus-picker select { min-width: 180px; }
 .page-head-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 .page-head-actions form.button_to { margin: 0; }
 .page-sub { margin: 6px 0 0; color: var(--text-muted); font-size: 16px; }

@@ -3,21 +3,23 @@ module Api
     # Not inside an Api::V1::Admin module on purpose: that module would shadow the
     # website's Admin namespace (e.g. Admin::AuditLogsController) everywhere in Api::V1.
     class AdminWalletsController < BaseController
+      include AdminCampusFilter
+
       before_action :require_admin
 
       # GET /api/v1/admin/wallets
       def index
-        wallets = Wallet.campus_directory(current_user.tenant)
+        wallets = campus_filter.wallets
 
         render json: {
-          campus: current_user.tenant&.name,
+          campus: campus_filter.tenant&.name,
           wallets: wallets.map { |wallet| wallet_summary(wallet) }
         }
       end
 
       # GET /api/v1/admin/wallets/:id
       def show
-        wallet = Wallet.for_tenant(current_user.tenant).find(params[:id])
+        wallet = Wallet.includes(:user).find(params[:id])
 
         render json: {
           wallet: wallet_summary(wallet).merge(

@@ -1,16 +1,19 @@
 module Admin
   class WalletsController < ApplicationController
+    include AdminCampusFilter
+
     before_action -> { require_sign_in("Please sign in to view that page.") }
     before_action :require_admin
 
     # GET /admin/wallets
     def index
-      @wallets = Wallet.campus_directory(current_user.tenant)
+      @campus_filter = campus_filter
+      @wallets = campus_filter.wallets
     end
 
     # GET /admin/wallets/:id
     def show
-      @wallet = Wallet.for_tenant(current_user.tenant).find_by(id: params[:id])
+      @wallet = Wallet.includes(:user).find_by(id: params[:id])
 
       if @wallet
         @recent_entries = @wallet.recent_entries

@@ -3,8 +3,9 @@
 <div class="page-head-row">
   <div>
     <h1>Manage users</h1>
-    <p class="page-sub">Approve campus requests and set each person's role and plan.</p>
+    <p class="page-sub">Approve campus requests and set each person's role and plan. Showing <%= @campus_filter.label %>.</p>
   </div>
+  <%= render "admin/shared/campus_picker", filter: @campus_filter %>
 </div>
 
 <div class="split-grid">
@@ -20,6 +21,12 @@
         </li>
       <% end %>
     </ul>
+    <% if @other_campus_request_count.positive? %>
+      <p class="fine">
+        <%= link_to pluralize(@other_campus_request_count, "more request") + " on other campuses",
+                    admin_users_path(campus: CampusFilter::ALL) %>
+      </p>
+    <% end %>
   </section>
 
   <section>
@@ -29,7 +36,7 @@
       <% @users.each do |user| %>
         <li>
           <span class="avatar" aria-hidden="true"><%= initials(user) %></span>
-          <span class="row-main"><%= user.display_name %> (<%= user.role %><%= " · VIP" if user.vip? %>)</span>
+          <span class="row-main"><%= user.display_name %> (<%= user.role %><%= " · VIP" if user.vip? %><%= " · #{user.tenant&.name || 'No campus'}" if @campus_filter.all? %>)</span>
           <span class="row-actions">
             <%= link_to "Wallet", admin_wallet_path(user.wallet), class: "button button-secondary", aria: { label: "View #{user.display_name}'s wallet" } if user.wallet %>
             <%= link_to "Edit #{user.display_name}", edit_admin_user_path(user), class: "button button-secondary" unless user.admin? %>

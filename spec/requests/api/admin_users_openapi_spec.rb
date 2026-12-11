@@ -185,8 +185,8 @@ RSpec.describe "Admin users API documentation", type: :request do
         run_test! { expect(applicant.reload.tenant).to be_nil }
       end
 
-      response "404", "no pending request for this campus" do
-        let(:id) { User.create!(email: "elsewhere-users-api@nyu.edu", password: "password123", requested_tenant: stern).id }
+      response "404", "user is not waiting on a campus" do
+        let(:id) { student.id }
 
         schema "$ref" => "#/components/schemas/ErrorResponse"
         run_test!
