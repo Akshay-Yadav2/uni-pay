@@ -15,11 +15,14 @@ RSpec.describe "Admin users API documentation", type: :request do
   let(:Authorization) { "Bearer #{ApiAccessToken.issue(user: admin)}" }
 
   path "/api/v1/admin/users" do
-    get "List users and pending campus requests on the admin's campus" do
+    get "List users and pending campus requests, by campus" do
       tags "Admin"
       produces "application/json"
       security [ { bearerAuth: [] }, { oauth2: [] } ]
-      description "Admins only. Users from other campuses are never included."
+      description "Admins only. Starts on the admin's own campus; pass campus=<id> for another campus " \
+                  "or campus=all for every campus."
+      parameter name: :campus, in: :query, required: false, schema: { type: :string },
+                description: "A campus id, or \"all\". Defaults to the admin's own campus."
 
       response "200", "users listed" do
         before do
@@ -130,8 +133,8 @@ RSpec.describe "Admin users API documentation", type: :request do
         run_test! { expect(student.reload.role).to eq("student") }
       end
 
-      response "404", "user is on another campus or does not exist" do
-        let(:id) { User.create!(email: "other-users-api@nyu.edu", password: "password123", tenant: stern).id }
+      response "404", "user does not exist" do
+        let(:id) { 0 }
 
         schema "$ref" => "#/components/schemas/ErrorResponse"
         run_test!

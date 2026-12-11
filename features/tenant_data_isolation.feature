@@ -1,7 +1,7 @@
 Feature: Tenant data isolation
-  As a campus admin
-  I want each NYU campus to only see its own students, balances and events
-  So that one campus's data and credits never leak into another's
+  As an admin
+  I want students to only see their own campus, while I can look across every campus
+  So that one campus's data and credits never leak into another's, and nothing waits on a missing admin
 
   Background:
     Given the tenants "NYU Tandon" and "NYU Stern" exist
@@ -16,12 +16,24 @@ Feature: Tenant data isolation
     And I should see "120 credits"
     And I should not see "Ben Carter"
 
-  # Sad path
-  Scenario: Campus admin cannot open another campus's wallet directly
+  # Happy path
+  Scenario: Admin switches to another campus's wallets
     Given I am signed in as a "NYU Tandon" admin
-    When I visit the admin wallet page for "ben@nyu.edu"
-    Then I should see "Wallet not found."
-    And I should not see "75 credits"
+    When I visit the admin wallets page
+    And I select "NYU Stern" from "Campus"
+    And I press "Show"
+    Then I should see "Ben Carter"
+    And I should see "75 credits"
+    And I should not see "Ana Lopez"
+
+  # Happy path
+  Scenario: Admin sees every campus at once
+    Given I am signed in as a "NYU Tandon" admin
+    When I visit the admin wallets page
+    And I select "All campuses" from "Campus"
+    And I press "Show"
+    Then I should see "Ana Lopez"
+    And I should see "Ben Carter"
 
   # Sad path
   Scenario: Student cannot open the admin wallet pages

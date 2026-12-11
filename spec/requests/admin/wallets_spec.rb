@@ -21,7 +21,7 @@ RSpec.describe "Admin wallets", type: :request do
 
     before { sign_in_as(admin) }
 
-    it "lists only the wallets in the admin's tenant" do
+    it "starts on the wallets in the admin's own tenant" do
       get admin_wallets_path
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("Ana Lopez", "120 credits")
@@ -43,19 +43,18 @@ RSpec.describe "Admin wallets", type: :request do
       expect(response.body).to include("Event: HackNYU check-in")
     end
 
-    it "treats a wallet from another tenant as not found" do
-      get admin_wallet_path(ben_wallet)
+    it "treats a missing wallet as not found" do
+      get admin_wallet_path(id: 0)
       expect(response).to have_http_status(:not_found)
       expect(response.body).to include("Wallet not found.")
-      expect(response.body).not_to include("75 credits")
     end
   end
 
   context "as an admin without a tenant" do
-    it "shows no wallets at all" do
+    it "shows wallets from every campus" do
       sign_in_as(User.create!(email: "lost-admin@nyu.edu", password: "password123", role: "admin"))
       get admin_wallets_path
-      expect(response.body).not_to include("Ana Lopez", "Ben Carter")
+      expect(response.body).to include("Ana Lopez", "Ben Carter")
     end
   end
 

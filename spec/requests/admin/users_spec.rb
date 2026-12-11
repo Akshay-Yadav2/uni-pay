@@ -17,7 +17,7 @@ RSpec.describe "Admin role management", type: :request do
   end
 
   describe "GET /admin/users" do
-    it "lists only users in the administrator's campus" do
+    it "starts on the administrator's own campus" do
       student
       other_student
       sign_in_as(admin)
@@ -63,16 +63,12 @@ RSpec.describe "Admin role management", type: :request do
       expect(pending_student.requested_tenant).to be_nil
     end
 
-    it "does not let an administrator approve another campus's request" do
-      other_request = User.create!(email: "other-pending@nyu.edu", password: "password123",
-                                   requested_tenant: other_tenant)
+    it "refuses a user who is not waiting on a campus" do
       sign_in_as(admin)
 
-      patch approve_campus_admin_user_path(other_request)
+      patch approve_campus_admin_user_path(student)
 
       expect(response).to redirect_to(root_path)
-      expect(other_request.reload.tenant).to be_nil
-      expect(other_request.requested_tenant).to eq(other_tenant)
     end
 
     it "requires an administrator" do
@@ -137,7 +133,8 @@ RSpec.describe "Admin role management", type: :request do
       expect(response).to have_http_status(:unprocessable_content)
     end
 
-    it "rejects cross-campus role changes" do
+    it "refuses a user who has been removed" do
+      other_student.update!(deleted_at: Time.current)
       sign_in_as(admin)
 
       expect {

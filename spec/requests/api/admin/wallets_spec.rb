@@ -22,7 +22,7 @@ RSpec.describe "Admin wallets API", type: :request do
   end
 
   describe "GET /api/v1/admin/wallets" do
-    it "lists only wallets from the admin's campus" do
+    it "starts on the admin's own campus" do
       get "/api/v1/admin/wallets", headers: auth_headers(admin), as: :json
 
       expect(response).to have_http_status(:ok)
@@ -34,13 +34,14 @@ RSpec.describe "Admin wallets API", type: :request do
         .to include("id" => ana_wallet.id, "name" => "Ana Lopez", "balance" => 120)
     end
 
-    it "returns an empty list for an admin with no campus" do
+    it "lists every campus for an admin with no campus of their own" do
       lost_admin = User.create!(email: "lost-admin@nyu.edu", password: "password123", role: "admin")
 
       get "/api/v1/admin/wallets", headers: auth_headers(lost_admin), as: :json
 
       expect(response).to have_http_status(:ok)
-      expect(json_body["wallets"]).to eq([])
+      expect(json_body["campus"]).to be_nil
+      expect(json_body["wallets"].map { |wallet| wallet["email"] }).to include("ana@nyu.edu", "ben@nyu.edu")
     end
 
     it "is forbidden for students" do
@@ -67,11 +68,10 @@ RSpec.describe "Admin wallets API", type: :request do
       expect(json_body.dig("wallet", "recent_transactions", 0, "title")).to eq("Event: HackNYU check-in")
     end
 
-    it "treats another campus's wallet as not found" do
-      get "/api/v1/admin/wallets/#{ben_wallet.id}", headers: auth_headers(admin), as: :json
+    it "returns 404 for a wallet that does not exist" do
+      get "/api/v1/admin/wallets/0", headers: auth_headers(admin), as: :json
 
       expect(response).to have_http_status(:not_found)
-      expect(response.body).not_to include("Ben Carter")
     end
 
     it "is forbidden for students" do

@@ -23,11 +23,13 @@ RSpec.describe "Admin wallets API documentation", type: :request do
   }
 
   path "/api/v1/admin/wallets" do
-    get "List student wallets on the admin's campus" do
+    get "List student wallets, by campus" do
       tags "Admin"
       produces "application/json"
       security [ { bearerAuth: [] }, { oauth2: [] } ]
-      description "Only wallets of students in the signed-in admin's tenant are returned."
+      description "Starts on the admin's own campus; pass campus=<id> for another campus or campus=all for every campus."
+      parameter name: :campus, in: :query, required: false, schema: { type: :string },
+                description: "A campus id, or \"all\". Defaults to the admin's own campus."
 
       documents_missing_token
 
@@ -53,7 +55,7 @@ RSpec.describe "Admin wallets API documentation", type: :request do
   path "/api/v1/admin/wallets/{id}" do
     parameter name: :id, in: :path, type: :integer, required: true
 
-    get "Show one student wallet on the admin's campus" do
+    get "Show one student wallet on any campus" do
       tags "Admin"
       produces "application/json"
       security [ { bearerAuth: [] }, { oauth2: [] } ]
@@ -80,11 +82,8 @@ RSpec.describe "Admin wallets API documentation", type: :request do
         run_test!
       end
 
-      response "404", "wallet is on another campus or does not exist" do
-        let(:id) do
-          other = User.create!(email: "ben-api@nyu.edu", password: "password123", tenant: Tenant.create!(name: "NYU Stern"))
-          Wallet.create!(user: other, balance: 75).id
-        end
+      response "404", "wallet does not exist" do
+        let(:id) { 0 }
 
         schema "$ref" => "#/components/schemas/ErrorResponse"
         run_test!
